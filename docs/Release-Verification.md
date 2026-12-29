@@ -1,5 +1,13 @@
 # Chronicle II · Release verification
 
+## Illustrated character cards · rules build ebbc09d7c6367afa6b66
+
+**47 tests passed.** Four new tests cover identity across branches, article matching, local and cloud storage, and retries after connection failures.
+
+- Perchance created three fictional biographies and 448 × 448 WebP portraits on a local test timeline. The published game reopened two of those portraits alongside the relevant stories in the 1930 retrospective. Selecting a portrait opened its matching card.
+- In a separate hosted test the Worker wrote a sample WebP and biography to the GitHub test folder. It rejected a mismatched subject, retained the original card on duplicate submission and returned identical content after checkpoint recovery and branching. Temporary test access was removed.
+- The production timeline remained at turn zero. No test characters were inserted into the player’s story.
+
 ## Decade editions · rules build 680c77facb2bbe695821
 
 **43 tests passed** in the Node suite. From game/engine run `node build.cjs` and `node --test *.test.mjs`.

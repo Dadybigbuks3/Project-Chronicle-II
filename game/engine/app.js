@@ -34,6 +34,7 @@ const onError=e=>{console.warn('Chronicle · '+e.message);flash(e.message||'Unab
 const people=()=>C.active(w),labels=p=>C.label(w,p),onstage=()=>people().map(p=>opt(p.id,labels(p))).join('');
 /*BANK*/
 function face(id,name){
+ if(w?.people[id]?.original&&!pictures[id])return plate(id,'face');
  let idx=['e','l','n','g','v','m','k','b','j','f','t','r'].indexOf(id);
  const ref=id==='unknown'?null:findCard(name);
  const image=pictures[id]||(ref&&(pictures[keyFor(ref)]||(ref.photo?cardURL(ref):'')));
@@ -44,10 +45,14 @@ function turnHTML(e,i){
  if(e.a.kind==='pressRun')return '<aside class="finding">'+editionLink(e.a.year)+btn('entry','№ '+(i+1),i,'plain')+'</aside>';
  if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
  let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="profile" data-v="'+esc(b.speaker)+'">'+face(b.speaker,b.name)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
+ if(e.a.kind==='paper'){
+  const issue=w.papers.find(p=>p.kind==='Newspaper'&&e.blocks.some(b=>b.line===p.body));
+  if(issue)lines=printStrip(issue)+lines
+ }
  return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t)+'</div></article>'
 }
 function paint(top=false){
- w=g.w;const location=C.place(w);
+ w=g.w;queuePhotos();const location=C.place(w);
  pc.style.setProperty('--size',(prefs.size||19)+'px');
  $('zone').textContent=location[0];$('place').textContent=location[1];$('time').textContent=C.when(w.t).replace(' · ','\n');
  $('bookname').textContent=g.name;$('sync').textContent=cloud?'Cloud · confirmed':'On this device';
@@ -227,8 +232,9 @@ function profile(id){
  const p=w.people[id],near=people().includes(p);
  const tasks=w.tasks.filter(q=>q.who===id).map(q=>card(esc(q.order)+muted(q.status==='away'?'Expected '+C.when(q.due):q.status==='reported'?q.result:'Report waiting at '+C.place(w,q.home)[1])+(q.status==='returned'&&near?btn('report','Hear report',id):''))).join('');
  pop(labels(p),row(face(p.hidden?'unknown':id,labels(p))+(near?button('speak','Speak',id):'')+btn('to','Write a letter',id))+
+ (p.original&&!p.hidden?plate(id,'card')+btn('thread','View development',id):'')+
  (p.design?section('Original design',plain(p.design)+muted('Level '+p.level+' · Can be harmed · '+p.harm)):muted(p.role))+
- (!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
+ (p.original?'':!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
  (pictures['made-'+id]?muted('AI reconstruction'):'')+
  (!p.hidden?muted('Personal portrait · choose a local picture for this person on this device.')+field('portrait','Portrait file','','file','accept="image/png,image/jpeg,image/webp" data-id="'+esc(id)+'"'):'')+
  (p.design&&near?row(btn('follow',p.follows?'Stay here':'Follow me',id)+btn('task','Assign errand',id)):'')+tasks+
@@ -248,7 +254,7 @@ function desk(){
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
- '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
+ '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+printStrip(p)+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
  row(btn('item',p.held?'Leave here':'Retrieve',p.id)+(p.held?btn('copy','Make copy',p.id)+people().map(q=>btn('show','Show '+labels(q),p.id+'|'+q.id)).join(''):'')))).join(''):muted('Letters, receipts, likenesses and acquired editions will collect here.'))+
  h('Search the record')+field('find','Name or phrase')+btn('find','Search')+'<div id="found"></div>'+row(btn('rules','Rules & identity')+btn('fix','Correct the record')))
 }
@@ -269,6 +275,7 @@ async function loadCurrent(book,online=false,top=false){
  historySwitch=true;historyReader.reset();
  g=book;w=book.w;cloud=online;transient='';proposal=null;earlier=30;
  drafts=await get('meta','drafts-'+g.id)||[];pictures=await get('meta','faces-'+g.id)||{};
+ resetAlbum(g,cloud,await get('meta','restore-portraits-'+g.id));
  let pending=await get('pending',g.id);
  if(!pending||pending.rev<g.log.length)await store(g,cloud);
  close();paint(top);
@@ -407,6 +414,7 @@ async function dispatch(k,v){
  case 'edition':return showEdition(+v,g.log.at(-1)?.a.kind==='pressRun'&&+v===g.log.at(-1).a.year);
  case 'printNow':return beginPrinting();
  case 'outlook':return outlook();
+ case 'retryPlate':return retryPlate(v);
  case 'thread':return pathProfile(v);
  case 'endorse':case 'resist':return act({kind:'participate',path:v,support:k==='endorse',detail:val('appeal')});
  case 'reading':historyReader.cancel();return readingLog();
@@ -466,7 +474,7 @@ async function dispatch(k,v){
    const [id,n]=v.split('|');const v2=await remote('restore',{id,rev:+n});
    const src=C.validate(v2.g);previewBook=C.fork(src,src.log.length,uuid(),('Recovered · '+src.name).slice(0,80));
    return pop('Recovery preview',muted('Verified against GitHub and replayed · '+src.log.length+' turns · '+src.w.scrolls+' scrolls')+h(src.name)+plain(C.place(src.w)[1]+' · '+C.when(src.w.t))+plain(src.log.length?src.log.at(-1).blocks.map(b=>b.line).join(' '):C.opening.split('\n')[0])+muted('A new local timeline will be created. Your active save remains intact.')+row(button('usebackup','Restore in new slot')+btn('chron','Back')))}
- case 'usebackup':{const x=previewBook;previewBook=null;return loadCurrent(x)}
+ case 'usebackup':{const x=previewBook;await put('meta','restore-portraits-'+x.id,true);previewBook=null;return loadCurrent(x)}
  }
 }
 pc.addEventListener('click',async e=>{

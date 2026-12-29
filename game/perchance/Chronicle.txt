@@ -118,6 +118,24 @@
 #pc .presssteps .set{color:var(--jade)}#pc .presssteps .active{color:var(--gold);font-weight:600}
 @media(max-width:660px){#pc .broadsheet .newscolumns{grid-template-columns:1fr;margin:10px 0;row-gap:10px}#pc .broadsheet .columnstory{border-right:none;border-bottom:1px solid #997d5b66;padding:0 0 10px}#pc .broadsheet .ribbon{font-size:9px}#pc .broadsheet .bannerline{font-size:10px;letter-spacing:.1em}#pc .broadsheet .leadstory .newsline{font-size:23px}}
 @media(prefers-reduced-motion:reduce){#pc .typeset i{animation:none}}
+
+#pc .filecard{margin:12px 0;padding:15px;display:grid;grid-template-columns:minmax(98px,33%) 1fr;gap:14px;border:1px solid #9d865e80;border-top:3px double var(--gold);background:linear-gradient(115deg,#443c2c66,#10212677);align-items:start;overflow-wrap:anywhere}
+#pc .filecard strong{font: bold 25px/1.1 Georgia,serif}
+#pc .filecard .caps{color:var(--gold);margin:0 0 8px}
+#pc .filecard p{font:17px/1.42 Georgia,serif;margin:9px 0}
+#pc .filecard footer{grid-column:1/-1;border-top:1px solid #9d865e60;padding-top:10px;font:12px/1.4 system-ui;color:var(--jade);letter-spacing:.06em}
+#pc .filecard footer button{margin-left:9px}
+#pc .plate{display:grid;place-items:center;aspect-ratio:1;background:#282722;color:var(--gold);outline:1px solid #d6be9188;outline-offset:3px;font:32px Georgia,serif;margin:4px;overflow:hidden}
+#pc .plate img,#pc .wirephoto img{width:100%;height:auto;display:block}
+#pc button.wirephoto{float:right;width:38%;max-width:128px;padding:0 0 4px;margin:3px 0 9px 12px;background:#eadfc6;color:#382f24;border-radius:0;border:0;border-bottom:1px solid currentColor;white-space:normal}
+#pc .wirephoto img{mix-blend-mode:multiply;filter:grayscale(1) contrast(1.13) sepia(.16)}
+#pc .wirephoto small{font:italic 13px/1.15 Georgia,serif;display:block;padding:5px 3px 0}
+#pc .wirestrip{display:flex;gap:9px;flex-wrap:wrap;white-space:normal}
+#pc .wirestrip button.wirephoto{float:none;width:96px;margin:10px 0 0}
+#pc .wirestrip span:empty{display:none}
+#pc .columnstory{display:flow-root}
+@media(max-width:480px){#pc .filecard{grid-template-columns:1fr}#pc .plate{width:68%;margin:6px auto}#pc .filecard strong{font-size:22px}}
+
 </style><div id="pc">
 <aside id="rail">
 <div class="mark"><svg viewBox="0 0 80 80" class="seal" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-dasharray="1 3"/><path d="M10 40Q40 8 70 40Q40 72 10 40Z M40 7L45 35L73 40L45 45L40 73L35 45L7 40L35 35Z"/><circle cx="40" cy="40" r="11"/><circle cx="40" cy="40" r="4" fill="currentColor"/></g></svg>
@@ -165,7 +183,7 @@
 </div>
 <script>function Chronicle(){
 "use strict";
-const BUILD="680c77facb2bbe695821";
+const BUILD="ebbc09d7c6367afa6b66";
 // Clock times and travel minutes are play estimates. Documentary references live in sources.
 const EPOCH=Date.UTC(1923,10,11,21), DAY=86400, EDITION='landsberg.1';
 const opening='The last sound in your universe was cut short. Here, a pair of boots goes on walking.\n\nA narrow strip of light shows beneath the cell door. The shadow of a heel crosses it and recedes. There is just room between the iron bed and the wall for a man to stand. A tin cup sits on the boards, its rim rubbed bright on one side.\n\nAdolf Hitler sits on the edge of the mattress, one arm drawn close to his body. His eyes go from the bolt on the door to your face. He has seen you appear.';
@@ -1220,6 +1238,27 @@ function nextDevelopment(w){
 }
 function decadeBarrier(w){return nextDecade(w.t)<=1990?january(nextDecade(w.t)):Infinity}
 
+// Identity comes from the saved story strand. A shared past survives a fork,
+// whereas two timelines can both assign story-1 to entirely different people.
+function sitter(g,id){
+ const p=g.w.people[id],v=g.w.arc?.paths?.find(q=>q.id===id);
+ if(!p?.original||!v||!v.stage)return null;
+ const source=g.log.find(e=>[e.a.opening,e.a.followup,e.a.plan].some(d=>d?.paths?.some(q=>q.name===p.name&&q.spark===v.spark)));
+ return {format:1,fictional:true,origin:source?.id||g.log.find(e=>e.t>=p.since)?.id||id,id,name:p.name,role:p.role,age:p.age,date:day(p.since),location:places[venues[v.field]][1],region:districts[v.zone],cause:v.cause,event:v.spark,goal:v.aim,interest:fields[v.field]}
+}
+function printSitters(w,paper){
+ if(!['Newspaper','Special edition'].includes(paper.kind))return [];
+ const ids=paper.kind==='Special edition'?(w.arc?.volumes||[]).find(v=>paper.title.startsWith(v.range))?.items.map(a=>a.who):
+ publicEvents(w,paper.t,'market').filter(e=>e.who&&paper.body.includes(printLine(e))).map(e=>e.who);
+ return [...new Set(ids||[])].filter(k=>k&&w.people[k]?.original&&!w.people[k].hidden).slice(0,4)
+}
+function validStudy(s){
+ return typeof s==='string'&&s.trim().length>=8&&s.length<=460&&!/[<>{}|\[\]\x00-\x1f]/.test(s)
+}
+function validPrint(pic){
+ return typeof pic==='string'&&pic.length>650&&pic.length<390000&&/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(pic)
+}
+
 // New work and personal ties are earned locally, never by reading a dossier.
 const patrons={
  print:['b','Bind the sample book','A set of folded proofs is ready. The binding thread must survive a hard pull.','A label printed twice, once in the margin.','The last binding held. Will discuss the press at cost, but not Jakob’s family.'],
@@ -1717,7 +1756,7 @@ function interpret(w,raw,mode,who){
  }
  return {kind:'act',input,who}
 }
-return {BUILD,outlookChanges,nextDevelopment,pressDeck,inventionPrompt,readWeave,localWeave,validateWeave,canWeave,needOpening,decadeBarrier,january,nextDecade,rangeLabel,inbox,observerPrompt,decodeFindings,reviewTime,roster,figures,chronology,decision,districts,fields,initiatives,special,printLine,publicEvents,prices,regionSummary,blankArc,reference,wording,score,lifetime,epochAt,horizon,nextReport,secondsTo,contactable,climate,prepareWorld,conditions,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
+return {BUILD,sitter,validStudy,validPrint,printSitters,outlookChanges,nextDevelopment,pressDeck,inventionPrompt,readWeave,localWeave,validateWeave,canWeave,needOpening,decadeBarrier,january,nextDecade,rangeLabel,inbox,observerPrompt,decodeFindings,reviewTime,roster,figures,chronology,decision,districts,fields,initiatives,special,printLine,publicEvents,prices,regionSummary,blankArc,reference,wording,score,lifetime,epochAt,horizon,nextReport,secondsTo,contactable,climate,prepareWorld,conditions,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
 
 
 }
@@ -2029,6 +2068,7 @@ function showEdition(year,arrived=false){
   return '<article class="'+(lead?'leadstory':'columnstory')+'">'+
    '<div class="dateline">'+esc(C.day(a.t))+' &nbsp; / &nbsp; '+esc(C.districts[a.zone])+'</div>'+
    (photo?.photo?'<button type="button" class="engraving" data-do="bio" data-v="'+esc(photo.id)+'"><img referrerpolicy="no-referrer" src="'+esc(cardURL(photo))+'" alt="'+esc(p.name)+'"><small>'+esc(p.name)+'</small></button>':'')+
+   (a.who&&w.people[a.who]?.original&&!w.people[a.who].hidden?plate(a.who,'news'):'')+
    '<div class="newsline">'+esc(a.line)+'</div>'+(a.context?'<div class="substory">'+esc(a.context)+'</div>':'')+
    (a.who&&w.people[a.who]?'<button class="inklink" type="button" data-do="thread" data-v="'+esc(a.who)+'">'+esc(w.people[a.who].name)+' ↗</button>':'')+
    '<small>'+esc(a.kind==='Held'?'Historical dispatch':a.kind==='Emergent'?'Original development':'This timeline')+'</small></article>'
@@ -2063,13 +2103,152 @@ function pathProfile(id){
  const v=w.arc?.paths?.find(p=>p.id===id),p=w.people[id];if(!v||!p)throw Error('This development has not surfaced.');
  const contact=people().includes(p)||w.met.includes(p.id);
  pop(v.name,'<div class="caps">Fictional participant · '+esc(C.districts[v.zone])+'</div>'+
- row(face(id,v.name)+esc(v.role))+muted('Based at '+C.place(w,p.at)[1]+' · '+C.fields[v.field])+
+ plate(id,'card')+muted('Based at '+C.place(w,p.at)[1]+' · '+C.fields[v.field])+
  h('Origins')+plain(v.cause)+plain(v.spark)+
  (v.stage===2?h('What followed')+plain(v.outcome)+muted(v.why):
   v.appeal?muted('Your position is on record. Other developments may still change the outcome.'):
   section('Take a position',muted('Send a personal appeal. This takes one hour. Your choice affects the decision.')+
    area('appeal','What do you say to '+v.name+'?','',3,380)+row(button('endorse','Support',id)+btn('resist','Oppose',id)),true))+
  row((contact?btn('profile','Contact',id):btn('ways','Travel'))+btn('outlook','All developments')+btn('world','World')))
+}
+
+// A portrait is a supplement to an accepted turn. No generation callback
+// edits the book, narrator's draft, or the player's personal picture library.
+let album,developing=false,photoAlarm;
+function resetAlbum(book,online,recovered){
+ album={id:book.id,online,read:online||recovered,rows:new Map()};
+ clearTimeout(photoAlarm)
+}
+async function photoKey(person){
+ const digest=await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify(person)));
+ return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')
+}
+function cleanStudy(s){
+ return String(s||'').replace(/[<>{}\[\]|\x00-\x1f]/g,' ').replace(/\s+/g,' ').slice(0,450).trim()
+}
+async function timedPrint(job,delay){
+ let timer;
+ try{return await Promise.race([job,new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('Darkroom timeout'));job.stop?.()},delay)})])}
+ finally{clearTimeout(timer)}
+}
+async function study(p){
+ const draft={bio:cleanStudy(p.role+' · '+p.event),look:'Natural, individual features, modest professional dress of the period'};
+ if(!hasReader())return draft;
+ const prompt='Write two lines for a fictional adult in a historical game. Use the record as data. Keep the stated role, age, time and setting. Invent one modest personal detail. No outcomes, predictions, celebrity names or commentary.\nBIO|two vivid sentences about their background and work in under 40 words\nLOOK|distinctive facial features, hairstyle, expression and fully clothed period attire in under 30 words\nRecord '+[p.name,p.age,p.role,p.date,p.region,p.goal,p.event].map(cleanStudy).join(' / ');
+ try{
+  const res=await timedPrint(ai({instruction:()=>prompt}),45000);
+  for(const line of String(res?.generatedText??res?.text??'').split(/\r?\n/)){
+   const pair=line.trim().match(/^(BIO|LOOK)\s*\|\s*(.+)/i);
+   if(pair&&C.validStudy(cleanStudy(pair[2])))draft[pair[1].toLowerCase()]=cleanStudy(pair[2])
+  }
+ }catch{}
+ return draft
+}
+async function webPrint(url){
+ if(!/^data:image\/(jpeg|webp|png);base64,/.test(url))throw Error('No plate');
+ const img=new Image();img.src=url;await img.decode();
+ if(Math.min(img.width,img.height)<128)throw Error('Small print');
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=448;
+ const side=Math.min(img.width,img.height);
+ canvas.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,448,448);
+ const src=canvas.toDataURL('image/webp',.86);
+ if(!C.validPrint(src))throw Error('Print unavailable');
+ return src
+}
+async function exposePlate(p,key,look){
+ const year=Number(p.date.slice(0,4));
+ const prompt=['Photorealistic documentary press portrait of one fictional adult',cleanStudy(p.role),'age '+p.age,cleanStudy(p.region),'circa '+year,cleanStudy(look),'fully clothed in period clothing, realistic head and shoulders in sharp focus, candid expression, true skin texture, soft window light, simple background',year<1960?'archival black and white silver gelatin photograph':'subtle period color negative film photograph'].join(', ');
+ const negativePrompt='child, teen, nudity, revealing clothing, illustration, cartoon, anime, fantasy, beauty retouching, poster, collage, distorted face, duplicate, text, watermark';
+ const res=await timedPrint(generateImage({prompt,negativePrompt,seed:parseInt(key.slice(0,7),16),resolution:'512x512',guidanceScale:7}),120000);
+ return webPrint(res?.dataUrl)
+}
+function queuePhotos(){
+ if(!album||album.id!==g.id)return;
+ for(const p of Object.values(w.people)){
+  if(!p.original||p.hidden||album.rows.has(p.id))continue;
+  const person=C.sitter(g,p.id);
+  if(person)album.rows.set(p.id,{person,status:'Waiting for portrait',tries:0})
+ }
+ wakeAlbum()
+}
+function wakeAlbum(){
+ if(developing||!album)return;
+ clearTimeout(photoAlarm);
+ const rows=[...album.rows.values()].filter(r=>!r.done);
+ if(!rows.length)return;
+ const next=rows.sort((a,b)=>(a.after||0)-(b.after||0))[0];
+ photoAlarm=setTimeout(()=>runPlate(album,next),Math.max(0,(next.after||0)-Date.now()))
+}
+function renderPlate(r,status){
+ r.status=status;
+ if(album?.rows.get(r.person.id)!==r)return;
+ for(const el of pc.querySelectorAll('[data-sitter]')){
+  if(el.dataset.sitter===r.person.id)el.innerHTML=plateHTML(r.person.id,el.dataset.format)
+ }
+}
+async function runPlate(session,r){
+ if(developing||album!==session)return;
+ developing=true;
+ const p=r.person;
+ try{
+  const key=await photoKey(p),slot='folio-'+key;
+  let item=r.item||await get('meta',slot);
+  if(item?.key!==key||!C.validPrint(item?.src))item=null;
+  if(item)r.item=item;
+  if(session.read&&!item?.verified){
+   renderPlate(r,'Checking GitHub…');
+   const saved=(await remote('portrait',{key})).item;
+   if(saved){r.item=item={...saved,verified:true};await put('meta',slot,item)}
+  }
+  if(album!==session)return;
+  if(!item){
+   if(typeof generateImage==='undefined'||p.age<18){
+    r.done=true;renderPlate(r,'Portrait generation available on Perchance');return
+   }
+   renderPlate(r,'Preparing character card…');
+   r.draft??=await study(p);
+   if(album!==session)return;
+   renderPlate(r,'Developing portrait…');
+   const src=await exposePlate(p,key,r.draft.look);
+   r.item=item={key,...r.draft,src};
+   await put('meta',slot,item)
+  }
+  if(session.online&&!item.verified){
+   renderPlate(r,'Saving to GitHub…');
+   const result=await remote('savePortrait',{id:session.id,who:p.id,...item});
+   if(result.item?.key!==key)throw Error('Unconfirmed print');
+   r.item=item={...result.item,verified:true};
+   await put('meta',slot,item)
+  }
+  r.done=true;renderPlate(r,item.verified?'GitHub · verified':'On this device')
+ }catch{
+  r.after=Date.now()+Math.min(600000,15000*2**r.tries++);
+  renderPlate(r,r.item?'Archive pending · will retry':'Portrait pending · will retry')
+ }finally{developing=false;wakeAlbum()}
+}
+function retryPlate(id){
+ const r=album.rows.get(id);
+ if(!r||r.done)return;
+ r.after=0;r.tries=0;renderPlate(r,'Queued');wakeAlbum()
+}
+function plateHTML(id,format){
+ const r=album?.rows.get(id),p=r?.person||C.sitter(g,id);
+ if(!p)return '';
+ const item=r?.item,name=esc(p.name),initials=esc(p.name.split(/\s+/).map(z=>z[0]).slice(0,2).join(''));
+ const image=item?'<img alt="'+(format==='face'?'':name+' · fictional AI portrait')+'" src="'+esc(item.src)+'">':initials;
+ if(format==='face')return image;
+ if(format==='news')return item?'<button class="wirephoto" type="button" data-do="thread" data-v="'+esc(id)+'">'+image+'<small>'+name+' · AI portrait</small></button>':'';
+ return '<section class="filecard"><div class="plate">'+image+'</div><div><div class="caps">Fictional participant · '+esc(p.date)+'</div><strong>'+name+'</strong>'+muted(p.role+' · Age '+p.age+' at debut')+
+ plain(item?.bio||r?.draft?.bio||p.event)+muted('Ambition · '+p.goal)+'</div><footer>'+esc((item?'AI portrait · ':'')+(r?.status||'In the queue'))+
+ (r?.tries&&!r.done?btn('retryPlate','Retry now',id):'')+'</footer></section>'
+}
+function plate(id,format){
+ const tag=format==='card'?'div':'span';
+ return '<'+tag+' data-sitter="'+esc(id)+'" data-format="'+format+'"'+(format==='face'?' class="face" aria-hidden="true"':'')+'>'+plateHTML(id,format)+'</'+tag+'>'
+}
+function printStrip(p){
+ const ids=C.printSitters(w,p);
+ return ids.length?'<div class="wirestrip">'+ids.map(id=>plate(id,'news')).join('')+'</div>':''
 }
 
 function eraWorld(){
@@ -2100,7 +2279,7 @@ function eventCard(e,compare=false){
  const alt=e.miss?.length>0,old=compare&&alt;
  const detail=e.kind==='Intervention'?e.detail:compare&&e.detail?e.detail:'';
  const title=e.kind==='Held'?'Historical':e.kind==='Lost cause'?'Displaced':e.kind==='Initiative'?'Simulated initiative':e.kind;
- const person=e.who&&w.people[e.who]?.original?row(btn('thread',w.people[e.who].name,e.who)):subject&&subject.year<=seenYear()&&(!alt||compare)?'<div class="refs"><button data-do="bio" data-v="'+esc(subject.id)+'">'+face(keyFor(lookup(subject.id)),subject.name)+esc(subject.name)+'</button></div>':references(line,e.t);
+ const person=e.who&&w.people[e.who]?.original?row(face(e.who,w.people[e.who].name)+btn('thread',w.people[e.who].name,e.who)):subject&&subject.year<=seenYear()&&(!alt||compare)?'<div class="refs"><button data-do="bio" data-v="'+esc(subject.id)+'">'+face(keyFor(lookup(subject.id)),subject.name)+esc(subject.name)+'</button></div>':references(line,e.t);
  return '<article class="wire '+(e.kind==='Held'?'':'forked')+'"><div class="caps">'+C.day(e.t)+' · '+esc(C.districts[e.zone])+' · '+esc(title)+'</div>'+
  plain(line)+(detail?muted(detail):'')+(old?muted('Original record · '+d.original)+muted('Unmet conditions · '+e.miss.map(C.wording).join(' / ')):'')+
  (compare&&d&&!alt&&d.terms.length?muted('Depended on · '+d.terms.map(t=>t[0]==='!'?'Absence of '+C.wording(t.slice(1)):C.wording(t)).join(' / ')):'')+
@@ -2265,6 +2444,7 @@ pc.addEventListener('error',e=>{if(e.target?.tagName==='IMG'){e.target.hidden=tr
 
 
 function face(id,name){
+ if(w?.people[id]?.original&&!pictures[id])return plate(id,'face');
  let idx=['e','l','n','g','v','m','k','b','j','f','t','r'].indexOf(id);
  const ref=id==='unknown'?null:findCard(name);
  const image=pictures[id]||(ref&&(pictures[keyFor(ref)]||(ref.photo?cardURL(ref):'')));
@@ -2275,10 +2455,14 @@ function turnHTML(e,i){
  if(e.a.kind==='pressRun')return '<aside class="finding">'+editionLink(e.a.year)+btn('entry','№ '+(i+1),i,'plain')+'</aside>';
  if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
  let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="profile" data-v="'+esc(b.speaker)+'">'+face(b.speaker,b.name)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
+ if(e.a.kind==='paper'){
+  const issue=w.papers.find(p=>p.kind==='Newspaper'&&e.blocks.some(b=>b.line===p.body));
+  if(issue)lines=printStrip(issue)+lines
+ }
  return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t)+'</div></article>'
 }
 function paint(top=false){
- w=g.w;const location=C.place(w);
+ w=g.w;queuePhotos();const location=C.place(w);
  pc.style.setProperty('--size',(prefs.size||19)+'px');
  $('zone').textContent=location[0];$('place').textContent=location[1];$('time').textContent=C.when(w.t).replace(' · ','\n');
  $('bookname').textContent=g.name;$('sync').textContent=cloud?'Cloud · confirmed':'On this device';
@@ -2458,8 +2642,9 @@ function profile(id){
  const p=w.people[id],near=people().includes(p);
  const tasks=w.tasks.filter(q=>q.who===id).map(q=>card(esc(q.order)+muted(q.status==='away'?'Expected '+C.when(q.due):q.status==='reported'?q.result:'Report waiting at '+C.place(w,q.home)[1])+(q.status==='returned'&&near?btn('report','Hear report',id):''))).join('');
  pop(labels(p),row(face(p.hidden?'unknown':id,labels(p))+(near?button('speak','Speak',id):'')+btn('to','Write a letter',id))+
+ (p.original&&!p.hidden?plate(id,'card')+btn('thread','View development',id):'')+
  (p.design?section('Original design',plain(p.design)+muted('Level '+p.level+' · Can be harmed · '+p.harm)):muted(p.role))+
- (!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
+ (p.original?'':!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
  (pictures['made-'+id]?muted('AI reconstruction'):'')+
  (!p.hidden?muted('Personal portrait · choose a local picture for this person on this device.')+field('portrait','Portrait file','','file','accept="image/png,image/jpeg,image/webp" data-id="'+esc(id)+'"'):'')+
  (p.design&&near?row(btn('follow',p.follows?'Stay here':'Follow me',id)+btn('task','Assign errand',id)):'')+tasks+
@@ -2479,7 +2664,7 @@ function desk(){
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
- '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
+ '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+printStrip(p)+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
  row(btn('item',p.held?'Leave here':'Retrieve',p.id)+(p.held?btn('copy','Make copy',p.id)+people().map(q=>btn('show','Show '+labels(q),p.id+'|'+q.id)).join(''):'')))).join(''):muted('Letters, receipts, likenesses and acquired editions will collect here.'))+
  h('Search the record')+field('find','Name or phrase')+btn('find','Search')+'<div id="found"></div>'+row(btn('rules','Rules & identity')+btn('fix','Correct the record')))
 }
@@ -2500,6 +2685,7 @@ async function loadCurrent(book,online=false,top=false){
  historySwitch=true;historyReader.reset();
  g=book;w=book.w;cloud=online;transient='';proposal=null;earlier=30;
  drafts=await get('meta','drafts-'+g.id)||[];pictures=await get('meta','faces-'+g.id)||{};
+ resetAlbum(g,cloud,await get('meta','restore-portraits-'+g.id));
  let pending=await get('pending',g.id);
  if(!pending||pending.rev<g.log.length)await store(g,cloud);
  close();paint(top);
@@ -2638,6 +2824,7 @@ async function dispatch(k,v){
  case 'edition':return showEdition(+v,g.log.at(-1)?.a.kind==='pressRun'&&+v===g.log.at(-1).a.year);
  case 'printNow':return beginPrinting();
  case 'outlook':return outlook();
+ case 'retryPlate':return retryPlate(v);
  case 'thread':return pathProfile(v);
  case 'endorse':case 'resist':return act({kind:'participate',path:v,support:k==='endorse',detail:val('appeal')});
  case 'reading':historyReader.cancel();return readingLog();
@@ -2697,7 +2884,7 @@ async function dispatch(k,v){
    const [id,n]=v.split('|');const v2=await remote('restore',{id,rev:+n});
    const src=C.validate(v2.g);previewBook=C.fork(src,src.log.length,uuid(),('Recovered · '+src.name).slice(0,80));
    return pop('Recovery preview',muted('Verified against GitHub and replayed · '+src.log.length+' turns · '+src.w.scrolls+' scrolls')+h(src.name)+plain(C.place(src.w)[1]+' · '+C.when(src.w.t))+plain(src.log.length?src.log.at(-1).blocks.map(b=>b.line).join(' '):C.opening.split('\n')[0])+muted('A new local timeline will be created. Your active save remains intact.')+row(button('usebackup','Restore in new slot')+btn('chron','Back')))}
- case 'usebackup':{const x=previewBook;previewBook=null;return loadCurrent(x)}
+ case 'usebackup':{const x=previewBook;await put('meta','restore-portraits-'+x.id,true);previewBook=null;return loadCurrent(x)}
  }
 }
 pc.addEventListener('click',async e=>{

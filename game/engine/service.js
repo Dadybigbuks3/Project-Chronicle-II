@@ -58,7 +58,7 @@ async function publishJob(env,job,token){
   let body=json({gzipBase64:payload.slice(n,n+500000)})+'\n';
   files[dir+'/state-'+parts.length+'.json']=body;parts.push(sha(body))
  }
- const m={schema:1,campaign:'landsberg-1923',edition:C.EDITION,build:C.BUILD,portraits:'f5adf286b8765b70e7c253c811e707c2be674594',tier,id,rev,name:g.name,label,parent:g.parent,turn:g.log.at(-1)?.id||null,seconds:g.w.t,scene:C.when(g.w.t),rules:sha(g.w.rule),digest:sha(payload),parts};
+ const m={schema:1,characters:albumFor(g,tier),campaign:'landsberg-1923',edition:C.EDITION,build:C.BUILD,portraits:'f5adf286b8765b70e7c253c811e707c2be674594',tier,id,rev,name:g.name,label,parent:g.parent,turn:g.log.at(-1)?.id||null,seconds:g.w.t,scene:C.when(g.w.t),rules:sha(g.w.rule),digest:sha(payload),parts};
  const body=json(m,null,2)+'\n';
  files[dir+'/manifest.json']=body;
  if(!curr||curr.rev<rev)files[latest]=body;
@@ -146,6 +146,10 @@ async function serve(req,env,ctx,origin){
    for(const n of names.filter(x=>/^r\d{8}$/.test(x)))if(!items.has(+n.slice(1)))items.set(+n.slice(1),{rev:+n.slice(1)});
    return {items:[...items.values()].sort((a,b)=>b.rev-a.rev)}
  }
+ if(op==='portrait'){
+  requireOK(/^[0-9a-f]{64}$/.test(data.key));
+  return {item:await readPortrait(await credentials(env),tier,data.key)}
+ }
  requireOK(C.cleanId(id));
  if(op==='receipt')return receipt(db,tier,id,data.turn,data.event?sha(json({rev:data.rev,t:data.event})):data.digest);
  if(op==='restore'){
@@ -156,6 +160,10 @@ async function serve(req,env,ctx,origin){
  }
  const b=await first(db,'SELECT * FROM books WHERE tier=? AND id=?',tier,id);
  requireOK(b,'No such timeline.',404);
+ if(op==='savePortrait'){
+  const item=await storePortrait(env,tier,unpack(b.payload),data);
+  await queue(db,tier,id,b.rev,'Illustrated character card',b.payload).run();kick();return {item}
+ }
  if(op==='open'){kick();return {g:unpack(b.payload)}}
  const current=()=>requireOK(b.rev===rev,'A newer turn exists. Reopen from Saves.',409);
  if(op==='backup'){

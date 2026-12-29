@@ -1,6 +1,18 @@
 # The Last Witness
 ## Project Chronicle II · Field guide
 
+### People in the news
+
+Select **World → Developments & people** to open a fictional participant’s card. Each card records the person’s occupation, age at first appearance, ambition and background. The story below it changes as events unfold. For example, you might see a radio engineer patent a filter and later learn whether the invention reached the market.
+
+Perchance prepares these portraits one at a time in the background. The artist uses the period, region, job and physical description. The same photograph follows a person across the story, including branches that share their introduction. Local papers and decade editions use a newsprint version when their reports feature that person. Select a photograph to open the card. You can keep reading while the pictures develop.
+
+**GitHub · verified** means the cloud archive read back the card and its image. In the saves repository, each folder under `saves/landsberg-1923/people/` holds a portrait, a readable README and a JSON card. A checkpoint manifest lists the character folders. A restored game retrieves the images separately. If generation or saving is interrupted, reopen the timeline on Perchance to resume. The card also offers **Retry now** after an error.
+
+Local games keep new cards on this device. Use **Saves → Copy to cloud** to archive them. Personal photos and manually chosen alternative likenesses remain local. A standalone export contains the simulation record and excludes the generated images.
+
+### Getting started
+
 Try **Wait → Next decade**. At each decade boundary, the game saves the transition, builds a provisional outlook, and opens a newspaper of the passing years. Select **World → Developments & people** to meet fictional participants and affect their plans. Return to **Desk → Decade papers** to reread or branch from an issue.
 
 **[The world through 1990](Historical-Simulation.md)** · Try World → Next report to let events come to you, or open Start an initiative and choose whom to approach. Changes & causes explains why history held or changed.
@@ -63,7 +75,7 @@ The standalone HTML embeds the portrait bank. Open it in a modern browser that s
 
 The period research links are accessible at Desk → History. They include the [Historical Lexicon of Bavaria](https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44344), the [US Holocaust Memorial Museum](https://encyclopedia.ushmm.org/content/en/article/beer-hall-putsch-munich-putsch) and the [German Historical Museum](https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/waehrungsreform-1923). The [portrait register](https://github.com/Dadybigbuks3/Project-Chronicle-II/tree/main/portraits) includes an individual source, credit and license record for each image. The WebP versions are resized reproductions. See the [Wikimedia Commons reuse guide](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).
 
-The fictional cast uses a single illustration generated with the built-in ImageGen tool. The production prompt is preserved below.
+The twelve original townspeople use a single illustration generated with the built-in ImageGen tool. The production prompt is preserved below.
 
 ~~~text
 An illustration asset for a literary game. A single contact sheet in 4:3 landscape format. EXACTLY 12 square character portraits in THREE ROWS of FOUR equally sized squares, aligned, no margins, zero gap, no writing. Faces of 12 entirely fictional ordinary adult townspeople in a small German town circa 1923. Traditional etched ink illustration. Warm ivory paper, muted tea wash, petrol-black shadows, fine crosshatching, softly textured plain backgrounds. Each face centered and filling its own square with the entire head in frame. All characters have different faces, expressions, dress and personalities. ROW 1 left to right: male night watchman 37 with short moustache and peaked cap, male clerk 24 in round glasses, female nurse 48 in white head cap, gatekeeper 52 heavy grey moustache and cap. ROW 2: male food merchant 41 unshaven in flat cap; female innkeeper 56 full face silver hair in a bun; female watchmaker 31 with bob and tiny spectacles; female bookbinder 29 loose curly hair. ROW 3: male typesetter 35 thin face short beard, female postal clerk 43 high blouse and pinned up hair, male porter 23 with cap, female journalist 27 in cloche hat. No lettering, no symbols or insignia, no frame or margin. 4 columns, 3 rows.

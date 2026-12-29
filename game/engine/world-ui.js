@@ -26,7 +26,7 @@ function eventCard(e,compare=false){
  const alt=e.miss?.length>0,old=compare&&alt;
  const detail=e.kind==='Intervention'?e.detail:compare&&e.detail?e.detail:'';
  const title=e.kind==='Held'?'Historical':e.kind==='Lost cause'?'Displaced':e.kind==='Initiative'?'Simulated initiative':e.kind;
- const person=e.who&&w.people[e.who]?.original?row(btn('thread',w.people[e.who].name,e.who)):subject&&subject.year<=seenYear()&&(!alt||compare)?'<div class="refs"><button data-do="bio" data-v="'+esc(subject.id)+'">'+face(keyFor(lookup(subject.id)),subject.name)+esc(subject.name)+'</button></div>':references(line,e.t);
+ const person=e.who&&w.people[e.who]?.original?row(face(e.who,w.people[e.who].name)+btn('thread',w.people[e.who].name,e.who)):subject&&subject.year<=seenYear()&&(!alt||compare)?'<div class="refs"><button data-do="bio" data-v="'+esc(subject.id)+'">'+face(keyFor(lookup(subject.id)),subject.name)+esc(subject.name)+'</button></div>':references(line,e.t);
  return '<article class="wire '+(e.kind==='Held'?'':'forked')+'"><div class="caps">'+C.day(e.t)+' · '+esc(C.districts[e.zone])+' · '+esc(title)+'</div>'+
  plain(line)+(detail?muted(detail):'')+(old?muted('Original record · '+d.original)+muted('Unmet conditions · '+e.miss.map(C.wording).join(' / ')):'')+
  (compare&&d&&!alt&&d.terms.length?muted('Depended on · '+d.terms.map(t=>t[0]==='!'?'Absence of '+C.wording(t.slice(1)):C.wording(t)).join(' / ')):'')+

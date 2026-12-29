@@ -1,0 +1,18 @@
+
+#pc .filecard{margin:12px 0;padding:15px;display:grid;grid-template-columns:minmax(98px,33%) 1fr;gap:14px;border:1px solid #9d865e80;border-top:3px double var(--gold);background:linear-gradient(115deg,#443c2c66,#10212677);align-items:start;overflow-wrap:anywhere}
+#pc .filecard strong{font: bold 25px/1.1 Georgia,serif}
+#pc .filecard .caps{color:var(--gold);margin:0 0 8px}
+#pc .filecard p{font:17px/1.42 Georgia,serif;margin:9px 0}
+#pc .filecard footer{grid-column:1/-1;border-top:1px solid #9d865e60;padding-top:10px;font:12px/1.4 system-ui;color:var(--jade);letter-spacing:.06em}
+#pc .filecard footer button{margin-left:9px}
+#pc .plate{display:grid;place-items:center;aspect-ratio:1;background:#282722;color:var(--gold);outline:1px solid #d6be9188;outline-offset:3px;font:32px Georgia,serif;margin:4px;overflow:hidden}
+#pc .plate img,#pc .wirephoto img{width:100%;height:auto;display:block}
+#pc button.wirephoto{float:right;width:38%;max-width:128px;padding:0 0 4px;margin:3px 0 9px 12px;background:#eadfc6;color:#382f24;border-radius:0;border:0;border-bottom:1px solid currentColor;white-space:normal}
+#pc .wirephoto img{mix-blend-mode:multiply;filter:grayscale(1) contrast(1.13) sepia(.16)}
+#pc .wirephoto small{font:italic 13px/1.15 Georgia,serif;display:block;padding:5px 3px 0}
+#pc .wirestrip{display:flex;gap:9px;flex-wrap:wrap;white-space:normal}
+#pc .wirestrip button.wirephoto{float:none;width:96px;margin:10px 0 0}
+#pc .wirestrip span:empty{display:none}
+#pc .columnstory{display:flow-root}
+@media(max-width:480px){#pc .filecard{grid-template-columns:1fr}#pc .plate{width:68%;margin:6px auto}#pc .filecard strong{font-size:22px}}
+

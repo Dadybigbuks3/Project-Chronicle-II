@@ -5,7 +5,7 @@ The release is already installed in the owner’s Perchance account.
 To reproduce the game from source, use Node 24 or later. In game/engine, run
 
     node build.cjs
-    node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs decades.test.mjs
+    node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs decades.test.mjs album.test.mjs
 
 The two Perchance inputs are lists.txt and Chronicle.txt in this folder. The reproducible build emits the same text as dist/lists.txt and dist/html.txt. Use the lists pane for the plugin imports and the HTML pane for the self-contained game. Keep both panes together. The portrait release is pinned to a public commit. If you publish a new generator, check its listing immediately after saving. Its frame origin and device store will differ from the existing game.
 
