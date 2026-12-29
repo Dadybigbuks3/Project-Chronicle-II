@@ -1,6 +1,8 @@
 # The Last Witness
 ## Project Chronicle II · Field guide
 
+Try **Wait → Next decade**. At each decade boundary, the game saves the transition, builds a provisional outlook, and opens a newspaper of the passing years. Select **World → Developments & people** to meet fictional participants and affect their plans. Return to **Desk → Decade papers** to reread or branch from an issue.
+
 **[The world through 1990](Historical-Simulation.md)** · Try World → Next report to let events come to you, or open Start an initiative and choose whom to approach. Changes & causes explains why history held or changed.
 
 Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsberg. A tin cup holds 250 mL when full. It is empty. The only other person in the cell saw you arrive. Your three scrolls are still in your coat.

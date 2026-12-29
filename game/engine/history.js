@@ -317,6 +317,8 @@ function knowWorld(w,lead,topic){
  if(contact?.last)facts+=' Private correspondence received · '+contact.last;
  if(w.t>=epochAt('1925-01-01'))facts+=' Civic setting · '+government(w.arc)+'. '+climate(w.arc,w.t);
  const context=pool.filter(e=>e.kind==='New course'||e.kind==='Changed').slice(-2);
+ const invented=pool.filter(e=>e.kind==='Emergent'&&!news.includes(e)).slice(-1);
+ if(invented.length)facts+=' Local developments · '+printLine(invented[0]);
  if(context.length)facts+=' Lasting changes · '+context.map(printLine).join(' ');
  return facts?'This altered timeline supersedes later textbook history. Public reports may be mistaken. No foreknowledge. '+facts:''
 }
@@ -325,9 +327,10 @@ function tickArc(w,end){
  if(!x||until<0)return;
  for(;;){
   const d=chronology[x.i],job=x.jobs.filter(j=>!j.done).sort((a,b)=>a.due-b.due)[0];
-  const t=Math.min(d?.t??Infinity,x.nextCouncil,job?.due??Infinity);
+  const path=pendingPath(x),t=Math.min(d?.t??Infinity,x.nextCouncil,job?.due??Infinity,path?.due??Infinity);
   if(t>until)break;
   if(job?.due===t){settle(w,x,job,t);continue}
+  if(path?.due===t){pathDecision(w,x,path,t);continue}
   if(d?.t===t){x.i++;outcome(w,x,d);continue}
   localCouncil(w,x,t)
  }

@@ -1,0 +1,116 @@
+import test from 'node:test'
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import C from './dist/engine.mjs'
+const move=(g,a,story='')=>C.enact(g,{id:'move-'+g.log.length,a:{calendar:1,...a},story})
+const go=(g,t,more={})=>move(g,{kind:'wait',seconds:t-g.w.t,...more})
+const print=(g,plan=C.localWeave(g.w,3))=>move(g,{kind:'pressRun',year:g.w.arc.transition.year,plan})
+const run=()=>go(C.fresh(),C.horizon,{opening:C.localWeave(C.fresh().w,2)})
+const reply='PATH|welfare|B|Margit Stoll|mechanic|Find work for apprentices|The supply of cheap foreign credit collapses.|Augsburg mechanics open a joint job office.|Workshops put fifty former apprentices on the payroll.|Creditors foreclose on the new job office.'
+const model=(w,n=1)=>C.readWeave(w,'EDITION|2|Mutual aid may spread if credit dries up.\n'+reply,n)
+test('A single 1990 target stops at every decade, then runs the final year',()=>{
+ let g=run()
+ for(let y=1930;y<=1990;y+=10){
+  assert.equal(g.w.t,C.january(y));assert.equal(g.w.arc.transition.until,C.horizon)
+  assert.throws(()=>go(g,C.horizon))
+  assert.deepEqual(C.validate(C.copy(g)),g)
+  const at=g.log.length;g=print(g);const v=g.w.arc.volumes.at(-1)
+  assert.equal(v.year,y);assert.ok(g.log.at(-1).mark);assert.equal(v.at,at+1)
+  assert.equal(g.w.arc.transition,undefined)
+  assert.ok(v.items.length>=3);assert.ok(v.items.every(e=>e.t>=C.january(y-10)&&e.t<C.january(y)))
+  assert.equal(g.w.arc.paths.filter(p=>p.stage===0).length,3)
+  assert.ok(g.w.arc.paths.filter(p=>!p.stage).every(p=>p.end<C.january(y+10)&&p.end<=C.horizon))
+  assert.throws(()=>move(g,{kind:'pressRun',year:y,plan:C.localWeave(g.w,3)}))
+  g=go(g,v.until)
+ }
+ assert.equal(C.day(g.w.t),'1990-12-31');assert.equal(g.w.arc.volumes.length,7)
+ assert.equal(g.w.papers.filter(p=>p.kind==='Special edition').length,7)
+ assert.ok(g.w.arc.paths.every(p=>p.stage===2))
+ assert.equal(Object.values(g.w.people).filter(p=>p.original).length,23)
+ assert.deepEqual(C.validate(JSON.parse(JSON.stringify(g))),g)
+ const other=C.fork(g,g.w.arc.volumes[2].at,'revisit','1950')
+ assert.equal(other.w.t,C.january(1950));assert.equal(other.w.arc.volumes.length,3)
+})
+test('An invented person enters on schedule, can be reached, and changes outcomes on two branches',()=>{
+ const at=run(),plan=model(at.w),paper=print(at,plan),v=paper.w.arc.paths.at(-1)
+ assert.equal(plan.source,'model');assert.ok(!paper.w.people[v.id]);assert.doesNotMatch(paper.w.papers.at(-1).body,/Stoll/)
+ const met=go(paper,v.due+10*C.DAY);assert.equal(met.w.people[v.id].name,'Margit Stoll')
+ assert.ok(C.publicEvents(met.w).some(e=>C.printLine(e).includes('mechanics open')))
+ const result=support=>go(move(met,{kind:'participate',path:v.id,support,detail:'My considered position on this public project.'}),v.end+C.DAY*10)
+ const win=result(true),loss=result(false)
+ assert.equal(win.w.arc.paths.at(-1).outcome,v.win);assert.equal(loss.w.arc.paths.at(-1).outcome,v.loss)
+ assert.ok(C.prices(win.w)<C.prices(loss.w))
+ assert.notDeepEqual(win.w.arc.scores,loss.w.arc.scores)
+ assert.ok(win.w.people[v.id].known.some(k=>k.claim===v.win))
+ assert.deepEqual(C.validate(loss),loss)
+})
+test('Reader findings can create unscripted developments immediately, without exposing private text',()=>{
+ let g=move(C.fresh(),{kind:'say',who:'h',input:'A private test proposal.'},'h| I resign from politics.')
+ const rows=C.decodeFindings('1|RETIRE|hitler|1',C.inbox(g,1))
+ g=move(g,{kind:'assessment',rows,followup:model(g.w)})
+ assert.ok(g.w.arc.out.hitler);assert.equal(g.w.arc.paths[0].name,'Margit Stoll')
+ const prompt=C.inventionPrompt(g.w,1)
+ assert.match(prompt,/Unavailable people: Adolf Hitler/);assert.doesNotMatch(prompt,/private test proposal|I resign from politics/)
+ const h=go(g,C.january(1930));assert.doesNotMatch(JSON.stringify(C.pressDeck(h.w,1930)),/private test proposal|I resign from politics/)
+ assert.equal(C.day(h.w.t),'1930-01-01');assert.equal(h.w.arc.transition.until,0)
+ assert.ok(!h.w.arc.flags.party)
+})
+test('Malformed, duplicate, real and out-of-period draft rows are rejected. Mixed issues remain usable',()=>{
+ const w=C.fresh().w
+ for(const raw of ['no draft',reply.replace('Margit Stoll','Adolf Hitler'),reply.replace('Creditors','Atomic clocks'),reply.replace('mechanic','<script>'),reply.replace('B|','__proto__|')])assert.equal(C.readWeave(w,raw,1),null)
+ const v=C.readWeave(w,reply+'\n'+reply,3);assert.equal(v.source,'mixed');assert.equal(new Set(v.paths.map(p=>p.name)).size,3)
+ const bad=C.copy(v);bad.paths[0].win='An atomic clock changes transport.'
+ assert.throws(()=>C.validateWeave(w,bad,3))
+ assert.deepEqual(C.localWeave(w,3),C.localWeave(w,3))
+})
+test('Only public reports can feature, a later initiative opens a new opportunity, and the prior paper stays frozen',()=>{
+ const b=run(),deck=C.pressDeck(b.w,1930),a=print(b,model(b.w)),first=JSON.stringify(a.w.arc.volumes[0])
+ assert.equal(a.w.arc.volumes[0].items[0].line,deck[1].line)
+ let g=move(a,{kind:'organize',field:'welfare',actor:'',detail:'A public housing program at the railway yards.'})
+ assert.ok(C.needOpening(g,{calendar:1,kind:'wait',seconds:90*C.DAY}))
+ assert.match(C.inventionPrompt(g.w,1),/railway yards/)
+ g=go(g,g.w.t+90*C.DAY,{opening:C.localWeave(g.w,1)})
+ assert.equal(g.w.arc.paths.length,a.w.arc.paths.length+1)
+ assert.equal(C.needOpening(g,{calendar:1,kind:'wait',seconds:90*C.DAY}),false)
+ assert.equal(JSON.stringify(g.w.arc.volumes[0]),first)
+ assert.deepEqual(C.validate(g),g)
+})
+test('Legacy unsplit time jumps still verify. The following jump uses the new calendar',()=>{
+ const g=C.enact(C.fresh(),{id:'previous',a:{kind:'wait',seconds:C.january(1963)}})
+ assert.ok(!g.w.arc.transition);assert.deepEqual(C.validate(g),g)
+ const next=go(g,C.horizon);assert.equal(next.w.arc.transition.year,1970)
+ assert.deepEqual(C.validate(print(next)),print(next))
+})
+test('An ordinary shift that reaches New Year creates a checkpoint and a new development can be followed',()=>{
+ let g=go(C.fresh(),C.january(1930)-10)
+ g=move(g,{kind:'call'})
+ assert.equal(g.w.t,C.january(1930));assert.equal(g.w.arc.transition.until,C.january(1930)+5)
+ g=print(g,model(g.w))
+ const n=C.nextDevelopment(g.w)
+ assert.ok(n>0)
+ const after=go(g,g.w.t+n)
+ assert.ok(C.publicEvents(after.w).some(e=>e.kind==='Emergent'))
+ assert.ok(C.nextDevelopment(after.w)>0)
+ assert.deepEqual(C.validate(after),after)
+})
+test('A public demonstration can introduce advanced equipment without exposing a concealed object',()=>{
+ const w=C.fresh().w
+ const row=reply.replace('Creditors','Atomic clocks')
+ w.objects.push({mat:'Atomic clocks',detail:'A public demonstration',announced:true,concealed:true})
+ assert.equal(C.readWeave(w,row,1),null)
+ assert.doesNotMatch(C.inventionPrompt(w,2),/Atomic clocks/)
+ w.objects[0].concealed=false
+ assert.equal(C.readWeave(w,row,1).source,'model')
+ assert.match(C.inventionPrompt(w,2),/Atomic clocks/)
+})
+test('The same name can appear in a fictional first name and a historical surname',()=>{
+ const w=C.fresh().w;w.people.newcomer={id:'newcomer',name:'Dietrich Vogt',since:C.january(1930),original:true}
+ const dir=new URL('./',import.meta.url)
+ const load=f=>readFileSync(new URL(f,dir),'utf8')
+ const code=load('bank.js').split('const outlink=')[0].replace('__CARDS__',()=>load('cards.json'))
+ const link=new Function('C','w','esc','face',code+';return references')(C,w,String,()=> '')
+ const t=C.january(1930)+100*C.DAY
+ const result=link('Dietrich Vogt disputes the voucher scheme.',t)
+ assert.match(result,/data-do="thread"/);assert.doesNotMatch(result,/Marlene/)
+ assert.match(link('Dietrich Vogt visits Marlene Dietrich.',t),/Marlene Dietrich/)
+})

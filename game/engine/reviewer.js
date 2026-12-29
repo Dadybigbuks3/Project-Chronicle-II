@@ -33,7 +33,14 @@ function makeReader(io){
     if(v!==version)return;
     task=null;clearTimeout(timeout);
     const results=C.decodeFindings(String(response?.generatedText??response?.text??'').trim(),rows);
-    ready={id:io.id(),a:{kind:'assessment',rows:results}};
+    let t={id:io.id(),a:{kind:'assessment',rows:results}};
+    if(io.enrich&&results.some(r=>r.findings.length)){
+     task=io.enrich(book,t);show();
+     try{t=await task}catch{}
+     if(v!==version)return;
+     task=null
+    }
+    ready=t;
     attempts=0;reason='';show()
    }
    if(v!==version||io.book().id!==book.id)return;
@@ -85,11 +92,11 @@ function readingLog(){
 }
 function initReader(){
  historyReader=makeReader({
-  book:()=>g,available:hasReader,id:uuid,
+  book:()=>g,available:hasReader,id:uuid,enrich:expandReview,
   read:instruction=>ai({instruction:()=>instruction}),
-  blocked:()=>busy||historySwitch||clickDepth>0||!!(dialog.open&&proposal&&$('prose'))||!!(dialog.open&&$('sheetTitle').textContent==='Review turn'),
+  blocked:()=>busy||printing||historySwitch||clickDepth>0||!!(dialog.open&&proposal&&$('prose'))||!!(dialog.open&&$('sheetTitle').textContent==='Review turn'),
   show:r=>{reviewInfo=r;reviewBadge()},
-  resume:fn=>{if(dialog.open&&$('holdingHistory')){close();fn().catch(onError)}},
+  resume:fn=>{if(dialog.open&&($('holdingHistory')||$('pressLock'))){close();fn().catch(onError)}},
   save:async(current,t)=>{
    const next=C.enact(current,t);
    historySaving=true;$('send').disabled=true;

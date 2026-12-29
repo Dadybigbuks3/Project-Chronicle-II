@@ -1,5 +1,7 @@
 # Project Chronicle II · The Last Witness
 
+**[The turn of the decade](docs/Historical-Simulation.md#the-turn-of-the-decade)** · Follow new people and original developments shaped by your actions. Long waits stop for a checkpoint and a retrospective newspaper at each decade boundary.
+
 [Automatic historical review](docs/Historical-Simulation.md#automatic-historical-review) checks accepted exchanges in the background, applies supported consequences and resumes unfinished work from the journal.
 
 **[The world through 1990](docs/Historical-Simulation.md)** · Open World to read incoming reports, organize initiatives, contact historical figures and trace the consequences of your choices.
@@ -18,7 +20,7 @@ Use Node 24 or later. The build uses the standard library. From game/engine run 
 
 ~~~sh
 node build.cjs
-node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs
+node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs decades.test.mjs
 ~~~
 
 The HTML pane is self-contained apart from the public historical images, Perchance plugins and optional cloud connection. The downloadable edition inlines the bank. The service authenticates an approved browser and writes private, versioned checkpoints using the GitHub App. This repository contains code and public game assets. Keep credentials, personal campaigns, device configuration and generated backups outside it.

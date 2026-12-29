@@ -14,7 +14,7 @@ function inbox(g,limit=Infinity){
 function reviewTime(g,a,plan){
  const x=g.w.arc;
  if(!x||!inbox(g,1).length||plan.elapsed<=0)return false;
- const next=Math.min(chronology[x.i]?.t||Infinity,x.nextCouncil,...x.jobs.map(j=>j.due));
+ const next=Math.min(decadeBarrier(g.w),pendingPath(x)?.due??Infinity,chronology[x.i]?.t||Infinity,x.nextCouncil,...x.jobs.map(j=>j.due));
  return plan.elapsed>=DAY||plan.w.t>=next
 }
 const eras={
@@ -164,6 +164,7 @@ function applyFinding(w,e,f,stamp){
   x.monthly[slot]=tag;
   if(!group){
    observe(w,who,quote,'personal commitment','',e.t);
+   const p=x.paths?.find(r=>r.id===who.id&&r.stage===1);if(p)p.backing=Math.max(-6,Math.min(6,p.backing+sign*3));
    who.ties.push('Regarding '+fields[key]+' · '+quote)
   }
   const cause=sign<0&&opponents[key]?opponents[key]:key;

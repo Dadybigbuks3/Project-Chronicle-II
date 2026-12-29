@@ -22,13 +22,14 @@ function duration(s){return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':s<D
 function objectState(o){
  return o.mat+' · '+o.detail+(o.rate?' · '+o.rate+' mL/s · '+o.status:'')+' · '+o.qty.toLocaleString('en-US')+' mL produced'+(o.changed?' · exposed material now '+o.changed:'')+(o.fit?' · '+o.fit.width+' × '+o.fit.height+' × '+o.fit.depth+' mm · '+(o.fit.fits?'clears opening':'outside opening'):'')+(o.trait?' · '+o.trait:'')
 }
-function advance(w,dt,news,stop=true){
+function advance(w,dt,news,stop=true,ceiling=Infinity){
  const before=w.t;let end=before+num(dt,0,200*366*DAY);
  if(stop){
   const due=w.tasks.filter(q=>q.status==='away'&&q.home===w.at&&q.due>before&&q.due<end&&q.urgent).sort((a,b)=>a.due-b.due)[0];
   if(due){end=due.due;news.push('The wait ends at the agreed reporting time.')}
   if(w.at==='cell'&&w.watch&&w.round<end){end=w.round;news.push('The scheduled round reaches the door.')}
  }
+ if(end>ceiling&&w.arc){w.arc.unspentUntil=end;end=ceiling}
  check(dateOf(end).getUTCFullYear()<=2500,'End of supported calendar');
  const delta=end-before;
  let spill0=w.spilled;
@@ -113,8 +114,8 @@ function witness(w,claim,basis,except=''){
  for(const p of present(w))if(p.id!==except)observe(w,p,claim,basis)
 }
 function companion(w,id){const p=w.people[id];check(p?.design&&present(w).includes(p),'Choose a present companion.');return p}
-const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate'.split(' ');
-function plan(g,a,id,legacy=false){
+const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate participate'.split(' ');
+function basePlan(g,a,id,legacy=false){
  if(!legacy&&a?.kind==='assessment'&&cleanId(id))return receiptPlan(g,a);
  check(a&&actionTypes.includes(a.kind)&&cleanId(id),'Unknown action');
  let w=copy(g.w),start=w.t,news=[],dt=0,ask=false,review=false,who=a.who||'',summary='',mark=false,focus='';
@@ -123,8 +124,8 @@ function plan(g,a,id,legacy=false){
  const say=s=>news.push(s),local=()=>check(p&&near.includes(p),'That person is not here.');
  const entered=()=>text(a.input,1800);
  switch(a.kind){
- case 'mandate':case 'organize':{
-   check(!legacy,'Edition mismatch');let msg;[summary,msg,dt]=worldAction(w,a);say(msg);review=mark=true;break}
+ case 'participate':case 'mandate':case 'organize':{
+   check(!legacy,'Edition mismatch');let msg;[summary,msg,dt]=a.kind==='participate'?participate(w,a):worldAction(w,a);say(msg);review=mark=true;break}
  case 'look':summary='Look around';say(inspectSite(w));for(const o of w.objects.filter(x=>x.at===here&&!x.concealed))say(objectState(o));
    if(here==='cell'&&w.spilled)say(w.spilled+' mL has spilled.');
    if(here==='office'&&w.access&&w.evidence.length)say('Filed notes\n'+w.evidence.map(x=>x.claim+' — '+x.by).join('\n'));break;
@@ -171,7 +172,7 @@ function plan(g,a,id,legacy=false){
    if([here,route[0]].includes('gate')&&[here,route[0]].includes('market'))check(w.access,'Establish permission or another way past the gate.');
    dt=route[1]*60;
    if(w.arc&&dt>=1200){if(activeWar(w.arc)){dt*=2;say('Military traffic delays the connection.')}else if(w.arc.policies.transport){dt=Math.ceil(dt*0.8);say('A joint timetable shortens the journey.')}}summary='Travel to '+place(w,route[0])[1];
-   advance(w,dt,news,false);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
+   advance(w,dt,news,false,a.calendar===1?decadeBarrier(w):Infinity);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
    for(const person of near)if(person.follows)person.at=w.at;
    arrival(w);say(inspectSite(w));break}
  case 'create':case 'clone':{
@@ -283,7 +284,7 @@ function plan(g,a,id,legacy=false){
  }
  for(let o of w.objects)if(o.held)o.at=w.at;
  if(!legacy)passive(w,a);
- if(dt>0)advance(w,dt,news,a.kind==='wait');
+ if(dt>0)advance(w,dt,news,a.kind==='wait',a.calendar===1?decadeBarrier(w):Infinity);
  if(a.kind==='wait'&&!news.length)say('The interval passes quietly.');
  return {w,news,ask,summary,mark,review,who,focus,elapsed:w.t-start}
 }

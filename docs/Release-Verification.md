@@ -1,5 +1,15 @@
 # Chronicle II · Release verification
 
+## Decade editions · rules build 680c77facb2bbe695821
+
+**43 tests passed** in the Node suite. From game/engine run `node build.cjs` and `node --test *.test.mjs`.
+
+- A 1990 destination paused at all seven decade boundaries and reached the end of 1990 after continuation. A fork at 1950 reproduced its earlier editions. A pre-expansion save spanning multiple decades still replayed unchanged.
+- A generated test character arrived on schedule. Supporting her proposal and opposing it in separate branches produced different reports, memories, influence and market prices. The tests also covered an ordinary action reaching midnight, a development created after an exchange, privacy, public demonstrations, anachronisms, duplicate names and mixed AI and local drafts.
+- In the Perchance editor, two local stories produced different 1930 papers and outlooks. A multi-decade jump retained its original date. Following a new development led to an invented clerk whose profile offered support and opposition. The saved paper reopened with the same participants. A fictional first name matching a historical surname now links to the fictional participant.
+- An isolated hosted timeline stopped at 1930. Cloudflare confirmed the edition, accepted an appeal, and handled a repeated save without duplicating the edition. A GitHub restore reproduced the exact forecast, participant data, newspaper and original 1990 destination. Temporary test access was removed.
+- The unlisted release was reloaded in Edge. The new Wait and World controls appeared with the original 1923 cloud timeline still at turn zero. AI generations vary. The tests cover selected examples and deterministic replay, not the historical plausibility of every possible forecast.
+
 ## Automatic historical review · rules build 77b9055416c343423dd2
 
 **34 tests passed**, including seven focused on review and recovery. Run `node build.cjs` followed by `node --test *.test.mjs` in game/engine.

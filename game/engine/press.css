@@ -1,0 +1,35 @@
+#pc dialog:has(.broadsheet){width:min(945px,97vw);background:#102124}
+#pc dialog:has(.broadsheet) #inner{padding:0 0 18px}
+#pc dialog:has(.broadsheet) #inner>.row{margin:10px 22px}
+#pc .broadsheet{color:#2a251c;background:linear-gradient(98deg,#e8dbc0,#f5ecd8 36%,#eee2cb 70%,#e5d9bd);padding:clamp(17px,3.6vw,42px);font-family:Georgia,serif;box-shadow:inset 0 0 55px #866c3a19;line-height:1.32;text-wrap:pretty}
+#pc .broadsheet .ribbon,#pc .broadsheet .dateline,#pc .broadsheet .paperfoot,#pc .broadsheet .bannerline,#pc .imprint{font:700 11px/1.4 var(--ui);letter-spacing:.13em;text-transform:uppercase}
+#pc .broadsheet .ribbon{display:flex;justify-content:space-between;border-bottom:4px double #31291e;padding-bottom:6px}
+#pc .broadsheet .mast{text-align:center;font:900 clamp(29px,6.7vw,77px)/1.17 Georgia,serif;letter-spacing:-.062em;padding:7px 0}
+#pc .broadsheet .bannerline{text-align:center;border-top:1px solid;border-bottom:4px double;padding:6px 0;color:#7a341e;letter-spacing:.19em}
+#pc .broadsheet .leadstory{display:flow-root;padding:17px 0 14px;border-bottom:2px solid}
+#pc .broadsheet .leadstory .newsline{font-weight:700;letter-spacing:-.035em;line-height:1.09;font-size:clamp(25px,3.5vw,40px);padding:10px 0}
+#pc .broadsheet .newscolumns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px -14px;row-gap:14px}
+#pc .broadsheet .columnstory{padding:2px 14px;border-right:1px solid #4f483a77;font:17px/1.33 Georgia,serif}
+#pc .broadsheet .columnstory:nth-child(3n){border-right:0}
+#pc .broadsheet .dateline{color:#75351c;margin-bottom:6px;font-size:10px;letter-spacing:.075em}
+#pc .broadsheet .substory{font:italic 15px/1.38 Georgia,serif;padding:6px 0 2px;color:#524534}
+#pc .broadsheet small{display:block;font:italic 13px/1.3 Georgia,serif;color:#635848;padding-top:5px}
+#pc .broadsheet .paperfoot{border-top:4px double #31291e;text-align:center;padding:9px 0 0;font-size:10px}
+#pc button.engraving,#pc .inklink{background:transparent;color:#392a1c;border:0;padding:0;text-decoration:underline;font-family:Georgia,serif}
+#pc button.engraving{float:right;margin:0 0 2px 16px;width:17%;max-width:110px;min-width:64px}
+#pc .engraving img{width:100%;display:block;filter:grayscale(1) sepia(.21) contrast(1.1);mix-blend-mode:multiply}
+#pc .nextcast{padding:17px 23px 0}
+#pc .nextcast .caps{margin-bottom:7px;color:#d5ae71}
+#pc dialog:has(.pressload) header{display:none}
+#pc dialog:has(.pressload){border-color:#c39a5d}
+#pc .pressload{padding:32px 12px;text-align:center}
+#pc .imprint{letter-spacing:.35em;color:var(--gold)}
+#pc .pressdate{font:clamp(36px,8vw,74px)/1.4 Georgia,serif;letter-spacing:-.05em}
+#pc .pressdate i{color:var(--jade);font-style:normal}
+#pc .typeset{height:3px;margin:8px auto 28px;width:85%;background:#364d4e;overflow:hidden}
+#pc .typeset i{display:block;height:100%;width:42%;background:var(--gold);animation:roller 1.75s ease-in-out infinite alternate}
+@keyframes roller{from{transform:translateX(-10%)}to{transform:translateX(152%)}}
+#pc .presssteps{display:inline-block;text-align:left;font-size:15px;color:var(--dim);margin-bottom:10px}
+#pc .presssteps .set{color:var(--jade)}#pc .presssteps .active{color:var(--gold);font-weight:600}
+@media(max-width:660px){#pc .broadsheet .newscolumns{grid-template-columns:1fr;margin:10px 0;row-gap:10px}#pc .broadsheet .columnstory{border-right:none;border-bottom:1px solid #997d5b66;padding:0 0 10px}#pc .broadsheet .ribbon{font-size:9px}#pc .broadsheet .bannerline{font-size:10px;letter-spacing:.1em}#pc .broadsheet .leadstory .newsline{font-size:23px}}
+@media(prefers-reduced-motion:reduce){#pc .typeset i{animation:none}}

@@ -41,6 +41,7 @@ function face(id,name){
  return '<span class="face" aria-hidden="true">'+src+'</span>'
 }
 function turnHTML(e,i){
+ if(e.a.kind==='pressRun')return '<aside class="finding">'+editionLink(e.a.year)+btn('entry','№ '+(i+1),i,'plain')+'</aside>';
  if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
  let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="profile" data-v="'+esc(b.speaker)+'">'+face(b.speaker,b.name)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
  return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t)+'</div></article>'
@@ -69,6 +70,8 @@ function checkOutcome(t){return C.enact(g,t)}
 function review(t,explanation=''){
  proposal=t;
  let d=C.plan(g,t.a,t.id);
+ if(t.a.kind==='wait'&&C.needOpening(g,t.a))d.news=['New developments will be created from the conditions in your timeline. The actual reports will appear after you accept.'];
+ if(d.w.arc?.transition)d.news=['This wait pauses at the start of '+d.w.arc.transition.year+' for a newspaper and a checkpoint. You can continue the journey from that edition.'];
  let title=t.a.kind==='design'?'Use one scroll?':t.a.kind==='divergence'?'Change history?':'Review turn';
  pop(title,plain(d.summary)+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+d.news.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
  (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · '+t.a.harm):'')+
@@ -108,18 +111,22 @@ async function narrate(a,d,seq){
  }finally{clearTimeout(timer)}
 }
 async function submit(t){
+ if(C.needOpening(g,t.a))await openingWeave(t);
  const next=checkOutcome(t);
  disable(true);$('cancel').hidden=true;status('Saving…');close();
  try{
   await persist(g,t,next,cloud);if(reviewInfo.paused)historyReader.reset();g=next;proposal=null;transient='';$('move').value='';$('move').style.height='';seedAction=null;paint();
   if(t.a.kind==='design'){drafts[currentDraft]=null;await put('meta','drafts-'+g.id,drafts)}
   if(cloud&&(g.log.at(-1).mark||g.log.length%10===0))status('Turn confirmed · archive queued')
+  if(w.arc?.transition||t.a.kind==='pressRun')afterChapter()
  }catch(e){proposal=t;pop('Save needs attention',plain(e.message)+row(button('retry','Retry same turn')+btn('reopen','Resume confirmed')+btn('close','Later')))}
  finally{disable(false);historyReader.kick()}
 }
 async function act(a,forcedId){
  if(busy||historySaving)return;
  if(reviewInfo.paused||reviewInfo.ready&&reviewInfo.reason)return readingLog();
+ if(w.arc?.transition)return beginPrinting();
+ if(a.kind!=='ooc')a={...a,calendar:1};
  if(a.prefill&&a.kind==='organize')return effort(a);
  if(a.prefill)return a.kind==='panel'?panel(a.detail):matter(a);
  const id=forcedId||uuid(),d=a.kind==='ooc'?{w,ask:true,news:[]}:C.plan(g,a,id);
@@ -147,7 +154,7 @@ function premise(){pop('The last witness',plain(C.origin)+h('Landsberg · 11 Nov
 function guide(){
  pop('Field guide',plain('Type an action or select Speak for dialogue in your exact words. Choose a person beside the mode. Use Out of character to ask a question without changing the world.')+
  h('A few things to try')+['“What is the last thing you remember?”','I turn the cup over and examine the maker’s mark.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
- h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. A second AI checks accepted scenes for consequences automatically. History shows its findings. World follows events through 1990 and offers optional interventions. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
+ h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. A second AI checks accepted scenes for consequences automatically. History shows its findings. New people, competing interests and original events appear under World → Developments & people. At each new decade, a special newspaper opens. Find it later under Desk → Decade papers. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
  plain('Call the warder, wait for the round and step into the corridor. Under Places, request an escort and take the office route to the gate. If a negotiation or use of your powers changes access, record how under Places. To resolve a genuinely uncertain attempt, use a check below.')+
  row(btn('odds','Uncertain attempt')+btn('rules','Rules & identity')+btn('chron','Save and recover'))+
  h('Privacy')+plain('AI replies send the current input, selected scene details and relevant memories to Perchance. Hosted play sends your timeline to your private server and archive. Do not use real secrets. Device drafts and portraits stay local.')+
@@ -156,7 +163,7 @@ function guide(){
 function times(){
  pop('Let time pass',plain(C.when(w.t))+(w.at==='cell'?muted('A regular round is due in '+C.duration(w.round-w.t)+'. A passing round need not enter.'):'')+
  row(btn('wait','20 sec',20)+btn('wait','1 min',60)+btn('wait','1 hour',3600)+btn('wait','Next morning',(C.DAY+7*3600-(w.t+75600)%C.DAY)%C.DAY||C.DAY))+
- untilPanel()+field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
+ (Number.isFinite(C.decadeBarrier(w))?row(btn('boundary','Next decade · '+C.nextDecade(w.t))):'')+untilPanel()+field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
  muted('Active sources continue. Agreed interruptions can stop a wait. Major jumps allow review.')+button('advance','Advance'))
 }
 function ways(){
@@ -237,7 +244,7 @@ function letter(to=''){
  if(to)$('who').value=to
 }
 function desk(){
- pop('Writing desk',row(button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('world','World')+btn('history','History'))+
+ pop('Writing desk',row(btn('editions','Decade papers')+button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('world','World')+btn('history','History'))+
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
@@ -280,7 +287,8 @@ async function loadCurrent(book,online=false,top=false){
   proposal=pending.t;pop('Unconfirmed turn',plain(proposal.a.input||proposal.a.kind)+muted('You can retry the identical request or reopen the latest confirmed scene.')+row(button('retry','Retry turn')+btn('reopen','Reopen confirmed')+btn('close','Dismiss')))
  }
  historySwitch=false;
- historyReader.reset(receipt?pending.t:null,!!(unfinished&&!receipt));historyReader.kick()
+ historyReader.reset(receipt?pending.t:null,!!(unfinished&&!receipt));historyReader.kick();
+ if(!dialog.open&&(!unfinished||receipt))afterChapter()
 }
 async function chron(){
  const books=await all('book'),last=await get('meta','export-'+g.id);
@@ -330,6 +338,7 @@ async function forkView(n){
 }
 function uncertainty(){pop('Resolve uncertainty',area('attempt','Attempt',val('move'))+field('chance','Agreed chance of success · %',50,'number')+muted('For genuinely uncertain actions only. The roll stays fixed on retries of this attempt.')+button('roll','Resolve'))}
 async function dispatch(k,v){
+ if(!g||!w||historySwitch)return;
  if(k==='cancel'){if(busy&&!$('cancel').hidden){++task;disable(false);status('Cancelled · nothing changed');trial?.stop?.();await put('meta','draft-turn-'+g.id,null)}return}
  if(busy)return;
  const o=w?.objects.find(x=>x.id===v);
@@ -391,6 +400,15 @@ async function dispatch(k,v){
  case 'task':return pop('Delegate',area('order','Objective, permitted means, limits and reporting arrangement','',4,700)+pick('job','Work authorized',opt('room','Look for a room · no signature')+opt('price','Request a cloth quote')+opt('visit','Visit and return'))+field('mins','Return here in minutes',120,'number')+ck('urgent','Stop a wait for this report',true)+button('give','Send on errand',v));
  case 'give':return act({kind:'task',who:v,job:val('job'),detail:val('order'),urgent:yes('urgent'),seconds:num('mins')*60});
  case 'desk':return desk();
+ case 'nextDevelopment':return act({kind:'wait',seconds:C.nextDevelopment(w)});
+ case 'boundary':return act({kind:'wait',seconds:C.decadeBarrier(w)-w.t});
+ case 'resumeDate':return submit({id:uuid(),a:{kind:'wait',seconds:Number(v)-w.t,calendar:1}});
+ case 'editions':return showEditions();
+ case 'edition':return showEdition(+v,g.log.at(-1)?.a.kind==='pressRun'&&+v===g.log.at(-1).a.year);
+ case 'printNow':return beginPrinting();
+ case 'outlook':return outlook();
+ case 'thread':return pathProfile(v);
+ case 'endorse':case 'resist':return act({kind:'participate',path:v,support:k==='endorse',detail:val('appeal')});
  case 'reading':historyReader.cancel();return readingLog();
  case 'readAgain':historyReader.retry();return;
  case 'world':return worldDesk();
@@ -454,6 +472,7 @@ async function dispatch(k,v){
 pc.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
  e.preventDefault();if(b.id!=='cancel')b.disabled=true;
+ if(printing||dialog.open&&$('pressLock')){b.disabled=false;return}
  if(historySaving){b.disabled=false;flash('Confirming the historical reading. Your text is still here.');return}
  clickDepth++;
  try{await dispatch(b.dataset.do,b.dataset.v||'')}catch(err){onError(err)}finally{clickDepth--;b.disabled=false;historyReader?.kick()}
@@ -474,7 +493,8 @@ $('move').oninput=()=>{$('move').style.height='auto';$('move').style.height=$('m
 $('move').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){$('composer').requestSubmit();e.preventDefault()}};
 $('composer').onsubmit=async e=>{e.preventDefault();if(!busy&&w)try{await act(C.interpret(w,val('move'),val('mode'),val('address')))}catch(err){onError(err)}};
 async function start(){
- initReader();dialog.addEventListener('cancel',()=>historyReader.cancel());
+ pc.inert=true;
+ initReader();dialog.addEventListener('cancel',e=>{if(printing||$('pressLock'))e.preventDefault();else historyReader.cancel()});
  await openDB();
  prefs=await get('meta','prefs')||{};
  const id=await get('meta','current'),b=id&&await get('book',id);
@@ -485,5 +505,5 @@ async function start(){
  await loadCurrent(initial,b?.cloud||false,!initial.log.length);
  if(b&&initial.log.length&&!dialog.open)status(lastStatus+' · Resumed');
 }
-start().catch(e=>{onError(e);status('Storage unavailable. Allow site data to play.');$('send').disabled=true})
+start().finally(()=>{pc.inert=false}).catch(e=>{onError(e);status('Storage unavailable. Allow site data to play.');$('send').disabled=true})
 

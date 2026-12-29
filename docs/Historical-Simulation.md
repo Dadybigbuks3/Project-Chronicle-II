@@ -3,6 +3,28 @@
 
 The world runs on the campaign clock. A five-minute walk can take you past a deadline. A sixty-year wait processes decisions in order. Nothing advances while the game is closed. Dated developments end on 31 December 1990. You can keep playing after that date.
 
+### The turn of the decade
+
+Use **Wait → Next decade** or name a destination in the Action box. For example, **Advance to 1945** stops first at the beginning of 1930 and again at 1940. An urgent errand or a scheduled interruption can stop a wait sooner. Ordinary play can reach a checkpoint, too.
+
+At the boundary the clock stops. The game saves the arrival, finishes pending exchange reviews and prepares a new outlook. The loading screen shows which step is running. The next checkpoint stores the paper, hypothetical outcomes and original destination together. An interrupted transition resumes when you reopen the book. Completed checkpoints replay their saved edition. A local branch saves on this device. A cloud book also queues GitHub checkpoints.
+
+**The Lech Chronicle** opens automatically. Its first retrospective covers November 1923 through December 1929. The last reviews the 1980s and prepares the final simulated year, 1990. The newspaper uses highlights that reached the press on this branch. An editor can choose the lead, but the game supplies the printed reports from the public record. Private evidence, unrealized possibilities and future headlines are excluded. The separate **Looking ahead** paragraph is conjecture.
+
+- **Play from here** leaves you at the checkpoint. **Continue to…** resumes a longer wait until its destination, an interruption or another checkpoint.
+- Open **Desk → Decade papers** to reread an issue or branch from its checkpoint. Existing stories keep their past. Crossing the next boundary starts the new cycle.
+- Open **World → Developments & people** to follow an emerging story. **Follow next development** advances to a report about a new participant. You may encounter them first by visiting their workplace.
+- Open a participant’s card to learn what led to the dispute. Send a personal appeal in support or opposition, visit, speak with them or organize an initiative. New people have a role, a place in the world, an aim and individual memories. Their introduction does not imply that you have met.
+- Check back to see what happened. Institutions, personal ties, public backing, political changes and wartime disruption can change the result. A successful welfare program can lower prices. Support for a new trade arrangement may shorten travel. The next review takes these consequences into account.
+
+### How invention works
+
+The Perchance model proposes original fictional people, organizations and competing possible outcomes. The opening period can get two developments on the first extended wait. Each checkpoint asks for three. A consequential exchange can produce a new development during the decade. Public initiatives, interventions and appeals can also trigger a fresh proposal during a later extended wait. Timing and annual limits keep a burst of actions from flooding the news.
+
+World conditions and the history of this branch inform the model. The game resolves each development when its date arrives. The six areas of influence and the region list constrain the mechanical effects. The AI writes the people, stakes and specific events. These are fictional additions to a selective historical model.
+
+Period checks catch some anachronisms. An invention publicly demonstrated in the story may justify an exception. The checks do not guarantee historical accuracy. When a draft is incomplete, the game fills missing proposals locally. If the AI is unavailable or both attempts fail, the local generator supplies the forecast. The issue identifies which method was used. The downloaded standalone game uses the local generator.
+
 ### Automatic historical review
 
 Play normally. After a saved action, conversation, attempted feat or shared commitment, a separate Perchance AI reads the accepted exchange. It compares the player’s words with the reply and cites the specific line that supports a change. The simulation applies supported findings automatically, without spending game time.
