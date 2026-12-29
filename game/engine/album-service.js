@@ -1,7 +1,10 @@
 // Supplemental portraits are immutable. Images are kept outside the compressed turn journal.
 const portraitDir=(tier,key)=>(tier==='qa'?'qa/people/':'saves/landsberg-1923/people/')+key;
 function albumFor(g,tier){
- return Object.values(g.w.people).filter(p=>p.original).map(p=>({id:p.id,folder:portraitDir(tier,sha(json(C.sitter(g,p.id))))}))
+ return Object.values(g.w.people).filter(p=>p.original).map(p=>{
+  const portraits=C.sittings(g,p.id).map(({person})=>({date:person.date,age:person.age,folder:portraitDir(tier,sha(json(person)))}));
+  return {id:p.id,folder:portraits[0]?.folder,portraits}
+ })
 }
 function photoBytes(src){
  requireOK(C.validPrint(src),'Invalid print.');
@@ -23,14 +26,22 @@ async function readPortrait(token,tier,key,ref='main'){
 function albumBlurb(c){
  const p=c.person;
  const plain=s=>String(s).replace(/[<>\[\]*_\x60\\]/g,'');
- return ['# '+plain(p.name),'![Fictional press portrait](portrait.webp)','**Fictional participant · AI portrait**',plain(p.role)+' · '+p.age+' · '+p.date+' · '+plain(p.location),plain(c.bio),'## In the news',plain(p.event),'## Ambition',plain(p.goal),'Project Chronicle II · '+plain(p.interest)].join('\n\n')+'\n'
+ return ['# '+plain(p.name),'![Fictional press portrait](portrait.webp)','**Fictional participant · AI portrait**',plain(p.role)+' · '+p.age+' · '+p.date+' · '+plain(p.location),plain(c.bio),...(c.original?['[First portrait · '+p.debut+'](../'+c.original+'/README.md)']:[]),'## In the news',plain(p.event),'## Ambition',plain(p.goal),'Project Chronicle II · '+plain(p.interest)].join('\n\n')+'\n'
 }
 async function storePortrait(env,tier,book,data){
- const person=C.sitter(book,data.who);
+ const series=C.sittings(book,data.who);
+ const person=series.find(x=>x.person.date===(data.date??series[0]?.person.date))?.person;
  requireOK(person&&data.key===sha(json(person))&&C.validStudy(data.bio)&&C.validStudy(data.look),'This card does not match the timeline.');
  const bytes=photoBytes(data.src),key=data.key,dir=portraitDir(tier,key);
  const token=await credentials(env);
  const c={person,bio:data.bio,look:data.look,image:'portrait.webp',credit:'Fictional portrait generated in Perchance',digest:sha(bytes)};
+ if(person.format===2){
+  const original=sha(json(series[0].person));
+  const record=await content(token,portraitDir(tier,original)+'/card.json','main',true);
+  const base=record&&JSON.parse(record);
+  requireOK(base&&sha(json(base.person))===original&&base.look===c.look&&base.bio===c.bio&&base.digest!==c.digest,'Check the original portrait before saving this sitting.');
+  c.original=original
+ }
  const blob=await api('portrait-blob',path+'/git/blobs',token,'POST',{encoding:'base64',content:bytes.toString('base64')});
  for(let i=0;i<3;i++){
   const head=(await api('head',path+'/git/ref/heads/main',token)).object.sha;

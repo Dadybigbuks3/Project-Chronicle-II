@@ -19,10 +19,11 @@ function hits(s,t){
  for(const p of originalNames(s,t))str=str.replaceAll(fold(p.name),' ');
  return cards.filter(x=>x.year<=date&&(str.includes(fold(x.name))||surname.get(x.id)&&str.includes(surname.get(x.id)))&&!Object.values(w.people).some(p=>p.hidden&&p.name===x.name)).slice(0,4)
 }
-function references(s,t){
+function references(s,t,paper=null){
+ const at=p=>paper&&['Newspaper','Special edition'].includes(paper.kind)?C.printDate(w,paper,p.id):t;
  const found=hits(s,t),locals=originalNames(s,t).filter(p=>!p.hidden).slice(0,4);
  if(!found.length&&!locals.length)return '';
- return '<div class="refs">'+locals.map(p=>'<button data-do="thread" data-v="'+esc(p.id)+'">'+face(p.id,p.name)+esc(p.name)+'</button>').join('')+found.map(x=>'<button data-do="bio" data-v="'+x.id+'">'+face(keyFor(x),x.name)+esc(x.name)+'</button>').join('')+'</div>'
+ return '<div class="refs">'+locals.map(p=>'<button data-do="datedCard" data-v="'+esc(p.id+'|'+at(p))+'">'+face(p.id,p.name,at(p))+esc(p.name)+'</button>').join('')+found.map(x=>'<button data-do="bio" data-v="'+x.id+'">'+face(keyFor(x),x.name)+esc(x.name)+'</button>').join('')+'</div>'
 }
 const outlink=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
 function bank(){

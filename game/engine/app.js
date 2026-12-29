@@ -33,23 +33,24 @@ const status=s=>{$('status').textContent=s||lastStatus};
 const onError=e=>{console.warn('Chronicle · '+e.message);flash(e.message||'Unable to complete that action.');status()};
 const people=()=>C.active(w),labels=p=>C.label(w,p),onstage=()=>people().map(p=>opt(p.id,labels(p))).join('');
 /*BANK*/
-function face(id,name){
- if(w?.people[id]?.original&&!pictures[id])return plate(id,'face');
+function face(id,name,t){
+ if(w?.people[id]?.original&&(t!==undefined||!pictures[id]))return plate(id,'face',t);
  let idx=['e','l','n','g','v','m','k','b','j','f','t','r'].indexOf(id);
  const ref=id==='unknown'?null:findCard(name);
  const image=pictures[id]||(ref&&(pictures[keyFor(ref)]||(ref.photo?cardURL(ref):'')));
  let src=image?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(image)+'">':idx>=0&&atlas.startsWith('data:')?'<span style="width:100%;height:100%;background:url('+atlas+') '+(idx%4*100/3)+'% '+(Math.floor(idx/4)*50)+'% / 400% 300%"></span>':esc(name.split(' ').map(x=>x[0]).join('').slice(0,2));
  return '<span class="face" aria-hidden="true">'+src+'</span>'
 }
+function turnPaper(e){
+ return e.a.kind==='paper'?w.papers.find(p=>p.kind==='Newspaper'&&e.blocks.some(b=>b.line===p.body)):null
+}
 function turnHTML(e,i){
  if(e.a.kind==='pressRun')return '<aside class="finding">'+editionLink(e.a.year)+btn('entry','№ '+(i+1),i,'plain')+'</aside>';
  if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
- let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="profile" data-v="'+esc(b.speaker)+'">'+face(b.speaker,b.name)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
- if(e.a.kind==='paper'){
-  const issue=w.papers.find(p=>p.kind==='Newspaper'&&e.blocks.some(b=>b.line===p.body));
-  if(issue)lines=printStrip(issue)+lines
- }
- return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t)+'</div></article>'
+ let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="'+(w.people[b.speaker].original?'datedCard':'profile')+'" data-v="'+esc(b.speaker+(w.people[b.speaker].original?'|'+e.t:''))+'">'+face(b.speaker,b.name,e.t)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
+ const issue=turnPaper(e);
+ if(issue)lines=printStrip(issue)+lines
+ return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t,issue)+'</div></article>'
 }
 function paint(top=false){
  w=g.w;queuePhotos();const location=C.place(w);
@@ -254,7 +255,7 @@ function desk(){
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
- '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+printStrip(p)+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
+ '<div class="paper"><strong>'+esc(p.title)+'</strong>'+esc(C.when(p.t))+printStrip(p)+'\n\n'+esc(p.body)+'</div>'+references(p.body,p.t,p)+muted(p.source+' · '+(p.held?'Carried':'Left at '+C.place(w,p.at)[1]))+
  row(btn('item',p.held?'Leave here':'Retrieve',p.id)+(p.held?btn('copy','Make copy',p.id)+people().map(q=>btn('show','Show '+labels(q),p.id+'|'+q.id)).join(''):'')))).join(''):muted('Letters, receipts, likenesses and acquired editions will collect here.'))+
  h('Search the record')+field('find','Name or phrase')+btn('find','Search')+'<div id="found"></div>'+row(btn('rules','Rules & identity')+btn('fix','Correct the record')))
 }
@@ -415,6 +416,8 @@ async function dispatch(k,v){
  case 'printNow':return beginPrinting();
  case 'outlook':return outlook();
  case 'retryPlate':return retryPlate(v);
+ case 'selectPlate':return selectPlate(v);
+ case 'datedCard':{const [id,t]=v.split('|');return pathProfile(id,Number(t))}
  case 'thread':return pathProfile(v);
  case 'endorse':case 'resist':return act({kind:'participate',path:v,support:k==='endorse',detail:val('appeal')});
  case 'reading':historyReader.cancel();return readingLog();
@@ -441,7 +444,7 @@ async function dispatch(k,v){
  case 'find':{
    let term=val('find').toLowerCase();
    $('found').innerHTML=g.log.map((e,i)=>({i,str:e.summary+' · '+e.blocks.map(b=>b.name+' '+b.line).join(' ')+' '+e.note})).filter(x=>x.str.toLowerCase().includes(term)).slice(-40).map(x=>card(btn('entry','Turn '+(x.i+1),x.i)+muted(x.str.slice(0,230)))).join('')||muted('No matches.');return}
- case 'entry':{let e=g.log[+v];return pop('Turn '+(+v+1),plain(e.summary)+e.blocks.map(b=>plain((b.name?b.name+' · ':'')+b.line)).join('')+muted(e.note||'')+row(btn('fork','Branch before',v)+btn('fork','Branch after',+v+1)+btn('fix','Correct continuity')))}
+ case 'entry':{let e=g.log[+v];return pop('Turn '+(+v+1),plain(e.summary)+e.blocks.map(b=>plain((b.name?b.name+' · ':'')+b.line)).join('')+references(e.blocks.map(b=>(b.name||'')+' '+b.line).join(' '),e.t,turnPaper(e))+muted(e.note||'')+row(btn('fork','Branch before',v)+btn('fork','Branch after',+v+1)+btn('fix','Correct continuity')))}
  case 'fix':return pop('Continuity correction',muted('This adds a zero-time correction to the narrator’s context. For physical changes, branch from the affected turn instead.')+area('detail','Correction')+button('correct','Record correction'));
  case 'correct':return act({kind:'correction',detail:val('detail')});
  case 'rules':return rules();

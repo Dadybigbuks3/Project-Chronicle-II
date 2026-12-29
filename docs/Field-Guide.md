@@ -11,6 +11,16 @@ Perchance prepares these portraits one at a time in the background. The artist u
 
 Local games keep new cards on this device. Use **Saves → Copy to cloud** to archive them. Personal photos and manually chosen alternative likenesses remain local. A standalone export contains the simulation record and excludes the generated images.
 
+### Portraits through the decades
+
+Open **World → Developments & people** and choose a participant. The strip below their biography shows the years you have reached. Select any year to see that portrait and the person’s age at the sitting. The choice only affects this view.
+
+On 1 January of each new decade, Perchance prepares updated portraits in the background for fictional participants still active in the simulation. The game also fills gaps when you open an older save. A new sitting uses the original description and image seed, the new age and period, and details such as silver at the temples. The browser compares the composition with the debut portrait. This can catch large changes in framing and lighting. A generated likeness can still vary.
+
+If both attempts differ too much, the card keeps the previous photograph with its original date. Select the year marked **Retained**, then **Retry now** to request another attempt. A pending portrait never holds up play.
+
+Newspapers, dated reports and past conversations look back to the latest available photograph at the time of the event. A 1930 retrospective on a 1926 patent can therefore show the engineer’s 1926 portrait. Opening the link selects that year. In cloud play, each accepted portrait has its own GitHub folder and a link back to the first sitting. Earlier checkpoints and branches only show years they have reached. The historical reference collection and your personal photos stay separate.
+
 ### Getting started
 
 Try **Wait → Next decade**. At each decade boundary, the game saves the transition, builds a provisional outlook, and opens a newspaper of the passing years. Select **World → Developments & people** to meet fictional participants and affect their plans. Return to **Desk → Decade papers** to reread or branch from an issue.

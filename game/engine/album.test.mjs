@@ -87,3 +87,58 @@ test('No extra generation on upload retry or failed archive lookup',async()=>{
  assert.equal(C.validStudy('<b>Untrusted input</b>'),false)
  assert.equal(C.validPrint('data:image/png;base64,example'),false)
 })
+const internals=new Function('C',album+';return {datedRow,frameMatch,rowKey,exposePlate,ageNote}')(C)
+test('A file retains the immutable original and one eligible portrait per decade through retirement',()=>{
+ let g=fresh()
+ const initial=C.sitter(g,id)
+ const first=C.sittings(g,id)
+ assert.deepEqual(first[0].person,initial)
+ assert.deepEqual(first.map(s=>[s.person.date,s.person.age]),[['1923-12-25',31],['1930-01-01',37]])
+ for(let y=1930;y<1990;y+=10){
+  g=C.enact(g,{id:crypto.randomUUID(),a:{kind:'pressRun',year:y,plan:C.localWeave(g.w,3)}})
+  g=C.enact(g,{id:crypto.randomUUID(),a:{kind:'wait',seconds:C.january(y+10)-g.w.t,calendar:1}})
+ }
+ const series=C.sittings(g,id)
+ assert.deepEqual(series.map(s=>s.person.age),[31,37,47,57,67])
+ assert.equal(new Set(series.map(s=>internals.rowKey(s.person))).size,series.length)
+ assert.deepEqual(C.sittings(C.fork(g,1,crypto.randomUUID(),'1930'),id),first)
+ assert.deepEqual(C.sittings(C.validate(C.copy(g)),id),series)
+ assert.deepEqual(C.sittings(g,'unknown'),[])
+})
+test('News uses the sitting on or before the event, including while another print develops',()=>{
+ const g=fresh(),w=g.w,rows=C.sittings(g,id)
+ const [early,later]=rows
+ early.item={src:'earlier'}
+ assert.equal(internals.datedRow(rows,early.t-1).shown,undefined)
+ assert.equal(internals.datedRow(rows,w.t).shown,early)
+ later.item={src:'later'}
+ const e=C.publicEvents(w,w.t,'market').find(q=>q.who===id)
+ const paper={kind:'Newspaper',t:w.t,body:C.printLine(e)}
+ assert.equal(C.printDate(w,paper,id),e.t)
+ assert.equal(internals.datedRow(rows,e.t).shown,early)
+ assert.equal(internals.datedRow(rows,w.t).shown,later)
+ const next=C.enact(g,{id:crypto.randomUUID(),a:{kind:'pressRun',year:1930,plan:C.localWeave(w,3)}})
+ const issue=next.w.papers.at(-1)
+ for(const k of C.printSitters(next.w,issue)){
+  const t=C.printDate(next.w,issue,k)
+  assert.ok(t<C.january(1930))
+  assert.equal(internals.datedRow(C.sittings(next,k),t).target.person.format,1)
+ }
+})
+test('The composition check allows small shifts and rejects blank or unrelated prints',()=>{
+ const signal=n=>Float32Array.from({length:48*48},(_,i)=>128+100*Math.cos(n*(i%48)**2+(i/48)**2))
+ const a=signal(.56)
+ const shifted=Float32Array.from(a,(_,i)=>a[i-49]||0)
+ assert.ok(internals.frameMatch(a,shifted)>.98)
+ assert.ok(internals.frameMatch(a,signal(1.24))<.51)
+ assert.ok(internals.frameMatch(a,new Float32Array(a.length))<.51)
+})
+test('Later portraits use the original seed and look, with a new age and year',async()=>{
+ const g=fresh(),rows=C.sittings(g,id),calls=[]
+ const make=new Function('C','generateImage',album+';webPrint=async u=>u;return exposePlate')(C,async args=>{calls.push(args);return {dataUrl:'test'}})
+ for(const r of rows)await make(r.person,'12345abcdef','Deep set eyes, angular chin')
+ assert.equal(calls[0].seed,calls[1].seed)
+ assert.match(calls[0].prompt,/age 31.*1923.*angular chin/)
+ assert.match(calls[1].prompt,/age 37.*1930.*angular chin/)
+ assert.match(internals.ageNote(67),/silver/)
+})

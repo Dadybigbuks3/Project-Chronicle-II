@@ -1,5 +1,7 @@
 # Project Chronicle II · The Last Witness
 
+**[Portraits through the decades](docs/Field-Guide.md#portraits-through-the-decades)** · Browse dated likenesses on a fictional participant’s card. An old newspaper selects a photograph from the time of the report. Each accepted sitting keeps its own GitHub record.
+
 **[Illustrated character cards](docs/Field-Guide.md#people-in-the-news)** · Perchance creates a period portrait and biography as each fictional participant enters the simulation. Select a photograph in a newspaper to follow that person’s story. Cloud timelines save these cards to the private GitHub archive.
 
 **[The turn of the decade](docs/Historical-Simulation.md#the-turn-of-the-decade)** · Follow new people and original developments shaped by your actions. Long waits stop for a checkpoint and a retrospective newspaper at each decade boundary.

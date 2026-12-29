@@ -1,5 +1,13 @@
 # Chronicle II · Release verification
 
+## Portrait history · rules build 5e371d753d4a5128ce23
+
+**51 tests passed.** The new coverage includes calendar boundaries through 1990, retirement, earlier branches, report dates, queue fallbacks, image alignment, and the original seed and appearance description.
+
+- Perchance generated 1930 sittings for two existing fictional characters. The newspaper opened the 1923 and 1926 versions. Selecting 1930 on the doctor’s card moved his portrait from age 31 to 37.
+- An isolated Worker test archived two different sample images for one character and verified both after checkpoint recovery. A duplicate preserved its original content. The Worker rejected a future year, an altered appearance descriptor and a copy of the debut image submitted for the later sitting.
+- The image check compares composition. It cannot guarantee that AI portraits depict exactly the same face.
+
 ## Illustrated character cards · rules build ebbc09d7c6367afa6b66
 
 **47 tests passed.** Four new tests cover identity across branches, article matching, local and cloud storage, and retries after connection failures.

@@ -111,6 +111,6 @@ test('The same name can appear in a fictional first name and a historical surnam
  const link=new Function('C','w','esc','face',code+';return references')(C,w,String,()=> '')
  const t=C.january(1930)+100*C.DAY
  const result=link('Dietrich Vogt disputes the voucher scheme.',t)
- assert.match(result,/data-do="thread"/);assert.doesNotMatch(result,/Marlene/)
+ assert.ok(result.includes('data-do="datedCard" data-v="newcomer|'+t+'"'));assert.doesNotMatch(result,/Marlene/)
  assert.match(link('Dietrich Vogt visits Marlene Dietrich.',t),/Marlene Dietrich/)
 })

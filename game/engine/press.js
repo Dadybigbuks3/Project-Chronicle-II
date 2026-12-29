@@ -92,9 +92,9 @@ function showEdition(year,arrived=false){
   return '<article class="'+(lead?'leadstory':'columnstory')+'">'+
    '<div class="dateline">'+esc(C.day(a.t))+' &nbsp; / &nbsp; '+esc(C.districts[a.zone])+'</div>'+
    (photo?.photo?'<button type="button" class="engraving" data-do="bio" data-v="'+esc(photo.id)+'"><img referrerpolicy="no-referrer" src="'+esc(cardURL(photo))+'" alt="'+esc(p.name)+'"><small>'+esc(p.name)+'</small></button>':'')+
-   (a.who&&w.people[a.who]?.original&&!w.people[a.who].hidden?plate(a.who,'news'):'')+
+   (a.who&&w.people[a.who]?.original&&!w.people[a.who].hidden?plate(a.who,'news',a.t):'')+
    '<div class="newsline">'+esc(a.line)+'</div>'+(a.context?'<div class="substory">'+esc(a.context)+'</div>':'')+
-   (a.who&&w.people[a.who]?'<button class="inklink" type="button" data-do="thread" data-v="'+esc(a.who)+'">'+esc(w.people[a.who].name)+' ↗</button>':'')+
+   (a.who&&w.people[a.who]?'<button class="inklink" type="button" data-do="datedCard" data-v="'+esc(a.who+'|'+a.t)+'">'+esc(w.people[a.who].name)+' ↗</button>':'')+
    '<small>'+esc(a.kind==='Held'?'Historical dispatch':a.kind==='Emergent'?'Original development':'This timeline')+'</small></article>'
  };
  const later=arrived&&v.until>w.t;
@@ -123,11 +123,11 @@ function outlook(){
  row((C.nextDevelopment(w)?button('nextDevelopment','Follow next development'):'')+btn('nextReport','Next report')+btn('editions','Decade papers')+btn('world','World'))+
  h('People in the news')+(known.map(v=>card(row(face(v.id,v.name)+btn('thread',v.name,v.id))+muted(v.role+' · '+C.districts[v.zone]+' · '+(v.stage===1?'Unresolved':'Reported'))+plain(v.outcome||v.spark))).join('')||muted('No new participants have reached you yet.')))
 }
-function pathProfile(id){
+function pathProfile(id,t=w.t){
  const v=w.arc?.paths?.find(p=>p.id===id),p=w.people[id];if(!v||!p)throw Error('This development has not surfaced.');
  const contact=people().includes(p)||w.met.includes(p.id);
  pop(v.name,'<div class="caps">Fictional participant · '+esc(C.districts[v.zone])+'</div>'+
- plate(id,'card')+muted('Based at '+C.place(w,p.at)[1]+' · '+C.fields[v.field])+
+ plate(id,'card',t)+muted('Based at '+C.place(w,p.at)[1]+' · '+C.fields[v.field])+
  h('Origins')+plain(v.cause)+plain(v.spark)+
  (v.stage===2?h('What followed')+plain(v.outcome)+muted(v.why):
   v.appeal?muted('Your position is on record. Other developments may still change the outcome.'):

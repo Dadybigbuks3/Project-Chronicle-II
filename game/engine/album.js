@@ -41,46 +41,110 @@ async function webPrint(url){
  if(!C.validPrint(src))throw Error('Print unavailable');
  return src
 }
-async function exposePlate(p,key,look){
+async function exposePlate(p,key,look,light=false,again=false){
  const year=Number(p.date.slice(0,4));
  const prompt=['Photorealistic documentary press portrait of one fictional adult',cleanStudy(p.role),'age '+p.age,cleanStudy(p.region),'circa '+year,cleanStudy(look),'fully clothed in period clothing, realistic head and shoulders in sharp focus, candid expression, true skin texture, soft window light, simple background',year<1960?'archival black and white silver gelatin photograph':'subtle period color negative film photograph'].join(', ');
  const negativePrompt='child, teen, nudity, revealing clothing, illustration, cartoon, anime, fantasy, beauty retouching, poster, collage, distorted face, duplicate, text, watermark';
- const res=await timedPrint(generateImage({prompt,negativePrompt,seed:parseInt(key.slice(0,7),16),resolution:'512x512',guidanceScale:7}),120000);
+ const res=await timedPrint(generateImage({prompt:prompt+(p.debut&&!light?', '+ageNote(p.age):'')+(again?', reserved expression, subtle age progression':''),negativePrompt,seed:parseInt(key.slice(0,7),16),resolution:'512x512',guidanceScale:7}),120000);
  return webPrint(res?.dataUrl)
+}
+// Compare the central structure of both photographs locally. This is a
+// composition check, not biometric identification. Do not send images to a model.
+async function portraitGrid(src){
+ const img=new Image();img.src=src;await img.decode();
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=48;
+ const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,48,48);
+ const data=ctx.getImageData(0,0,48,48).data;
+ return Float32Array.from({length:48*48},(_,i)=>.3*data[4*i]+.59*data[4*i+1]+.11*data[4*i+2])
+}
+function frameMatch(a,b){
+ // Align modest changes in cropping, then compare detail and shading.
+ let best=-1;
+ for(const scale of [.9,1,1.1])for(let dy=-4;dy<=4;dy++)for(let dx=-3;dx<=3;dx++){
+  let xx=0,yy=0,xy=0,u=0,v=0,n=0,du=0,dv=0,uv=0;
+  for(let y=9;y<=31;y++)for(let x=15;x<=32;x++){
+   const i=y*48+x,j=(Math.round(21+(y-21)*scale)+dy)*48+Math.round(24+(x-24)*scale)+dx;
+   const f=a[i],h=b[j];
+   xx+=f*f;yy+=h*h;xy+=f*h;u+=f;v+=h;n++;
+   for(const k of [1,48]){
+    const da=a[i+k]-a[i-k],db=b[j+k]-b[j-k];
+    du+=da*da;dv+=db*db;uv+=da*db
+   }
+  }
+  const light=(xy-u*v/n)/Math.sqrt(Math.max(1,(xx-u*u/n)*(yy-v*v/n)));
+  const detail=uv/Math.sqrt(Math.max(1,du*dv));
+  best=Math.max(best,.47*light+.53*detail)
+ }
+ return best
+}
+function ageNote(age){
+ if(age>=65)return 'older adult, silver hair, pronounced laugh lines, natural mature skin';
+ if(age>=55)return 'late middle age, graying hair, mature cheeks and fine forehead lines';
+ if(age>=45)return 'middle aged, subtle silver strands at temples and smile lines';
+ if(age>=37)return 'mature adult with subtle expression lines near the eyes';
+ return 'adult, natural skin detail'
+}
+async function sittingPrint(r,base){
+ const p=r.person,original=base.item;
+ const anchor=base.grid??=await portraitGrid(original.src);
+ // Anchor every attempt to the debut to avoid compounding changes across decades.
+ const tryOne=async light=>{
+  const src=await exposePlate(p,original.key,original.look,light,r.again);
+  if(src===original.src)return null;
+  const score=frameMatch(anchor,await portraitGrid(src));
+  return {src,score}
+ };
+ let best=await tryOne(false);
+ if(!best||best.score<.62){
+  const alt=await tryOne(true);
+  if(alt&&(!best||alt.score>best.score))best=alt
+ }
+ return best&&best.score>=.51?best.src:null
+}
+function photoRows(id){
+ return [...(album?.rows.values()||[])].filter(r=>r.person.id===id)
+}
+function rowKey(p){return p.format===1?p.id:p.id+'@'+p.date}
+function firstReady(r){
+ const base=album.rows.get(r.person.id);
+ return !r.person.debut||!!(base?.done&&base.item)
 }
 function queuePhotos(){
  if(!album||album.id!==g.id)return;
  for(const p of Object.values(w.people)){
-  if(!p.original||p.hidden||album.rows.has(p.id))continue;
-  const person=C.sitter(g,p.id);
-  if(person)album.rows.set(p.id,{person,status:'Waiting for portrait',tries:0})
+  if(!p.original||p.hidden)continue;
+  for(const {t,person} of C.sittings(g,p.id)){
+   const k=rowKey(person);
+   if(!album.rows.has(k))album.rows.set(k,{person,t,status:'Waiting for portrait',tries:0})
+  }
  }
  wakeAlbum()
 }
 function wakeAlbum(){
  if(developing||!album)return;
  clearTimeout(photoAlarm);
- const rows=[...album.rows.values()].filter(r=>!r.done);
+ const rows=[...album.rows.values()].filter(r=>!r.done&&firstReady(r));
  if(!rows.length)return;
- const next=rows.sort((a,b)=>(a.after||0)-(b.after||0))[0];
+ const next=rows.sort((a,b)=>(a.after||0)-(b.after||0)||a.person.format-b.person.format||a.t-b.t)[0];
  photoAlarm=setTimeout(()=>runPlate(album,next),Math.max(0,(next.after||0)-Date.now()))
 }
 function renderPlate(r,status){
  r.status=status;
- if(album?.rows.get(r.person.id)!==r)return;
+ if(album?.rows.get(rowKey(r.person))!==r)return;
  for(const el of pc.querySelectorAll('[data-sitter]')){
-  if(el.dataset.sitter===r.person.id)el.innerHTML=plateHTML(r.person.id,el.dataset.format)
+  if(el.dataset.sitter===r.person.id)el.innerHTML=plateHTML(r.person.id,el.dataset.format,Number(el.dataset.time))
  }
 }
 async function runPlate(session,r){
  if(developing||album!==session)return;
  developing=true;
- const p=r.person;
+ const p=r.person,base=p.debut?session.rows.get(p.id):null;
  try{
   const key=await photoKey(p),slot='folio-'+key;
   let item=r.item||await get('meta',slot);
   if(item?.key!==key||!C.validPrint(item?.src))item=null;
-  if(item)r.item=item;
+  if(base&&item&&!item.verified&&(item.look!==base.item.look||item.bio!==base.item.bio))item=null;
+  r.item=item;
   if(session.read&&!item?.verified){
    renderPlate(r,'Checking GitHub…');
    const saved=(await remote('portrait',{key})).item;
@@ -91,17 +155,30 @@ async function runPlate(session,r){
    if(typeof generateImage==='undefined'||p.age<18){
     r.done=true;renderPlate(r,'Portrait generation available on Perchance');return
    }
-   renderPlate(r,'Preparing character card…');
-   r.draft??=await study(p);
-   if(album!==session)return;
-   renderPlate(r,'Developing portrait…');
-   const src=await exposePlate(p,key,r.draft.look);
+   if(base){
+    if(!r.again&&await get('meta','held-'+key)){
+     r.done=true;r.declined=true;renderPlate(r,'Composition changed · earlier portrait retained');return
+    }
+    r.draft={bio:base.item.bio,look:base.item.look};
+    renderPlate(r,'Developing '+p.date.slice(0,4)+' likeness…')
+   }else{
+    renderPlate(r,'Preparing character card…');
+    r.draft??=await study(p);
+    if(album!==session)return;
+    renderPlate(r,'Developing portrait…')
+   }
+   const src=base?await sittingPrint(r,base):await exposePlate(p,key,r.draft.look);
+   if(!src){
+    r.done=true;r.declined=true;
+    await put('meta','held-'+key,true);
+    renderPlate(r,'Composition changed · earlier portrait retained');return
+   }
    r.item=item={key,...r.draft,src};
    await put('meta',slot,item)
   }
   if(session.online&&!item.verified){
    renderPlate(r,'Saving to GitHub…');
-   const result=await remote('savePortrait',{id:session.id,who:p.id,...item});
+   const result=await remote('savePortrait',{id:session.id,who:p.id,date:p.date,...item});
    if(result.item?.key!==key)throw Error('Unconfirmed print');
    r.item=item={...result.item,verified:true};
    await put('meta',slot,item)
@@ -114,25 +191,43 @@ async function runPlate(session,r){
 }
 function retryPlate(id){
  const r=album.rows.get(id);
- if(!r||r.done)return;
+ if(!r||r.done&&!r.declined)return;
+ r.again=true;r.done=false;r.declined=false;
  r.after=0;r.tries=0;renderPlate(r,'Queued');wakeAlbum()
 }
-function plateHTML(id,format){
- const r=album?.rows.get(id),p=r?.person||C.sitter(g,id);
- if(!p)return '';
- const item=r?.item,name=esc(p.name),initials=esc(p.name.split(/\s+/).map(z=>z[0]).slice(0,2).join(''));
- const image=item?'<img alt="'+(format==='face'?'':name+' · fictional AI portrait')+'" src="'+esc(item.src)+'">':initials;
- if(format==='face')return image;
- if(format==='news')return item?'<button class="wirephoto" type="button" data-do="thread" data-v="'+esc(id)+'">'+image+'<small>'+name+' · AI portrait</small></button>':'';
- return '<section class="filecard"><div class="plate">'+image+'</div><div><div class="caps">Fictional participant · '+esc(p.date)+'</div><strong>'+name+'</strong>'+muted(p.role+' · Age '+p.age+' at debut')+
- plain(item?.bio||r?.draft?.bio||p.event)+muted('Ambition · '+p.goal)+'</div><footer>'+esc((item?'AI portrait · ':'')+(r?.status||'In the queue'))+
- (r?.tries&&!r.done?btn('retryPlate','Retry now',id):'')+'</footer></section>'
+function datedRow(rows,t){
+ const eligible=rows.filter(r=>r.t<=t);
+ return {target:eligible.at(-1),shown:eligible.filter(r=>r.item).at(-1)}
 }
-function plate(id,format){
+function plateHTML(id,format,t=w.t){
+ const rows=photoRows(id),{target:r,shown}=datedRow(rows,t);
+ if(!r)return '';
+ const p=(shown||r).person,item=shown?.item,name=esc(p.name);
+ const year=p.date.slice(0,4),initials=esc(p.name.split(/\s+/).map(z=>z[0]).slice(0,2).join(''));
+ const image=item?'<img alt="'+(format==='face'?'':name+' · fictional AI portrait · '+year)+'" src="'+esc(item.src)+'">':initials;
+ if(format==='face')return image;
+ if(format==='news')return item?'<button class="wirephoto" type="button" data-do="datedCard" data-v="'+esc(id+'|'+t)+'">'+image+'<small>'+name+' · '+year+' · AI portrait</small></button>':'';
+ const gallery=rows.length>1?'<div class="sittings" aria-label="Portrait history">'+rows.map(q=>{
+  const y=q.person.date.slice(0,4);
+  return '<button type="button" data-do="selectPlate" data-v="'+q.t+'" aria-pressed="'+(q===r)+'">'+
+  (q.item?'<img src="'+esc(q.item.src)+'" alt="">':'<span>'+(q.declined?'—':'···')+'</span>')+
+  '<b>'+y+'</b><small>'+(q.item?'Age '+q.person.age:q.declined?'Retained':'Pending')+'</small></button>'
+ }).join('')+'</div>':'';
+ const state=(shown&&shown!==r?'Showing '+year+' · ':'')+(r.person.debut?r.person.date.slice(0,4)+' · ':'')+r.status;
+ return '<section class="filecard"><div class="plate">'+image+'</div><div><div class="caps">Fictional participant · '+esc(p.date)+'</div><strong>'+name+'</strong>'+muted(p.role+' · Age '+p.age+(p.debut?' in '+year:' at debut'))+
+ plain(item?.bio||r.draft?.bio||p.event)+muted('Ambition · '+p.goal)+'</div>'+gallery+'<footer>'+esc((item?'AI portrait · ':'')+state)+
+ (r.declined||r.tries&&!r.done?btn('retryPlate','Retry now',rowKey(r.person)):'')+'</footer></section>'
+}
+function selectPlate(t){
+ const el=pc.querySelector('[data-sitter][data-format="card"]');
+ if(!el)return;
+ el.dataset.time=t;el.innerHTML=plateHTML(el.dataset.sitter,'card',Number(t))
+}
+function plate(id,format,t=w.t){
  const tag=format==='card'?'div':'span';
- return '<'+tag+' data-sitter="'+esc(id)+'" data-format="'+format+'"'+(format==='face'?' class="face" aria-hidden="true"':'')+'>'+plateHTML(id,format)+'</'+tag+'>'
+ return '<'+tag+' data-sitter="'+esc(id)+'" data-format="'+format+'" data-time="'+t+'"'+(format==='face'?' class="face" aria-hidden="true"':'')+'>'+plateHTML(id,format,t)+'</'+tag+'>'
 }
 function printStrip(p){
  const ids=C.printSitters(w,p);
- return ids.length?'<div class="wirestrip">'+ids.map(id=>plate(id,'news')).join('')+'</div>':''
+ return ids.length?'<div class="wirestrip">'+ids.map(id=>plate(id,'news',C.printDate(w,p,id))).join('')+'</div>':''
 }

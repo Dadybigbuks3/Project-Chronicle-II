@@ -15,4 +15,11 @@
 #pc .wirestrip span:empty{display:none}
 #pc .columnstory{display:flow-root}
 @media(max-width:480px){#pc .filecard{grid-template-columns:1fr}#pc .plate{width:68%;margin:6px auto}#pc .filecard strong{font-size:22px}}
+#pc .sittings{grid-column:1/-1;display:flex;gap:9px;overflow:auto;padding:3px 0 6px}
+#pc .sittings button{flex:0 0 76px;border:1px solid #ab936078;background:#111f21;color:#e7d7b6;padding:5px;border-radius:3px;display:grid;gap:4px;justify-items:center}
+#pc .sittings img,#pc .sittings span{width:64px;height:64px;display:grid;place-items:center;background:#1b2c2d}
+#pc .sittings b{font:700 16px Georgia,serif}
+#pc .sittings small{font:11px system-ui;letter-spacing:.02em}
+#pc .sittings button[aria-pressed=true]{background:#ddc694;border-color:#f1dcac;color:#212522}
+#pc .sittings button:hover{outline:1px solid var(--gold);outline-offset:-2px}
 
