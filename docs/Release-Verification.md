@@ -1,4 +1,16 @@
 # Chronicle II · Release verification
+
+## Historical expansion · rules build ad687aafc2d15195a40f
+
+The simulation now covers the opening through 31 December 1990. See the [simulation guide](Historical-Simulation.md) for the rules and limits. The original release record below is retained for comparison.
+
+- **27 tests** cover the original 17 checks and ten additional checks. The historical tests cover all 68 calendar years, 217 dated decisions including 29 possible alternate developments, 134 half-yearly initiatives, report delays, divergent governments, private responses, the effect of economic assistance, forks and compatibility. Run `node build.cjs` and `node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs` from game/engine.
+- A synthetic save from the previous build replayed unchanged. The historical control reached reunification and the December 1990 election. An early withdrawal changed the European war and kept the Pacific conflict in play. Closing the reform path after 1988 left Germany divided. An alternative 1960 travel agreement led to open-border negotiations in 1990.
+- In a separate QA slot, the hosted service advanced a divergent game with outstanding correspondence to 31 December 1990. It returned an identical result from live storage and from a verified GitHub checkpoint at revision 3. The temporary test device and origin were removed.
+- The Perchance preview returned 322 reports on the historical route. A separate local Edge branch with the withdrawal returned 245 reports, a different government and a searchable explanation. After publication the owner’s browser showed the new World controls and cloud confirmation at the unchanged opening.
+- The simulation uses selected conditions and historical participants. An unprecedented intervention can still need an explicit ruling. The tests cover deterministic state and prompt content. They cannot guarantee the accuracy of generated dialogue.
+
+## Original release
 29 December 2026 UTC · Rules build 548ffb2b63723b735bc3
 
 ## 1. Infrastructure and isolation
@@ -41,7 +53,7 @@ node --test engine.test.mjs release.test.mjs recovery.test.mjs
 
 An Edge viewport override scaled the outer site and game iframe differently, producing a clipped screenshot. The resizable Perchance editor was then used to make the actual game frame 390 CSS pixels wide. All six navigation controls, the composer, location and register fit. The standalone UI was checked at 390 × 844 and 320 × 616. A physical iPhone, its software keyboard and a second physical device were not tested.
 
-The 36 scripted context probes use 12 situations three times. They check for private information and input retention. They do not constitute a blinded model comparison or a 100-turn live latency benchmark. Open-ended narration can still need correction. The generation prompts are guidance, not a proof of historical or social accuracy. Scroll capabilities, exceptional material behavior and major counterfactual consequences sometimes need player rulings. The fixed historical scenario focuses on the 1923 opening and the period through 1924. The register spans 1923–1990.
+The 36 scripted context probes use 12 situations three times. They check for private information and input retention. They do not constitute a blinded model comparison or a 100-turn live latency benchmark. Open-ended narration can still need correction. The generation prompts are guidance, not a proof of historical or social accuracy. Scroll capabilities, exceptional material behavior and major counterfactual consequences sometimes need player rulings. The original 1924 cutoff was superseded by the historical expansion. The register spans 1923–1990.
 
 The hosted record limit is about 1.82 MB of compressed, Base64-encoded state per timeline. The replay guard accepts up to 20,000 events and the JSON importer accepts files up to 16 MB. The verified scale is 1,000 synthetic turns. A limit is not a tested capacity claim.
 

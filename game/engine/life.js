@@ -8,7 +8,7 @@ const patrons={
 }
 function earn(w,where,say,summary){
  const job=patrons[where];if(!job)return;
- const p=w.people[job[0]];if(!present(w).includes(p))return;
+ const p=w.people['era-next-'+job[0]]||w.people[job[0]];if(!present(w).includes(p))return;
  const n=p.known.filter(m=>m.basis==='work').length+1;
  observe(w,p,summary,'work');say(job[2]);
  if(n===1){p.ties.push(job[4]);say('At the end of the shift you are handed a keepsake. '+job[3]);record(w,'Keepsake',summary,job[3],label(w,p))}
@@ -48,7 +48,8 @@ function inspectSite(w){
  if(w.at==='cell')detail.push('The cup holds '+w.cup+' mL. '+(w.door?'A little light comes through the open door.':'The bolt is on the far side.'));
  if(w.at==='inn'&&w.roomUntil>w.t)detail.push('You have a room here until '+when(w.roomUntil)+'.');
  if(w.at==='workshop'&&w.t>15*3600)detail.push('An empty rectangle in the dust marks the old place of the green clock.');
- if(w.at==='market'&&w.t>=84*3600&&!w.div.money)detail.push('Two different chalk columns now occupy the board.');
+ if(w.arc&&w.t>=epochAt('1925-01-01')){detail.push(climate(w.arc,w.t));if(w.at==='market')detail.push('The current price index stands at '+prices(w)+'.')}
+ else if(w.at==='market'&&w.t>=84*3600&&!w.div.money)detail.push('Two different chalk columns now occupy the board.');
  return detail.join(' ')
 }
 function pressure(w,p,input){

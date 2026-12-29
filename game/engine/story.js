@@ -9,7 +9,7 @@ function brief(g,a,d,ooc=false){
    (w.at==='cell'?('Cell door '+(w.door?'open':'locked')+'. Cup '+w.cup+' mL, floor spill '+w.spilled+' mL. '):'')+'Others can be silent. No time jump, extra speakers, new powers or changes of custody.',
    'Binding result · '+(d.news.join(' ')||'Resolve only the immediate social reaction or sensory result. Changes of location, property or powers require separate player action.')];
  function add(x){if(x&&out.join('\n').length+x.length<5500)out.push(x)}
- if(ooc)return ['Outside the fiction. Answer briefly using known facts. No scene or new event. Explain any unstated ruling as open.',origin,w.rule,'Clock '+when(w.t),place(w)[1],w.scrolls+' scrolls left.',w.self,w.facts.slice(-4).map(x=>x.claim).join('\n'),g.log.slice(-3).map(t=>t.blocks.map(b=>b.line).join(' ')).join('\n').slice(-1400),input].join('\n');
+ if(ooc)return ['Outside the fiction. Answer briefly using known facts. No scene or new event. Explain any unstated ruling as open.',origin,w.rule,regionSummary(w),publicEvents(w).slice(-4).map(printLine).join(' '),'Clock '+when(w.t),place(w)[1],w.scrolls+' scrolls left.',w.self,w.facts.slice(-4).map(x=>x.claim).join('\n'),g.log.slice(-3).map(t=>t.blocks.map(b=>b.line).join(' ')).join('\n').slice(-1400),input].join('\n');
  if(!mask){
    if(w.div.custody&&lead?.id==='h')add('Changed circumstances · '+w.div.custody.claim);
  }
@@ -17,6 +17,7 @@ function brief(g,a,d,ooc=false){
  if(!lead)out.push('No speaker. Focus on a physical detail.');
  if(lead){
    const p=lead;out.push('Only speaking role '+p.id+'| '+label(w,p)+'. '+(mask?'Conceal the identity.':agenda(w,p)));
+   if(!mask)add(knowWorld(w,lead,input));
    if(!mask)add(pressure(w,p,input));
    const vows=w.promises.filter(x=>x.who===p.id&&x.end>w.t);
    for(const q of vows)out.push('Binding until '+when(q.end)+' · '+q.term);
@@ -62,13 +63,13 @@ function parse(w,story,who){
  check(blocks.length>0&&blocks.length<=20,'No usable scene. Retry.');
  return blocks
 }
-function enact(g,turn,prepared){
+function enact(g,turn,prepared,legacy=false){
  const {id,a,story='',note=''}=turn;
  check(cleanId(id),'Invalid turn ID.');
  check(typeof story==='string'&&story.length<=4600&&typeof note==='string'&&note.length<=330,'Invalid scene size.');
  const prior=g.log.find(x=>x.id===id);
  if(prior){check(same(prior.a,a)&&prior.story===story&&prior.note===note,'A changed turn cannot reuse a receipt.');return g}
- const d=prepared||plan(g,a,id),w=d.w;
+ const d=prepared||plan(g,a,id,legacy),w=d.w;
  check(d.ask||!story&&!note,'Unexpected narration on an engine turn.');
  const blocks=d.news.map(line=>({speaker:'',name:'',line}));
  const crowd=active(w),actor=crowd.find(p=>p.id===d.who)||crowd[0];
@@ -82,13 +83,14 @@ function enact(g,turn,prepared){
  }
  if(note)w.facts.push({public:true,claim:text(note,330),t:w.t,at:w.at});
  let e={id,a,story,note,t:w.t,at:w.at,summary:d.summary,blocks,spoken:d.ask,audience:d.ask?crowd.map(p=>p.id):[],mask:String(actor?.hidden||''),mark:d.mark||d.elapsed>=DAY};
+ if(!legacy)e.sim=2;
  return {...g,w,log:g.log.concat(e)}
 }
 function replay(g,n=g.log.length){
  check(g.edition===EDITION&&Array.isArray(g.log)&&g.log.length<=20000,'Unsupported edition or timeline.');
  let f=fresh(g.id,g.name);f.parent=g.parent||null;
  const ids=new Set();
- for(let e of g.log.slice(0,n)){check(!ids.has(e.id),'Duplicate entry');ids.add(e.id);f=enact(f,{id:e.id,a:e.a,story:e.story,note:e.note})}
+ for(let e of g.log.slice(0,n)){check(!ids.has(e.id),'Duplicate entry');ids.add(e.id);f=enact(f,{id:e.id,a:e.a,story:e.story,note:e.note},undefined,e.sim!==2)}
  return f
 }
 function validate(g){
@@ -102,6 +104,11 @@ function fork(g,n,id,name){
 function interpret(w,raw,mode,who){
  let input=text(raw,1800),z=input.toLowerCase().replace(/[.!]$/,'');
  if(mode==='ooc'||/^\/ooc\b/.test(z))return {kind:'ooc',input};
+ if(mode==='act'){
+  const until=z.match(/^(?:i )?(?:wait until|advance to|skip to|jump to) (\d{4}(?:-\d\d-\d\d)?)$/);
+  if(until)return {kind:'wait',seconds:secondsTo(w,until[1])};
+  if(/^(?:i )?(?:organize|campaign for|petition|lobby for|fund a campaign for)\s/.test(z))return {kind:'organize',field:initiativeField(z),detail:input.slice(0,480),prefill:true}
+ }
  if(mode==='act'&&/^(?:i )?(?:take|rent|claim) (?:the |a )?room$/.test(z))return {kind:'lodging'};
  if(mode==='act'&&/^(?:i )?(?:work|work two hours|take a shift)$/.test(z))return {kind:'work'};
  if(mode==='act'&&/^(?:read|pick up|buy) (?:today.s |a |the )?(?:newspaper|paper)$/.test(z))return {kind:'paper'};
@@ -127,5 +134,5 @@ function interpret(w,raw,mode,who){
  }
  return {kind:'act',input,who}
 }
-return {BUILD,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
+return {BUILD,roster,figures,chronology,decision,districts,fields,initiatives,special,printLine,publicEvents,prices,regionSummary,blankArc,reference,wording,score,lifetime,epochAt,horizon,nextReport,secondsTo,contactable,climate,prepareWorld,conditions,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
 

@@ -54,7 +54,7 @@ function paint(top=false){
  $('front').hidden=$('opening').hidden=!!start;
  $('entries').innerHTML=(start?btn('older','Read earlier turns · '+start):'')+g.log.slice(start).map((e,i)=>turnHTML(e,i+start)).join('');
  $('latest').innerHTML=transient?card('<span class="caps">Out of character · no time passed</span>'+plain(transient)+btn('clear','Dismiss')):'';
- $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['ways','Travel'],['gifts','Create']].map(x=>btn(...x)).join('');
+ $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['world','World'],['ways','Travel'],['gifts','Create']].map(x=>btn(...x)).join('');
  let prev=val('address');$('address').innerHTML=onstage()||opt('','Alone');if(people().some(p=>p.id===prev))$('address').value=prev;
  lastStatus=(cloud?'Cloud confirmed':'Local')+' · Turn '+g.log.length+' · '+w.scrolls+' scroll'+(w.scrolls===1?'':'s');
  status();$('move').placeholder=val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
@@ -69,7 +69,7 @@ function review(t,explanation=''){
  proposal=t;
  let d=C.plan(g,t.a,t.id);
  let title=t.a.kind==='design'?'Use one scroll?':t.a.kind==='divergence'?'Change history?':'Review turn';
- pop(title,plain(d.summary)+d.news.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
+ pop(title,plain(d.summary)+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+d.news.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
  (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · '+t.a.harm):'')+
  (d.ask?muted('N| narration · '+(people().find(x=>x.id===t.a.who)||people()[0])?.id+'| dialogue')+area('prose','Proposed scene',t.story||'',8,4550)+area('fact','Shared memory, if significant',t.note||'',2,330):'')+
  row(button('accept',t.a.kind==='design'?'Create and spend':'Accept turn')+(d.ask?btn('again','Rewrite'):'')+btn('discard','Discard')));
@@ -118,6 +118,7 @@ async function submit(t){
 }
 async function act(a,forcedId){
  if(busy)return;
+ if(a.prefill&&a.kind==='organize')return effort(a);
  if(a.prefill)return a.kind==='panel'?panel(a.detail):matter(a);
  const id=forcedId||uuid(),d=a.kind==='ooc'?{w,ask:true,news:[]}:C.plan(g,a,id);
  let t={a,id,story:'',note:''};
@@ -143,7 +144,7 @@ function premise(){pop('The last witness',plain(C.origin)+h('Landsberg · 11 Nov
 function guide(){
  pop('Field guide',plain('Type an action or select Speak for dialogue in your exact words. Choose a person beside the mode. Use Out of character to ask a question without changing the world.')+
  h('A few things to try')+['“What is the last thing you remember?”','I turn the cup over and examine the maker’s mark.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
- h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. Desk handles papers, wages and history. Use the quick actions for changes of state. A remark alone does not spend anything.')+
+ h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. World follows events through 1990. Organize, write to a public figure or record a consequence there. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
  plain('Call the warder, wait for the round and step into the corridor. Under Places, request an escort and take the office route to the gate. If a negotiation or use of your powers changes access, record how under Places. To resolve a genuinely uncertain attempt, use a check below.')+
  row(btn('odds','Uncertain attempt')+btn('rules','Rules & identity')+btn('chron','Save and recover'))+
  h('Privacy')+plain('AI replies send the current input, selected scene details and relevant memories to Perchance. Hosted play sends your timeline to your private server and archive. Do not use real secrets. Device drafts and portraits stay local.')+
@@ -152,7 +153,7 @@ function guide(){
 function times(){
  pop('Let time pass',plain(C.when(w.t))+(w.at==='cell'?muted('A regular round is due in '+C.duration(w.round-w.t)+'. A passing round need not enter.'):'')+
  row(btn('wait','20 sec',20)+btn('wait','1 min',60)+btn('wait','1 hour',3600)+btn('wait','Next morning',(C.DAY+7*3600-(w.t+75600)%C.DAY)%C.DAY||C.DAY))+
- field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
+ untilPanel()+field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
  muted('Active sources continue. Agreed interruptions can stop a wait. Major jumps allow review.')+button('advance','Advance'))
 }
 function ways(){
@@ -233,7 +234,7 @@ function letter(to=''){
  if(to)$('who').value=to
 }
 function desk(){
- pop('Writing desk',row(button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('history','History'))+
+ pop('Writing desk',row(button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('world','World')+btn('history','History'))+
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
@@ -246,8 +247,8 @@ function market(){
  (w.roomUntil>w.t?muted('Room 6 · '+C.when(w.roomUntil)):'')+row(button('work','Work two hours')+(w.at==='inn'?btn('lodging','Claim a room'):''))+field('number','Quantity',1,'number')+C.goods.map(([k,n],i)=>'<div class="route"><div>'+esc(k)+' · '+(w.stock[k]||0)+' held'+muted(C.money(w,C.price(w,n)))+'</div>'+row(btn('buy','Buy',i)+(w.stock[k]?btn('sell','Sell',i):''))+'</div>').join('')+muted('A buyer pays 70% of today’s quote. Use the market or a shop to trade.'))
 }
 function history(){
- pop('Historian’s view',row(btn('bank','Portrait register · 1923–1990'))+muted('Outside the story. Documentary baseline through the current date. No character learns these facts by opening this view.')+
- C.history.filter(x=>x[0]<=C.day(w.t)).map(([date,s,i,k])=>card('<div class="caps">'+date+(w.div[k]?' · changed':'')+'</div>'+plain(s)+references(s,w.t)+(w.div[k]?muted('In this timeline · '+w.div[k].claim):'')+'<a href="'+C.sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(C.sources[i][0])+' ↗</a>')).join('')+
+ pop('Historian’s view',row(button('comparePaths','Timeline & sources')+btn('bank','Portrait register · 1923–1990'))+muted('Outside the story. Documentary baseline through the current date. No character learns these facts by opening this view.')+
+ C.history.filter(x=>x[0]<=C.day(w.t)&&x[0]<='1923-11-11').map(([date,s,i,k])=>card('<div class="caps">'+date+(w.div[k]?' · changed':'')+'</div>'+plain(s)+references(s,w.t)+(w.div[k]?muted('In this timeline · '+w.div[k].claim):'')+'<a href="'+C.sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(C.sources[i][0])+' ↗</a>')).join('')+
  section('Establish a divergence',pick('cause','Affected development',opt('custody','Custody and dependent events')+opt('fast','Personal decision about food')+opt('money','Currency reform')+opt('press','Press restrictions')+opt('other','Other events'))+area('why','What changed and why?')+ck('absent','Prisoner no longer present if custody changes')+btn('diverge','Review change')))
 }
 function rules(){
@@ -374,7 +375,7 @@ async function dispatch(k,v){
  case 'reconstruct':return likeness(v,true);
  case 'resetpic':delete pictures[keyFor(lookup(v))];await put('meta','faces-'+g.id,pictures);paint();return bio(v);
  case 'introduce':{const x=lookup(v);if(!val('meeting'))throw Error('Describe the established encounter first.');
- return act({kind:'person',name:x.name,age:seenYear()-x.born,until:x.died,detail:'As of '+x.year+' · '+x.role+'. Encounter · '+val('meeting')})}
+ return act({kind:'person',name:x.name,age:seenYear()-x.born,until:0,detail:'Follow this timeline. Public role may differ from the reference record. Encounter · '+val('meeting')})}
  case 'person':return act({kind:'person',name:val('newname'),age:num('age'),detail:val('desc')});
  case 'speak':close();$('address').value=v;$('mode').value='say';$('move').placeholder='Your exact words…';$('move').focus();return;
  case 'mask':return act({kind:'disguise',who:v,detail:val('mask')});
@@ -383,6 +384,14 @@ async function dispatch(k,v){
  case 'task':return pop('Delegate',area('order','Objective, permitted means, limits and reporting arrangement','',4,700)+pick('job','Work authorized',opt('room','Look for a room · no signature')+opt('price','Request a cloth quote')+opt('visit','Visit and return'))+field('mins','Return here in minutes',120,'number')+ck('urgent','Stop a wait for this report',true)+button('give','Send on errand',v));
  case 'give':return act({kind:'task',who:v,job:val('job'),detail:val('order'),urgent:yes('urgent'),seconds:num('mins')*60});
  case 'desk':return desk();
+ case 'world':return worldDesk();
+ case 'effort':return effort({actor:v});
+ case 'beginEffort':return act({kind:'organize',actor:val('addressee'),field:val('initiative'),detail:val('petition')});
+ case 'intervene':return consequence();
+ case 'mandate':return act({kind:'mandate',actor:val('subject')[0]==='p',subject:val('subject').slice(1),value:val('effect')==='yes',detail:val('basis')});
+ case 'bulletin':case 'comparePaths':return bulletin(k==='comparePaths');
+ case 'until':return act({kind:'wait',seconds:C.secondsTo(w,val('until'))});
+ case 'nextReport':return act({kind:'wait',seconds:C.nextReport(w)});
  case 'history':return history();
  case 'diverge':return act({kind:'divergence',mode:val('cause'),detail:val('why'),absent:yes('absent')});
  case 'photo':return act({kind:'photo',detail:val('appearance')});

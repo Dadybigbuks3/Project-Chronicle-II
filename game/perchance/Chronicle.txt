@@ -76,6 +76,7 @@
 #pc .row label{flex:1;min-width:104px}
 @media(prefers-reduced-motion:reduce){#pc *{scroll-behavior:auto}}
 
+.gazette{border-block:3px double #ae9366;margin:10px 0;padding:14px 2px}.gazette h3{font:normal 1.45em/1.2 Georgia,serif;margin:9px 0}.currents{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px 20px;margin:12px 0}.push{font-size:13px}.push b{float:right}.push meter{width:100%;height:9px;accent-color:#748f79}.wire{border-left:2px solid #789d91;margin:14px 0;padding:2px 0 3px 15px;overflow-wrap:anywhere}.wire.forked{border-color:#b98b4c}.wire p{margin:.45em 0;font:1.07em/1.4 Georgia,serif}.wire a{font-size:13px}.wire .muted{margin-bottom:.35em}
 </style><div id="pc">
 <aside id="rail">
 <div class="mark"><svg viewBox="0 0 80 80" class="seal" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-dasharray="1 3"/><path d="M10 40Q40 8 70 40Q40 72 10 40Z M40 7L45 35L73 40L45 45L40 73L35 45L7 40L35 35Z"/><circle cx="40" cy="40" r="11"/><circle cx="40" cy="40" r="4" fill="currentColor"/></g></svg>
@@ -123,7 +124,7 @@
 </div>
 <script>function Chronicle(){
 "use strict";
-const BUILD="548ffb2b63723b735bc3";
+const BUILD="ad687aafc2d15195a40f";
 // Clock times and travel minutes are play estimates. Documentary references live in sources.
 const EPOCH=Date.UTC(1923,10,11,21), DAY=86400, EDITION='landsberg.1';
 const opening='The last sound in your universe was cut short. Here, a pair of boots goes on walking.\n\nA narrow strip of light shows beneath the cell door. The shadow of a heel crosses it and recedes. There is just room between the iron bed and the wall for a man to stand. A tin cup sits on the boards, its rim rubbed bright on one side.\n\nAdolf Hitler sits on the edge of the mattress, one arm drawn close to his body. His eyes go from the bolt on the door to your face. He has seen you appear.';
@@ -214,6 +215,469 @@ const num=(n,min=1,max=1000000000)=>{check(Number.isSafeInteger(n)&&n>=min&&n<=m
 const cleanId=x=>typeof x==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(x)&&!Object.hasOwn(Object.prototype,x);
 
 
+// Decision dates are evaluated at local noon for play. File order settles ties.
+// Rows: date | key | route | principal | prerequisites | record | alternative | reference
+const epochAt=s=>(Date.parse(s+'T12:00:00Z')-EPOCH)/1000;
+const LAST_DAY='1990-12-31',horizon=epochAt(LAST_DAY)+43199;
+const figures=[["hitler","adolf-hitler","Adolf Hitler",1923,1889,1945],["einstein","albert-einstein","Albert Einstein",1923,1879,1955],["drexler","anton-drexler","Anton Drexler",1923,1884,1942],["zetkin","clara-zetkin","Clara Zetkin",1923,1857,1933],["ludendorff","erich-ludendorff","Erich Ludendorff",1923,1865,1937],["ebert","friedrich-ebert","Friedrich Ebert",1923,1871,1925],["kahr","gustav-ritter-von-kahr","Gustav Ritter von Kahr",1923,1862,1934],["stresemann","gustav-stresemann","Gustav Stresemann",1923,1878,1929],["kollwitz","kathe-kollwitz","Käthe Kollwitz",1923,1867,1945],["curie","marie-curie","Marie Curie",1923,1867,1934],["hindenburg","paul-von-hindenburg","Paul von Hindenburg",1923,1847,1934],["xi","pope-pius-xi","Pope Pius XI",1923,1857,1939],["hess","rudolf-hess","Rudolf Hess",1923,1894,1987],["mann","thomas-mann","Thomas Mann",1923,1875,1955],["mussolini","benito-mussolini","Benito Mussolini",1924,1883,1945],["schacht","hjalmar-schacht","Hjalmar Schacht",1924,1877,1970],["stalin","joseph-stalin","Joseph Stalin",1924,1878,1953],["baker","josephine-baker","Josephine Baker",1925,1906,1975],["lindbergh","charles-lindbergh","Charles Lindbergh",1927,1902,1974],["dietrich","marlene-dietrich","Marlene Dietrich",1929,1901,1992],["gandhi","mahatma-gandhi","Mahatma Gandhi",1930,1869,1948],["meitner","lise-meitner","Lise Meitner",1931,1878,1968],["earhart","amelia-earhart","Amelia Earhart",1932,1897,1937],["eleanor","eleanor-roosevelt","Eleanor Roosevelt",1933,1884,1962],["fdr","franklin-d-roosevelt","Franklin D. Roosevelt",1933,1882,1945],["goring","hermann-goring","Hermann Göring",1933,1893,1946],["goebbels","joseph-goebbels","Joseph Goebbels",1933,1897,1945],["himmler","heinrich-himmler","Heinrich Himmler",1934,1900,1945],["owens","jesse-owens","Jesse Owens",1936,1913,1980],["chamberlain","neville-chamberlain","Neville Chamberlain",1937,1869,1940],["sendler","irena-sendler","Irena Sendler",1939,1910,2008],["gaulle","charles-de-gaulle","Charles de Gaulle",1940,1890,1970],["churchill","winston-churchill","Winston Churchill",1940,1874,1965],["shek","chiang-kai-shek","Chiang Kai-shek",1941,1887,1975],["scholl","sophie-scholl","Sophie Scholl",1942,1921,1943],["schindler","oskar-schindler","Oskar Schindler",1943,1908,1974],["eisenhower","dwight-d-eisenhower","Dwight D. Eisenhower",1944,1890,1969],["truman","harry-s-truman","Harry S. Truman",1945,1884,1972],["nehru","jawaharlal-nehru","Jawaharlal Nehru",1947,1889,1964],["benGurion","david-ben-gurion","David Ben-Gurion",1948,1886,1973],["adenauer","konrad-adenauer","Konrad Adenauer",1949,1876,1967],["mao","mao-zedong","Mao Zedong",1949,1893,1976],["ulbricht","walter-ulbricht","Walter Ulbricht",1950,1893,1973],["queen","elizabeth-ii","Elizabeth II",1952,1926,2022],["khrushchev","nikita-khrushchev","Nikita Khrushchev",1953,1894,1971],["parks","rosa-parks","Rosa Parks",1955,1913,2005],["nkrumah","kwame-nkrumah","Kwame Nkrumah",1957,1909,1972],["castro","fidel-castro","Fidel Castro",1959,1926,2016],["lumumba","patrice-lumumba","Patrice Lumumba",1960,1925,1961],["kennedy","john-f-kennedy","John F. Kennedy",1961,1917,1963],["gagarin","yuri-gagarin","Yuri Gagarin",1961,1934,1968],["king","martin-luther-king-jr","Martin Luther King Jr.",1963,1929,1968],["tereshkova","valentina-tereshkova","Valentina Tereshkova",1963,1937,0],["mandela","nelson-mandela","Nelson Mandela",1964,1918,2013],["indira","indira-gandhi","Indira Gandhi",1966,1917,1984],["meir","golda-meir","Golda Meir",1969,1898,1978],["armstrong","neil-armstrong","Neil Armstrong",1969,1930,2012],["brandt","willy-brandt","Willy Brandt",1969,1913,1992],["nixon","richard-nixon","Richard Nixon",1972,1913,1994],["schmidt","helmut-schmidt","Helmut Schmidt",1974,1918,2015],["thatcher","margaret-thatcher","Margaret Thatcher",1975,1925,2013],["carter","jimmy-carter","Jimmy Carter",1977,1924,2024],["deng","deng-xiaoping","Deng Xiaoping",1978,1904,1997],["johnPaul","pope-john-paul-ii","Pope John Paul II",1978,1920,2005],["walesa","lech-walesa","Lech Wałęsa",1980,1943,0],["reagan","ronald-reagan","Ronald Reagan",1981,1911,2004],["kohl","helmut-kohl","Helmut Kohl",1982,1930,2017],["gorbachev","mikhail-gorbachev","Mikhail Gorbachev",1985,1931,2022],["bush","george-h-w-bush","George H. W. Bush",1989,1924,2018],["havel","vaclav-havel","Václav Havel",1989,1936,2011],["maiziere","lothar-de-maiziere","Lothar de Maizière",1990,1940,0],["robinson","mary-robinson","Mary Robinson",1990,1944,0]]
+.map(([key,id,name,year,born,died])=>({key,id,name,year,born,died}));
+const roster=Object.fromEntries(figures.map(p=>[p.key,p]));
+const districts={B:'Bavaria',G:'Germany',W:'Western Europe',E:'Eastern Europe',A:'Americas',P:'Asia & Africa',S:'Science & space'};
+const routeDelay={B:1,G:2,W:3,E:4,A:5,P:6,S:3};
+const chronology="1923-11-14|custody|B||inCustody|The prisoner passes from protective custody to pretrial detention.|Officials amend the registry in response to the changed custody order.|prison\n1923-11-14|fast|B|hitler|custody refusal|Hitler refuses his meals in Landsberg.|The kitchen records no hunger strike on this date.|prison\n1923-11-15|renten|G||issue|Issue of the Rentenmark begins. Shops still have paper marks in their tills.|Exchanges are postponed. Merchants quote goods against goods.|cash\n1923-11-24|visit|B|drexler|fast|After visits by Roder and Drexler, the prisoner resumes eating.|The prison makes no announcement of a break in the strike.|prison\n1923-11-26|post|B||paperFree|The scheduled Munich newspaper ban period has passed.|The newspaper’s operations follow the altered publication order.|post\n1924-01-21|lenin|E|||Lenin dies. The struggle over Soviet leadership sharpens.\n1924-02-26|trial|B|hitler|custody|The Munich putsch trial opens. Hitler treats the courtroom as a public platform.|The court reorganizes the case around the defendants still within reach.|prison\n1924-04-01|sentence|B|hitler|trial|The court sentences Hitler to fortress confinement at Landsberg.|The prison receives no such sentencing order.|prison\n1924-05-05|rebuild|B||!trial|The Munich nationalist right splits over whether to enter elections or organize through clubs.||fiction\n1924-08-16|dawes|G|stresemann|credit|The London conference settles terms for the Dawes Plan.|Creditors demand a provisional settlement instead of opening the planned loan.|dawes\n1924-08-30|reichsmark|G|schacht|renten|The Reichsmark becomes the new monetary unit alongside the Rentenmark.|The currency transition stalls. Local banks continue to discount paper.|cash\n1924-12-20|release|B|hitler|sentence|Hitler leaves Landsberg on early release.|The expected discharge is absent from the prison register.|prison\n1925-02-27|party|B|hitler|available|Hitler re-establishes the Nazi Party in Munich.|Competing nationalist factions dispute control of the Munich organization.|rise\n1925-04-26|president|G|hindenburg||Paul von Hindenburg wins the presidential runoff.|A parliamentary bloc wins the runoff and keeps the presidency out of the army circle.\n1925-10-16|locarno|W|stresemann|dawes|The Locarno negotiations secure agreement on Germany’s western frontier.|The powers agree only to exchange observers along the Rhine.\n1926-04-18|association|G||!party|Conservative leagues absorb the larger regional clubs. Their rival chairmen resist a national leader.||fiction\n1926-09-08|league|W|stresemann|locarno|Germany joins the League of Nations.|The League leaves Germany’s application on the table.\n1927-05-21|atlantic|A|lindbergh||Charles Lindbergh lands near Paris after a solo flight from New York.|Rival air crews continue preparing for a solo transatlantic crossing.\n1927-12-19|stalin|E|stalin|lenin|The Soviet party congress consolidates Stalin’s ascendancy over his opponents.|A collective leadership struggles over the grain supply.\n1928-05-20|ballot|G|||Social Democrats emerge as the largest party in the Reichstag election.\n1928-08-27|paris|W|||Governments sign the Kellogg–Briand Pact renouncing war as national policy.\n1928-12-16|industry|G||!league|The industrial associations settle for private credit contracts abroad.||fiction\n1929-10-03|minister|G|stresemann||Gustav Stresemann dies. German foreign policy loses its most prominent advocate of reconciliation.|A different diplomatic staff handles the next round of talks.\n1929-10-29|crash|A||speculation|New York share prices collapse. Withdrawal of foreign credit puts German firms at risk.|An orderly credit contraction spares the New York exchange a general rout.|dawes\n1930-03-12|salt|P|gandhi||Gandhi sets out for the coast to challenge the British salt monopoly.|Regional organizers call separate boycotts of the salt tax.\n1930-03-27|cabinet|G||strain|The coalition breaks over unemployment insurance. Presidential government gains ground.|Municipal relief and a compromise over benefits keep a parliamentary ministry together.\n1930-09-14|surge|G|hitler|party cabinet polar|The Nazi Party makes a large electoral breakthrough amid economic distress.|Protest votes scatter. No single movement captures the discontent.|rise\n1931-07-13|bank|G||crash fragile|The failure of Danatbank brings depositors to locked bank doors.|Emergency credit arrangements keep local clearing houses open.\n1931-09-18|manchuria|P||expansion|The Mukden incident leads to a Japanese occupation of Manchuria.|Civilian authorities stop the advance and invite an inquiry.|mukden\n1932-04-10|reelect|G|hindenburg|president|Hindenburg is re-elected Reich president.|A new president takes office without the old military patronage network.\n1932-07-31|largest|G|hitler|surge|The Nazis become the largest party in the Reichstag without winning a majority.|A divided chamber sends rival delegations to negotiate a cabinet.|rise\n1932-11-08|newdeal|A|fdr|crash|Franklin Roosevelt wins the US presidency on a promise of a new deal.|Washington’s policy debate takes a different course.\n1932-11-17|unionFront|G||!largest|Unions offer to support a minority government in return for municipal work guarantees.||fiction\n1933-01-30|chancellor|G|hitler|largest reelect invite presidency|Hindenburg appoints Hitler chancellor. Conservative partners expect to control the cabinet.|The presidential office seeks another coalition. The Nazi bid for the chancellery fails.|rise\n1933-02-28|decree|G|hitler|chancellor|The Reichstag Fire Decree suspends fundamental civil rights. Police begin mass arrests of opponents.|Judges insist on individual warrants. Rival papers keep publishing.|nazi\n1933-03-23|dictatorship|G|hitler|decree captured|The Enabling Act passes under intimidation. Parliamentary government is dismantled.|A blocking coalition denies the cabinet power to legislate alone.|nazi\n1933-04-07|purge|G||dictatorship|A new civil service law excludes Jewish employees and political opponents from public work.|Departments resist an ideological employment test. Antisemitic pressure persists.|nazi\n1933-05-10|burn|G|goebbels|dictatorship|Students and Nazi organizations burn books across Germany. Printers face blacklists.|Publishers and libraries organize exchanges of threatened titles.|nazi\n1933-10-19|conference|G||!dictatorship|A fragile parliamentary compact grants towns a voice over unemployment relief.||fiction\n1934-06-30|terror|G|hitler|dictatorship|The Nazi leadership orders the murder of rivals and perceived opponents.|Power struggles play out through rival party organizations.|nazi\n1934-08-02|leader|G|hitler|dictatorship|After Hindenburg’s death, Hitler combines the presidential and chancellor’s offices.|No merger of executive offices takes place.|nazi\n1935-03-16|arms|G|hitler|leader|Germany announces conscription in defiance of the Versailles restrictions.|Military budgets remain subject to a contested parliamentary vote.\n1935-07-15|reliefAct|G||conference !arms|Municipal delegates win a common unemployment fund financed by the Länder.||fiction\n1935-09-15|laws|G||dictatorship|The Nuremberg Laws strip Jews of citizenship rights and prohibit specified marriages.|Discrimination continues to be contested without the Nuremberg statutes.|nazi\n1935-10-03|ethiopia|P|mussolini||Italy invades Ethiopia. The League faces a test of collective security.|Rome keeps its military demands at the negotiating table.\n1936-03-07|rhine|W|hitler|arms|German forces enter the demilitarized Rhineland.|Frontier monitors remain in place as governments bargain over security.\n1936-07-17|spain|W|||A military uprising in Spain begins a civil war.\n1936-08-03|olympics|G|owens||Jesse Owens wins the Olympic 100 metres in Berlin.|A different field contests the Berlin sprint final.\n1936-12-11|works|G||!arms|A Rhineland engineering consortium wins railway orders in place of military contracts.||fiction\n1937-07-07|chinaWar|P||manchuria|Fighting at the Marco Polo Bridge leads to wider war between Japan and China.|Negotiators contain a frontier incident. Merchants keep their coastal routes.\n1938-03-12|austria|W|hitler|rhine|German troops enter Austria. Annexation follows and persecution intensifies.|Vienna retains its own government under sustained political pressure.|war\n1938-04-02|pressAct|G||conference freePress|After a petition campaign the courts protect independent newspaper cooperatives.||fiction\n1938-09-30|munichPact|B|chamberlain|austria appease|The Munich Agreement concedes the Sudeten territories without Czechoslovak participation.|Prague keeps its seat in frontier talks. No Sudeten transfer is agreed.|war\n1938-11-09|pogrom|G||laws dictatorship|Nazi leaders incite a pogrom. Synagogues, Jewish homes and businesses are attacked, and thousands are arrested.|Local councils face antisemitic agitation without a state-organized nationwide pogrom.|nazi\n1939-03-15|prague|W|hitler|munichPact|German forces occupy Prague. The dismemberment of Czechoslovakia deepens.|Czech ministries retain control of their railways and arsenals.|war\n1939-08-23|pact|E|stalin|prague|Berlin and Moscow sign a nonaggression pact. The full terms are unknown.|Moscow bargains separately with London, Paris and Warsaw.|war\n1939-09-01|invasion|W|hitler|prague mobilize|Germany invades Poland. Refugees take to the roads.|The Polish frontier stays open to passenger trains. Border relations remain tense.|war\n1939-09-03|war|W||invasion|Britain and France declare war on Germany.|The western powers continue negotiations under an uneasy peace.|war\n1939-09-17|partition|E||invasion pact|The Soviet Union invades eastern Poland.|Warsaw faces no coordinated second invasion from the east.|war\n1939-11-30|winter|E|stalin|pact|The Soviet Union attacks Finland.|The Finnish frontier dispute stays with negotiators.|war\n1940-05-10|west|W||war|Germany attacks the Low Countries and France.|The Low Countries continue trading on neutral terms.|war\n1940-06-18|freeFrance|W|gaulle|west|Charles de Gaulle broadcasts an appeal from London to continue resistance.|French military planning remains under domestic civilian control.|war\n1940-07-10|britain|W|churchill|west|The air battle over Britain begins. Civil defence becomes a daily concern.|London builds up coastal observation posts without a sustained air battle.|war\n1940-10-01|corridor|W||!war|A civilian freight conference secures common waybills from the Rhine to the Baltic.||fiction\n1941-06-22|east|E|hitler|war|Germany attacks the Soviet Union. Mass shootings of Jewish communities escalate in occupied territory.|There is no German eastern front. Soviet ministries turn to industrial priorities.|war\n1941-09-19|star|G||dictatorship laws|The compulsory yellow star comes into effect for Jews aged six and older in the Reich.|The identifying badge order is absent.|shoah\n1941-12-07|pacific|P||chinaWar oilConflict|Japan attacks Pearl Harbor. The United States enters the Pacific war.|Pacific powers continue an armed standoff over oil and shipping.|pearl\n1941-12-11|usWar|A|hitler|pacific war|Germany declares war on the United States.|Washington makes no new European war commitment on this date.|war\n1942-01-20|wannsee|G||east laws|At Wannsee, officials coordinate participation in the ongoing genocide of European Jews.|The historical Wannsee meeting loses its institutional basis. Local threats must be assessed separately.|shoah\n1942-06-12|safePassage|W||!war corridor|Customs officials extend the freight agreement to travelers carrying labor papers.||fiction\n1942-07-22|warsaw|E||invasion laws|Mass deportations from the Warsaw ghetto to the Treblinka killing center begin.|The occupation and deportation apparatus required for this operation is absent.|shoah\n1942-10-23|alamein|P||war ethiopia|British-led forces attack at El Alamein. The North African campaign turns.|The Egyptian railway carries ordinary freight instead of supporting this offensive.|war\n1943-02-02|stalingrad|E||east|The last German forces at Stalingrad surrender. Families wait for news of prisoners.|The Volga transport network continues civilian service.|war\n1943-02-22|rose|B|scholl|dictatorship|Sophie and Hans Scholl and Christoph Probst are executed for White Rose resistance.|The Munich students pursue their own work outside a political prosecution.|rose\n1943-04-19|uprising|E||warsaw|Jewish resistance fighters begin the Warsaw ghetto uprising against deportation and murder.|The historical uprising has lost the conditions that produced it.|shoah\n1943-09-08|italy|W||alamein|Italy’s armistice with the Allies is announced. German forces take control in much of Italy.|Rome faces an internal political reckoning on different terms.|war\n1944-06-06|normandy|W|eisenhower|west usWar|The Allies land in Normandy. A second major front opens in western Europe.|No cross-Channel landing takes place. The balance depends on the remaining fronts.|war\n1944-07-20|plot|G|hitler|war leader|An attempt to kill Hitler and overthrow the regime fails. The regime retaliates.|The officers behind the historical conspiracy lack their original target or wartime setting.\n1944-12-12|reckoning|W||war !east !normandy|Exhausted combatants accept a mediated ceasefire. No joint occupation is agreed.||fiction\n1945-01-27|liberation|E||east laws|Soviet troops liberate Auschwitz. Survivors urgently need food, shelter and medical care.|The historical liberation cannot be assumed. Records of the persecuted remain important.|shoah\n1945-04-12|truman|A|truman|newdeal|Harry Truman becomes US president after Roosevelt’s death.|A different administration handles the succession.\n1945-04-30|bunker|G|hitler|war leader defeat|Hitler dies in Berlin as the regime collapses.|The historical bunker death has lost its cause.|war\n1945-05-08|surrender|G||war defeat|German surrender takes effect in Europe. Military government replaces the Reich’s authorities.|The May surrender and the historical occupation orders do not take effect.|war\n1945-06-05|zones|G||surrender normandy east|Four powers assume supreme authority in Germany. The occupation zones divide administration.|Germany has no four-power zonal government. Municipal authorities seek a different settlement.\n1945-06-26|charter|W||international|Delegates sign the United Nations Charter in San Francisco.|The League faces proposals for enlarged membership and new enforcement rules.\n1945-08-06|hiroshima|P|truman|truman pacific bomb|A US atomic bomb destroys much of Hiroshima, killing tens of thousands immediately.|The historical atomic attack does not take place. Negotiators seek terms for the Pacific.\n1945-09-02|pacEnd|P||pacific|Japan signs the surrender instrument. Allied occupation reshapes public life.|Japan faces internal pressure for reform under different conditions.|japan\n1945-11-20|trials|B||surrender dictatorship|The international trial of senior Nazi leaders opens in Nuremberg.|Domestic courts debate responsibility without the historical international tribunal.|shoah\n1945-12-01|settlement|G||!zones|Regional delegations bargain over a common treasury and guarantees for the Länder.||fiction\n1946-03-05|iron|W|churchill|zones|Churchill warns at Fulton of an iron curtain across Europe.|Former allies quarrel over commerce and security without the same partition of Europe.\n1946-04-21|sed|G|ulbricht|zones|The Soviet zone’s Communists and Social Democrats are merged under pressure into the SED.|The eastern parties retain separate organizations.\n1946-09-25|eastOnly|G||surrender !normandy east|Soviet authorities oversee a single German administration. Unions dispute control of the factories.||fiction\n1946-12-01|bavaria|B||surrender|Bavarian voters approve a new state constitution.|The Landtag debates revising the existing Bavarian charter.\n1947-03-12|contain|A|truman|truman rivalry|Truman asks Congress for aid to Greece and Turkey. Containment becomes US policy.|Washington limits its commitment to relief and regional talks.\n1947-06-05|marshall|A||surrender|George Marshall outlines a program for European economic recovery.|Trade credits are negotiated bilaterally instead of through the historical recovery plan.\n1947-08-15|india|P|nehru|independence|India becomes independent under Jawaharlal Nehru. Partition displaces millions.|Negotiators extend talks over the transfer of power and the borders of successor states.\n1947-09-01|federation|G||settlement !eastOnly|A convention adopts a provisional federal settlement. The customs offices answer to one parliament.||fiction\n1948-05-14|israel|P|benGurion|charter|David Ben-Gurion proclaims the State of Israel as the British mandate ends. War and Palestinian displacement intensify.|The mandate’s end leads to a different and contested struggle for sovereignty.|palestine\n1948-06-20|dm|G||zones|Currency reform introduces the Deutsche Mark in the western zones. Shop windows change almost overnight.|Regional banks settle accounts under a common clearing arrangement.|cash\n1948-06-24|blockade|G|stalin|dm rivalry|Soviet forces block land access to West Berlin. The western powers organize an airlift.|Negotiators keep Berlin’s freight links open.|airlift\n1948-12-10|rights|W|eleanor|charter|The UN General Assembly adopts the Universal Declaration of Human Rights.|Civil organizations seek individual treaty guarantees.\n1949-04-04|nato|W||contain rivalry|Twelve governments sign the North Atlantic Treaty in Washington.|Atlantic governments maintain a loose network of bilateral guarantees.|nato\n1949-05-12|airEnd|G||blockade|The Berlin blockade ends. Surface traffic resumes.|Freight timetables continue without an end-of-blockade announcement.|airlift\n1949-05-23|frg|G||zones divide|The Basic Law enters history as the constitutional foundation of the Federal Republic.|The Länder pursue a joint constitutional settlement instead of a western republic.|bund\n1949-08-16|industryAlt|G||federation|A federal reconstruction bank lends first to housing associations.||fiction\n1949-09-15|adenauer|G|adenauer|frg|Konrad Adenauer is elected the first federal chancellor.|A different parliamentary leadership takes responsibility for reconstruction.|bund\n1949-10-01|prc|P|mao|chinaWar|Mao Zedong proclaims the People’s Republic of China in Beijing.|Chinese factions continue bargaining over territory and political control.|china\n1949-10-07|gdr|G|ulbricht|frg sed|The German Democratic Republic is founded in the Soviet zone.|No separate eastern republic is proclaimed. Negotiators revisit shared institutions.\n1949-12-02|neutral|G||zones !gdr|An interzonal council accepts common rail administration as a first step toward one state.||fiction\n1950-05-09|schuman|W||surrender|Robert Schuman proposes pooling French and German coal and steel.|A customs congress considers common industrial standards without a postwar recovery mandate.|eu\n1950-06-25|korea|P||pacEnd rivalry|North Korean forces invade South Korea. The conflict becomes international.|Korean political rivals contest authority without the same war across the 38th parallel.|korea\n1951-04-18|coal|W||schuman|Six states sign the treaty establishing the European Coal and Steel Community.|A consortium of railway companies seeks uniform freight tariffs.|eu\n1951-08-17|customs|W||!coal|Port authorities and railway boards create a civilian customs convention.||fiction\n1952-02-06|queen|W|queen||Elizabeth II succeeds to the British throne.|A different succession reshapes the British court.\n1952-05-26|frontier|G||gdr|East German authorities tighten the inner German border. Families face new travel restrictions.|Rail and road links carry ordinary domestic traffic.\n1953-03-05|thaw|E|stalin|stalin|Stalin dies. His successors compete over the course of Soviet policy.|An established collective leadership reviews investment and relations abroad.\n1953-06-17|june|G||gdr|A workers’ revolt spreads across East Germany. Soviet troops suppress it.|Local wage disputes go through works councils without the historical intervention.\n1953-07-27|armistice|P||korea|An armistice halts large-scale fighting in Korea.|No Korean armistice line is drawn.|korea\n1953-09-01|workers|G||federation !eastOnly|Factory councils gain a seat on the railway board. Freight costs fall for small workshops.||fiction\n1954-07-04|bern|B||frg|West Germany wins the football World Cup in Bern. Crowds gather around radios.|A different national side returns from the tournament in Switzerland.\n1954-07-21|geneva|P||pacEnd|The Geneva negotiations leave Vietnam temporarily divided.|Indochinese independence movements confront a different colonial settlement.\n1955-04-18|bandung|P||independence|Asian and African delegations open the Bandung Conference to discuss colonialism and cooperation.|Anti-colonial organizations arrange a smaller exchange of delegations.|bandung\n1955-05-09|joinNato|G||frg nato|West Germany enters NATO.|German ministers seek an independent security arrangement.|nato\n1955-05-14|warsawPact|E||joinNato rivalry|The Soviet Union and its allies sign the Warsaw Pact.|Eastern governments retain individual security agreements.\n1955-12-01|parks|A|parks||Rosa Parks is arrested after refusing to give up her bus seat in Montgomery. Organizers prepare a boycott.|Local organizers continue a campaign against segregated transit.\n1956-10-23|hungary|E||zones|Hungarians rise against Soviet domination. Crowds demand political reform.|Budapest faces demands for constitutional reform under a different regional order.\n1956-10-29|suez|P||israel|Israel attacks Egypt. British and French intervention turns Suez into an international crisis.|Shipping interests bargain with Cairo over canal charges and access.|suez\n1956-11-04|budapest|E||hungary|Soviet forces move against the Hungarian revolution. Refugees flee west.|Budapest’s neighbors face no corresponding refugee emergency.\n1957-03-06|ghana|P|nkrumah||Ghana becomes independent under Kwame Nkrumah.|Local leaders dispute the terms and timing of independence.\n1957-03-25|rome|W||coal|The Treaties of Rome establish the foundations of the EEC and Euratom.|The customs convention expands mutual recognition of goods.|eu\n1957-10-04|sputnik|S||spaceRace|The Soviet Union launches Sputnik 1, the first artificial satellite.|Observatories exchange tracking data while competing launches are delayed.|space\n1958-02-06|coalAlt|W||customs|A coal shortage draws western councils into common purchasing.||fiction\n1958-11-27|ultimatum|G|khrushchev|gdr rivalry|Khrushchev demands a change in the status of West Berlin.|Municipal negotiators handle Berlin transport without a Soviet ultimatum.\n1959-01-01|cuba|A|castro||Batista flees Cuba. Fidel Castro’s revolutionary movement takes power.|A divided opposition seeks a transitional government.\n1959-06-24|exchange|W||customs|A generation of apprentices crosses borders under the first common training agreements.||fiction\n1960-06-30|congo|P|lumumba||The Congo becomes independent from Belgium with Patrice Lumumba as prime minister.|A different ministry confronts the transition from colonial rule.\n1960-12-14|anticolonial|W||charter|The UN General Assembly adopts a declaration calling for an end to colonial rule.|Independence movements coordinate through regional congresses.\n1961-04-12|orbit|S|gagarin|sputnik|Yuri Gagarin becomes the first person to orbit Earth.|A pilot program continues with instrumented test flights.|space\n1961-08-13|wall|G|ulbricht|gdr sealed|East German forces close the Berlin sector border. Barbed wire divides streets and families.|The crossing points remain open. Commuter traffic becomes a political bargaining tool.\n1962-10-22|missiles|A|kennedy|cuba rivalry|Kennedy announces a naval quarantine during the Cuban missile crisis.|Diplomatic channels contain a dispute over Caribbean arms shipments.\n1962-10-28|withdraw|E|khrushchev|missiles channel|Khrushchev agrees to the removal of Soviet missiles from Cuba.|There is no matching public missile withdrawal.\n1963-01-22|elysee|W|gaulle|frg|France and West Germany sign the Élysée Treaty to deepen bilateral cooperation.|Schools and trade bodies negotiate direct exchange agreements.|eu\n1963-06-16|tereshkova|S|tereshkova|orbit|Valentina Tereshkova becomes the first woman in space.|The flight program postpones a crew selection decision.|space\n1963-08-28|march|A|king||The March on Washington brings demands for jobs and freedom to the US capital.|A coalition of unions and churches organizes regional marches.\n1963-11-22|dallas|A|kennedy||President Kennedy is assassinated in Dallas. Lyndon Johnson takes office.|The historical presidential succession does not occur.\n1964-06-12|rivonia|P|mandela||Nelson Mandela and fellow Rivonia defendants receive life sentences under apartheid.|The movement adapts to a different outcome in court.\n1964-07-02|civilRights|A||march|The US Civil Rights Act prohibits discrimination in public accommodations and other fields.|Civil rights advocates press for piecemeal state and federal measures.\n1964-11-15|borderVote|G||gdr !wall|Cross-border unions sponsor a vote on reciprocal permits. Both governments accept a limited trial.||fiction\n1965-03-08|vietnam|P||geneva rivalry|US combat troops land at Da Nang. The American ground war in Vietnam expands.|Washington keeps its role limited while regional mediation continues.\n1966-01-24|indira|P|indira|india|Indira Gandhi becomes prime minister of India.|Regional parties negotiate a different coalition.\n1966-05-16|cultural|P|mao|prc|A party circular launches the Cultural Revolution in China. Schools and families face political upheaval.|Chinese education and industry follow a different course.\n1966-12-01|grand|G||frg|A grand coalition takes office in Bonn. Opposition inside parliament shrinks.|German parties bargain over regional budgets in a different constitutional order.|bund\n1967-06-10|six|P||israel|The Six-Day War ends. Israel occupies the West Bank, East Jerusalem, Gaza, Sinai and the Golan Heights during the conflict.|The regional dispute takes another course without the historical occupation lines.|palestine\n1967-10-02|tradeTalks|W||customs|Delegates reject a common tariff but authorize joint industrial research.||fiction\n1968-04-04|memphis|A|king|march|Martin Luther King Jr. is assassinated in Memphis while supporting sanitation workers.|The labor and civil rights campaigns continue under different leadership.\n1968-08-21|spring|E||warsawPact|Soviet-led Warsaw Pact forces occupy Czechoslovakia, ending the Prague Spring.|Reformers in Prague negotiate with their neighbors without a bloc invasion.\n1969-07-20|moon|S|armstrong|orbit ambition|Apollo 11 lands on the Moon. Neil Armstrong and Buzz Aldrin explore the surface.|The space program concentrates on Earth orbit and shared research stations.|space\n1969-10-21|brandt|G|brandt|frg|Willy Brandt becomes chancellor and pursues a new eastern policy.|German foreign policy follows a different coalition’s priorities.|bund\n1970-12-07|kneel|E|brandt|brandt warsaw|Brandt kneels at the Warsaw ghetto memorial on the day of the Warsaw Treaty.|A bilateral delegation discusses recognition of frontiers without the historical ceremony.\n1971-06-04|energyAlt|W||tradeTalks|A consortium awards long-term orders for electric railway equipment.||fiction\n1971-09-03|four|G||zones gdr|Four powers sign an agreement to ease access to West Berlin.|Railway administrations coordinate timetables through ordinary transport agreements.\n1972-02-21|beijing|P|nixon|prc|Richard Nixon arrives in China for a major diplomatic opening.|Commercial delegations lead negotiations over Pacific trade.\n1972-09-06|games|B||frg israel|Palestinian terrorists take Israeli athletes and coaches hostage at the Munich Olympics. Eleven members of the Israeli team are killed.|Munich’s sporting calendar follows a different course.\n1972-12-21|basic|G|brandt|gdr brandt|The two German states sign the Basic Treaty to regulate relations.|Representatives seek practical agreements on mail, rail and family visits.\n1973-01-01|enlarge|W||rome|Britain, Denmark and Ireland join the European Communities.|The western customs convention gains associate members.|eu\n1973-10-06|october|P|meir|six|Egypt and Syria attack Israeli positions in the Sinai and Golan Heights.|Mediators debate the status of contested territory without the same October offensive.|palestine\n1973-10-17|oil|P||october oilDepend|Arab producers announce oil production cuts. Fuel importers face a severe price shock.|Diversified suppliers and a different diplomatic balance cushion fuel markets.|oil\n1974-05-16|schmidt|G|schmidt|brandt|Helmut Schmidt becomes chancellor after Brandt’s resignation.|A different ministry negotiates employment and energy policy.|bund\n1974-08-09|resign|A|nixon||Nixon resigns over Watergate. Gerald Ford succeeds him.|The constitutional dispute takes a different course.\n1975-04-30|saigon|P||vietnam|Saigon falls to North Vietnamese forces. The long war ends.|Regional authorities seek a settlement outside the historical military outcome.\n1975-08-01|helsinki|W||rivalry|Thirty-five states sign the Helsinki Final Act, including human rights commitments.|A smaller conference agrees to monitor borders and civil rights.\n1976-09-09|maoEnd|P|mao|prc|Mao Zedong dies. A struggle over the direction of Chinese policy follows.|Economic planning remains with a different governing coalition.\n1977-01-01|charter77|E|havel|spring|Charter 77 calls on Czechoslovak authorities to honor human rights obligations.|Civil associations use domestic courts and the press to pursue reform.\n1977-03-11|electrical|G||energyAlt industryAlt|A network of municipal grids begins exchanging reserve power across state boundaries.||fiction\n1977-09-05|autumn|G||frg|The Red Army Faction kidnaps Hanns Martin Schleyer. Security checks tighten.|Authorities work through a different domestic security dispute.\n1978-09-17|camp|P|carter|october|Egypt and Israel sign the Camp David Accords with US mediation.|Regional envoys meet on trade and borders under other auspices.|palestine\n1978-10-16|pope|W|johnPaul||Karol Wojtyła is elected Pope John Paul II, the first Polish pope.|The conclave chooses a different pontiff.\n1978-12-18|deng|P|deng|maoEnd|A party plenum opens in Beijing. Reform and opening gain ground under Deng Xiaoping.|Experimental commercial reforms develop under regional arrangements.\n1979-02-11|iran|P|||The Iranian monarchy falls. Revolutionary organizations contest the new political order.\n1979-05-04|thatcher|W|thatcher||Margaret Thatcher takes office as British prime minister.|A different government sets the agenda for British industry.\n1979-12-12|dual|G||nato warsawPact|NATO adopts a dual policy of missile deployment and arms negotiations.|European capitals debate regional security without the historical missile plan.\n1979-12-27|afghan|E||rivalry|Soviet forces overthrow the Afghan leadership in Kabul as intervention expands.|Soviet leaders restrict their involvement to advisers and aid.\n1980-08-31|solidarity|E|walesa|zones|The Gdańsk Agreement clears the way for an independent trade union movement in Poland.|Port workers bargain through a different labor federation.\n1981-01-20|reagan|A|reagan||Ronald Reagan takes office as US president.|A different president sets priorities for Washington.\n1981-04-12|shuttle|S||moon|Columbia begins the first Space Shuttle flight.|Orbital research continues with expendable launch vehicles.|space\n1981-12-13|martial|E||solidarity|Poland imposes martial law and detains Solidarity activists.|Officials reach a temporary industrial truce.\n1982-10-01|kohl|G|kohl|frg|Helmut Kohl replaces the incumbent chancellor through a constructive vote of no confidence.|German parties keep a different cabinet in office.|bund\n1983-10-22|peace|G||dual|Large demonstrations in West Germany oppose the planned missile deployments.|Organizers concentrate on conversion of factories to civilian uses.\n1984-04-15|printAlt|W||customs|A publishing cooperative negotiates cheaper international telephone lines for small papers.||fiction\n1984-10-31|rajiv|P|indira|indira|Indira Gandhi is assassinated. Rajiv Gandhi becomes prime minister. Anti-Sikh violence follows.|Parliament debates regional authority under different leadership.\n1985-03-11|glasnost|E|gorbachev|opening|Mikhail Gorbachev becomes Soviet general secretary. Reformers gain room to act.|The party chooses continuity. Reformers concentrate on local experiments.\n1985-06-14|schengen|W||rome|Five governments sign the Schengen Agreement to gradually remove internal border checks.|Customs delegates issue a limited common permit for cross-border workers.|eu\n1986-02-17|single|W||rome|The first group of governments signs the Single European Act in Luxembourg.|Trading partners set out a less binding program of common standards.|eu\n1986-04-26|chernobyl|E||reactors|A reactor explodes at Chernobyl. Radioactive fallout crosses borders and public confidence collapses.|A different reactor program avoids this accident. Energy policy remains contentious.\n1987-12-08|inf|A|reagan|reagan glasnost dual summit|Reagan and Gorbachev sign the INF Treaty to eliminate a class of nuclear missiles.|Arms negotiators continue talks without the historical treaty.\n1988-12-07|withdrawal|E|gorbachev|glasnost|Gorbachev announces unilateral troop cuts at the United Nations.|Soviet commands retain a larger military presence abroad.\n1989-01-20|bush|A|bush||George H. W. Bush takes office as US president.|A different administration faces the changing European order.\n1989-05-04|convention|G||!gdr|A conference of Länder begins reviewing the distribution of tax revenue and regional power.||fiction\n1989-06-04|poland|E||solidarity liberal|Solidarity wins a sweeping victory in Poland’s partially free elections.|Unions press for recognition through other channels.\n1989-06-04|beijing89|P||prc|Chinese troops violently suppress pro-democracy demonstrations in Beijing.|Student organizers confront a different political order.\n1989-09-11|hungaryOpen|E||gdr liberal|Hungary opens its western border to East Germans. Thousands travel through Austria.|Border policy stays under negotiation.\n1989-10-09|leipzig|G||gdr protest|A large peaceful demonstration in Leipzig challenges SED authority. Security forces hold back.|Churches and workers negotiate locally. No mass breakthrough occurs on this date.\n1989-11-09|fall|G||wall leipzig liberal|After a confused announcement, crowds press at Berlin checkpoints. Guards open the crossings.|The historical opening loses its conditions. Border officials follow the existing travel rules.\n1989-11-17|velvet|E||spring liberal|Police attack a student demonstration in Prague. The Velvet Revolution begins.|Prague’s institutions continue a different political transition.\n1989-12-29|havel|E|havel|velvet|Václav Havel becomes president of Czechoslovakia.|A different political settlement determines the presidency.\n1990-02-02|roundTable|G||gdr !wall liberal|An open-border German round table agrees on joint elections and a federal negotiating mandate.||fiction\n1990-02-11|mandela|P|mandela|rivonia|Nelson Mandela is released from prison. Negotiations over apartheid enter a new phase.|Anti-apartheid organizations choose a different negotiating delegation.\n1990-03-18|vote|G||gdr transition|The GDR holds its first free parliamentary election. Support for rapid unity carries the day.|No such mandate emerges on this date.\n1990-04-12|meantime|G|maiziere|vote|Lothar de Maizière becomes East German prime minister and begins negotiating unity.|Negotiators seek a different route to German cooperation.\n1990-07-01|union|G||vote kohl|A monetary, economic and social union brings the Deutsche Mark to East Germany.|Domestic currency arrangements continue while financial talks proceed.|cash\n1990-08-02|kuwait|P|||Iraq invades Kuwait. Governments debate sanctions and collective action.\n1990-09-12|treaty|G||meantime kohl liberal negotiators|The two German states and four powers sign the final settlement in Moscow.|The historical six-party settlement is unnecessary or still unresolved.\n1990-10-03|unity|G||treaty union|German unity takes effect. The GDR accedes to the Federal Republic.|The constitutional position remains as it was before October.\n1990-10-03|councils|G||convention|The federal convention grants regional councils an elected seat on the joint treasury board.||fiction\n1990-11-07|ireland|W|robinson||Mary Robinson wins the Irish presidential election.|The Irish electorate chooses a different president.\n1990-12-02|federal|G||unity|The first all-German Bundestag election after unification takes place.|Governments seek a mandate under the constitutional arrangements that survived.\n1990-12-31|close|G||!unity|Local councils publish their year-end accounts under the political settlement of this timeline.||fiction\n".trim().split('\n').map(s=>{
+ const [date,key,zone,lead,terms,original,alternative='',source='']=s.split('|');
+ return {date,t:epochAt(date),key,zone,lead,terms:terms.split(' ').filter(Boolean),original,alternative,source}
+});
+const decision=Object.fromEntries(chronology.map(d=>[d.key,d]));
+const us='https://history.state.gov/milestones/',museum='https://encyclopedia.ushmm.org/content/en/article/';
+const refs={
+ prison:sources[0][1],post:sources[2][1],cash:'https://www.bundesbank.de/en/tasks/topics/dates-of-the-german-monetary-policy-detailed-version--626908',
+ war:museum+'world-war-ii-key-dates',shoah:museum+'the-holocaust-and-world-war-ii-key-dates',rose:museum+'white-rose',rise:museum+'the-nazi-rise-to-power',nazi:'https://encyclopedia.ushmm.org/content/en/timeline-group/holocaust/1933-1938',
+ bund:'https://www.bundestag.de/en/parliament/history/parliamentarism/frg_parliamentarism',eu:'https://european-union.europa.eu/principles-countries-history/history-eu_en',
+ space:'https://www.nasa.gov/specials/60counting/spaceflight.html',palestine:'https://www.un.org/unispal/en/history2',
+ dawn:'https://www.nasa.gov/history/dawn-of-the-space-age/',un:'https://www.un.org/en/about-us/history-of-the-un/',
+ europe:'https://germanhistorydocs.org/en/two-germanies-1961-1989/introduction'
+};
+for(const [k,path] of Object.entries({dawes:'1921-1936/dawes',mukden:'1921-1936/mukden-incident',pearl:'1937-1945/pearl-harbor',japan:'1945-1952/japan-reconstruction',nato:'1945-1952/nato',airlift:'1945-1952/berlin-airlift',china:'1945-1952/chinese-rev',korea:'1945-1952/korean-war',bandung:'1953-1960/bandung-conf',suez:'1953-1960/suez',oil:'1969-1976/oil-embargo',contain:'1945-1952/truman-doctrine',beijing:'1969-1976/rapprochement-china',afghan:'1977-1980/soviet-invasion-afghanistan',beijing89:'1989-1992/tiananmen-square',mandela:'1989-1992/apartheid',missiles:'1961-1968/cuban-missile-crisis',spring:'1961-1968/soviet-invasion-czechoslavkia'}))refs[k]=us+path;
+function reference(d){
+ if(!d||d.source==='fiction')return '';
+ const y=d.date.slice(0,4);
+ return refs[d.source]||refs[d.key]||({charter:refs.un,anticolonial:refs.un,sputnik:refs.dawn,withdraw:refs.missiles,ireland:'https://www.president.ie/en/the-president/mary-robinson'})[d.key]||'https://www.'+(+y<=1945?'dhm':'hdg')+'.de/lemo/jahreschronik/'+y
+}
+const fields={welfare:'Food & employment',liberty:'Civil rights & reporting',diplomacy:'Mediation & trade',research:'Research & energy',control:'Central authority',friction:'International rivalry'};
+const initiatives={
+ welfare:['Mutual aid','Organize supplies, lodging and work for families.','market inn station augsburg workshop'],
+ liberty:['Independent press','Get a verified account into more than one pair of hands.','print press post munich office'],
+ diplomacy:['Negotiating table','Bring competing interests into talks.','ministry gate post munich inn'],
+ research:['Open laboratory','Share a demonstration or underwrite civilian research.','workshop infirmary augsburg print'],
+ control:['Central commission','Transfer power from local bodies to a central office.','office ministry gate'],
+ friction:['Break off talks','Press institutions to withdraw from cooperation.','ministry press munich']
+};
+const special={
+ presidency:'Hindenburg remains in office',summit:'The two leaders can still meet',channel:'Kennedy remains in contact',negotiators:'Both German negotiators remain in office',inCustody:'Landsberg retains custody',refusal:'The prisoner refuses food',issue:'Currency issue goes ahead',paperFree:'The existing press ban expires',credit:'Foreign lending is available',available:'Hitler can organize nationally',speculation:'Speculative credit is unchecked',strain:'The jobs crisis splits the coalition',polar:'Extremists dominate the opposition',fragile:'Banks lack emergency reserves',expansion:'Japan’s army has latitude to expand',invite:'Presidential advisers back the appointment',captured:'Parliament cannot block executive rule',appease:'Mediation excludes Prague',mobilize:'Berlin chooses invasion',oilConflict:'Pacific oil talks fail',defeat:'A major front breaks German resistance',international:'Wartime allies back a world organization',bomb:'The US nuclear program is ready',rivalry:'The major powers form hostile camps',independence:'Britain transfers power',divide:'Occupation hardens into division',spaceRace:'Rival launch programs compete',sealed:'The SED orders the border closed',ambition:'Washington funds a lunar landing',oilDepend:'Fuel import dependence is high',opening:'Soviet reformers can win the succession',reactors:'The Soviet reactor program follows its original course',liberal:'Moscow tolerates political change',protest:'Civil opposition can mobilize',transition:'A political opening permits elections',freePress:'Independent publishers can organize'
+};
+function blankArc(){return {i:0,nextCouncil:epochAt('1924-01-05'),flags:{},entries:[],scores:Object.fromEntries(Object.keys(fields).map(k=>[k,0])),net:{},people:{},out:{},facts:{},jobs:[],bonds:{},monthly:{},policies:{},town:{},acted:{},exposure:0}}
+const score=(x,k)=>x.scores[k]+(x.net[k]||0);
+function shift(x,key,v){x.scores[key]=Math.max(0,Math.min(18,x.scores[key]+v))}
+const activeWar=x=>x.flags.war&&!x.flags.surrender&&!x.flags.reckoning;
+const regime=x=>x.flags.dictatorship&&!x.flags.surrender&&!x.flags.reckoning&&!x.flags.settlement;
+const divided=x=>x.flags.gdr&&!x.flags.unity;
+function government(x){
+ const f=x.flags;
+ if(f.unity)return 'Reunified Federal Republic';
+ if(divided(x))return 'Federal Republic and GDR';
+ if(f.neutral)return 'Interzonal council';
+ if(f.frg)return 'Federal Republic';
+ if(f.zones)return 'Four occupation zones';
+ if(f.eastOnly)return 'Soviet administration';
+ if(f.surrender)return 'Military government';
+ if(f.federation)return 'Federation of the Länder';
+ if(f.settlement)return 'Regional convention';
+ if(f.reckoning)return 'Armistice government';
+ if(regime(x))return x.out.hitler||x.flags.bunker?'Authoritarian succession council':'Nazi dictatorship';
+ if(f.conference)return 'Parliamentary compact';
+ if(f.chancellor)return 'Presidential cabinet under pressure';
+ return f.cabinet?'Presidential government':'Weimar Republic'
+}
+function conditions(x,w){
+ const f=x.flags,c=score(x,'control'),p=score(x,'liberty')-c,r=score(x,'welfare'),s=score(x,'research'),m=score(x,'diplomacy')-score(x,'friction');
+ return {
+  presidency:!x.out.hindenburg,summit:!x.out.gorbachev,channel:!x.out.kennedy,negotiators:!x.out.kohl&&!x.out.maiziere,
+  inCustody:!w.div.custody,refusal:!w.div.fast,issue:!w.div.money,paperFree:!w.div.press,credit:f.renten||r>=5,
+  available:f.release||(!w.people.h.absent&&!!w.div.custody&&w.people.h.at!=='cell'),
+  speculation:r+s<22, strain:f.crash&&r<8, polar:p+r<10,fragile:r<10,expansion:m<12,
+  invite:p<7&&r<9,captured:p<9,appease:m<8,mobilize:m<10&&!x.out.hitler,
+  oilConflict:m+s<16,defeat:f.east||f.normandy,international:f.war||f.pacific||m>=5,bomb:f.usWar||s>=8,
+  rivalry:m<9&&(f.zones||f.pacEnd||score(x,'friction')>=7),independence:c<12||p>=4,
+  divide:m<10,spaceRace:f.contain||s>=6, sealed:m+p<11,ambition:s>=4||f.contain,oilDepend:s<9,
+  opening:c<9||p>=4,reactors:s<12,liberal:(f.glasnost&&!x.out.gorbachev)||p+m>=12,protest:p>-6,transition:f.fall||f.roundTable,freePress:p>=3
+ }
+}
+const birthYear=t=>dateOf(t).getUTCFullYear();
+const knownEnd={hitler:'bunker',stresemann:'minister',scholl:'rose',kennedy:'dallas',king:'memphis',mao:'maoEnd',indira:'rajiv',stalin:'thaw'};
+function lifetime(x,p,t){
+ if(!p||x.out[p.key])return false;
+ const y=birthYear(t),end=knownEnd[p.key],effect=end&&x.flags[end];
+ if(effect)return false;
+ if(y<p.born+18||y>p.born+98)return false;
+ // In a branch with a prevented violent death, survival is possible past the baseline date.
+ return !p.died||y<=p.died||(['hitler','scholl','kennedy','king','indira'].includes(p.key)&&x.flags[end]===false)
+}
+const registered=(w,k)=>Object.values(w.people).find(p=>!p.design&&p.name===roster[k]?.name);
+const office=(x,k)=>x.people[k]||(x.people[k]={last:'',attitude:0,record:[]});
+function addRow(x,t,zone,line,kind,person='',detail='',lag=1){
+ x.entries.push({t,zone,line,kind,person,detail,due:t+lag*DAY})
+}
+function season(x,y){
+ const f=x.flags;
+ if(activeWar(x))return 'War economy';
+ if(regime(x))return 'Political repression';
+ if(f.surrender&&y<=1949)return 'Reconstruction';
+ if(f.crash&&y<1936)return 'Depression';
+ if(f.oil&&y<1977)return 'Oil shock';
+ if(divided(x))return f.fall?'Open crossings':f.wall?'Closed crossings':'Two German states';
+ if(f.unity)return 'Union';
+ if(f.federation)return 'Regional autonomy';
+ return y<1925?'Currency transition':y<1929?'Credit expansion':'Civilian trade'
+}
+function prices(w){
+ const x=w.arc;if(!x||w.t<epochAt('1925-01-01'))return 100;
+ const y=birthYear(w.t),f=x.flags;
+ const crisis=activeWar(x)?95:f.surrender&&y<=1949?55:f.crash&&y<=1935?27:f.oil&&y<1977?45:0;
+ return Math.max(65,100+crisis+(regime(x)?9:0)+(x.policies.ration||0)-Math.min(26,score(x,'welfare')*2)-(f.electrical?9:0)-(f.workers?5:0))
+}
+function climate(x,t){
+ const f=x.flags;
+ if(activeWar(x))return 'Coal is rationed. Passenger trains give way to military traffic.';
+ if(regime(x))return 'Public speech is policed. Printing a dissenting account can endanger the people named in it.';
+ if(f.surrender&&birthYear(t)<=1949)return 'Housing offices are matching displaced families with spare rooms.';
+ if(f.crash&&birthYear(t)<1936)return 'A queue for work runs along the station wall.';
+ if(f.oil&&birthYear(t)<1977)return 'Deliveries have been combined to save fuel.';
+ if(f.unity)return 'The first forms with a common postal heading have arrived.';
+ if(divided(x)&&f.wall&&!f.fall)return 'Mail across the German border is slow. A visit requires papers.';
+ if(f.electrical)return 'The municipal electricity exchange has cut workshop overheads.';
+ if(f.conference)return 'The municipal boards publish each new relief appropriation.';
+ if(score(x,'welfare')>=4)return 'A local distribution society is taking orders for the next delivery.';
+ return ''
+}
+function failReason(x,d,c,w){
+ let missing=[];
+ if(d.lead&&!lifetime(x,roster[d.lead],d.t))missing.push('out:'+d.lead);
+ for(let req of d.terms){
+  const invert=req[0]==='!',key=invert?req.slice(1):req;
+  const value=Object.hasOwn(x.facts,key)?x.facts[key].value:(Object.hasOwn(c,key)?c[key]:x.flags[key]);
+  if(Boolean(value)===invert)missing.push(req)
+ }
+ return missing
+}
+function wording(m){
+ if(m.startsWith('out:'))return roster[m.slice(4)].name+' is unavailable';
+ if(m[0]==='!')return 'A competing development took place';
+ return special[m]||decision[m]?.original||m
+}
+function outcome(w,x,d){
+ let c=conditions(x,w),miss=failReason(x,d,c,w),ok=!miss.length,fiction=d.source==='fiction';
+ x.flags[d.key]=ok;
+ if(fiction&&!ok)return;
+ const status=fiction?'New course':ok?'Held':miss.some(k=>['credit','issue','opening','freePress','transition'].includes(k))?'Deferred':miss.some(k=>decision[k])?'Lost cause':'Changed';
+ let lag=routeDelay[d.zone]+(regime(x)&&d.zone!=='G'?2:0);
+ if(d.key==='wannsee')lag=365*6; // Internal meeting, absent from contemporary local reporting.
+ const row={t:d.t,key:d.key,kind:status,zone:d.zone,miss,due:d.t+lag*DAY};
+ x.entries.push(row);
+ if(d.lead&&lifetime(x,roster[d.lead],d.t)||d.lead&&knownEnd[d.lead]===d.key&&ok){
+  let s=office(x,d.lead);s.last=d.key;s.record.push(d.key);
+  const p=registered(w,d.lead);
+  if(p&&p.since!==undefined&&p.since<=d.t)observe(w,p,ok?d.original:d.alternative,'personal experience','',d.t)
+ }
+ const f=x.flags;
+ if(d.key==='party'&&!ok&&w.people.h.at==='cell'&&!w.people.h.absent&&!w.div.custody){w.people.h.at='further-custody'}
+ if(ok&&d.key==='release'&&w.people.h.at==='cell')w.people.h.at='munich';
+ if(d.key==='party'&&w.people.h.at==='munich')w.people.h.at='political-circuit';
+ if(d.key==='chancellor'&&ok&&!w.people.h.absent)w.people.h.at='berlin-office';
+ if(ok&&d.key==='bunker')w.people.h.absent=true;
+ if(d.key==='june')x.policies.ration=ok?5:0;
+ if(d.key==='unity'&&ok)x.policies.ration=0;
+ if(d.key==='dictatorship'&&ok){x.policies.censor=true;x.policies.ration=8}
+ if((d.key==='surrender'||d.key==='reckoning')&&ok){x.policies.censor=false;x.policies.ration=0}
+ if(ok&&['conference','pressAct','rights','civilRights','charter77','leipzig'].includes(d.key))x.net.liberty=Math.min(2,(x.net.liberty||0)+1);
+ if(ok&&['decree','purge','laws','martial'].includes(d.key))x.net.control=Math.min(2,(x.net.control||0)+1);
+ if(ok&&['locarno','basic','helsinki','inf'].includes(d.key))x.net.diplomacy=Math.min(2,(x.net.diplomacy||0)+1);
+ if(ok&&['surge','east','afghan'].includes(d.key))x.net.friction=Math.min(2,(x.net.friction||0)+1);
+ if(ok&&d.key==='laws'){
+  let j=w.people.j;
+  if(x.town.shelter||score(x,'liberty')>=6){j.at='press';j.duty='Maintains a protected address through a printers’ network. He decides who can learn it.'}
+  else{j.at='print';j.duty='Pursuing permission to leave. Do not discuss names with strangers.'}
+ }
+}
+
+// Half-yearly decisions are fictional. Local initiatives can outlast their founders.
+const circles={
+ welfare:'Relief trustees',liberty:'Editors’ association',diplomacy:'Chambers of trade',
+ research:'Technical college',control:'Interior office',friction:'Border commission'
+};
+const affinity={
+ liberty:'zetkin kollwitz mann eleanor parks scholl sendler king mandela havel walesa robinson schindler baker',
+ control:'hitler drexler hindenburg hess stalin himmler goebbels goring ulbricht mao mussolini kahr',
+ research:'einstein curie meitner armstrong gagarin tereshkova earhart lindbergh',
+ welfare:'ebert fdr nehru nkrumah brandt schmidt schacht lumumba',
+ diplomacy:'stresemann chamberlain gandhi adenauer carter gorbachev johnPaul bush kohl maiziere',
+ friction:'ludendorff shek churchill castro reagan'
+};
+const leaning=k=>Object.keys(affinity).find(a=>affinity[a].split(' ').includes(k))||'diplomacy';
+const opponents={liberty:'control',control:'liberty',diplomacy:'friction',friction:'diplomacy'};
+const candidates=[
+ ['1924-01-05','stresemann','diplomacy'],['1924-07-05','schacht','welfare'],['1927-07-05','einstein','research'],
+ ['1930-07-05','zetkin','liberty'],['1932-07-05','hindenburg','control'],['1934-07-05','mann','liberty'],
+ ['1936-01-05','goebbels','control'],['1938-07-05','chamberlain','diplomacy'],['1940-07-05','churchill','friction'],
+ ['1942-07-05','scholl','liberty'],['1943-01-05','sendler','liberty'],['1946-07-05','eleanor','liberty'],
+ ['1948-01-05','adenauer','diplomacy'],['1953-01-05','ulbricht','control'],['1956-07-05','parks','liberty'],
+ ['1960-07-05','brandt','diplomacy'],['1964-01-05','king','liberty'],['1967-01-05','indira','welfare'],
+ ['1971-07-05','brandt','diplomacy'],['1974-07-05','schmidt','welfare'],['1979-07-05','carter','diplomacy'],
+ ['1980-07-05','walesa','liberty'],['1983-01-05','kohl','diplomacy'],['1985-07-05','gorbachev','diplomacy'],
+ ['1987-07-05','reagan','friction'],['1989-07-05','havel','liberty'],['1990-07-05','maiziere','diplomacy']
+];
+const chair=Object.fromEntries(candidates.map(([t,k,a])=>[epochAt(t),[k,a]]));
+const response={
+ welfare:['opens a repair depot in empty shop premises','buys food stocks for families losing their wages','turns an empty school into emergency lodging','links the relief kitchens by a common purchasing agreement'],
+ liberty:['prints a ledger of contested expenses','keeps duplicate witness statements outside the district','arranges safe addresses for threatened families','starts a cross-border reporting exchange'],
+ research:['opens a mechanics class after the evening shift','shares low-cost tools with small workshops','diverts the laboratory to medical supplies','pools licenses for civilian power equipment'],
+ diplomacy:['sets up a desk to settle freight disputes','asks creditors to accept longer terms','opens a neutral channel for lists of missing people','convenes a joint board to keep passenger routes open'],
+ control:['demands a central register of associations','makes relief depend on an official stamp','requires advance approval for printed matter','challenges the autonomy of the municipal boards'],
+ friction:['calls for an inquiry into foreign suppliers','asks banks to retain capital at home','objects to shared control of transport','demands tighter inspection of cross-border cargo']
+};
+function localCouncil(w,x,t){
+ const y=birthYear(t),f=x.flags,jan=dateOf(t).getUTCMonth()===0;
+ const need=activeWar(x)||regime(x)?2:(f.crash&&y<1936||f.oil&&y<1977||f.surrender&&y<1950)?1:0;
+ const base=need===2?['control','liberty','welfare','research','diplomacy']:need?['welfare','liberty','control','diplomacy']:['research','welfare','liberty','diplomacy','control','friction'];
+ const n=(y-1924)*2+Number(!jan);
+ const nominated=chair[t];
+ let [k,a]=nominated||['',base[n%base.length]];
+ if(k&&(!lifetime(x,roster[k],t)||(k==='goebbels'&&!regime(x))||(k==='ulbricht'&&!f.gdr)||(k==='maiziere'&&!f.vote)))k='';
+ const prominent=Object.keys(fields).sort((u,v)=>x.scores[v]-x.scores[u])[0];
+ if(!k&&x.scores[prominent]>=4&&n%3===0)a=n%2===0?prominent:(opponents[prominent]||a);
+ const ally=k&&x.bonds[k],rival=opponents[a],strength=score(x,a)-(rival?score(x,rival):0);
+ const push=ally?.support||0,blocked=strength+push<=-5;
+ const mode=strength+push>=5?3:need;
+ let line=blocked?'withdraws a proposal after the local committees refuse to cooperate':response[a][mode];
+ const mult=blocked?-1:1;
+ x.net[a]=Math.max(-2,Math.min(2,(x.net[a]||0)+mult));
+ if(push>=2&&!blocked)shift(x,a,1);
+ if(!blocked&&x.scores[a]>=3&&x.scores[a]<7&&n%4===0)shift(x,a,1);
+ // When a movement can rally allies, its decisions keep changing the balance without player turns.
+ if(n%3===0&&x.scores[a]>=4&&!blocked&&rival&&x.scores[rival]>0)shift(x,rival,-1);
+ if(!blocked&&mode===3&&a==='research')x.policies.transport=true;
+ const name=k?roster[k].name:circles[a];
+ if(k){const p=office(x,k);p.position=line;p.attitude+=mult;p.asOf=t}
+ if(a==='welfare'&&!blocked)x.policies.ration=Math.max(-6,(x.policies.ration||0)-2);
+ if(a==='control'&&!blocked)x.policies.ration=Math.min(12,(x.policies.ration||0)+2);
+ if(a==='research'&&!blocked)x.town.tools=true;
+ if(a==='liberty'&&!blocked&&mode===2&&score(x,'liberty')>=4)x.town.shelter=true;
+ if(a==='diplomacy')x.policies.transport=!blocked&&mode===3;
+ const why=blocked?'A stronger rival coalition intervened.':push?'Prior correspondence furnished support.':mode===3?'An established network supplied partners.':need===2?'Repression or war changed the priorities.':need?'Shortages redirected available resources.':'The sponsor pursued an existing interest.';
+ addRow(x,t,k?'W':'B',name+' '+line+'.','Initiative',k,why,k?4:1);
+ // Townspeople have their own reasons to act. They learn only their part of a specific undertaking.
+ const localId={liberty:'b',welfare:'m',diplomacy:'t',research:'k',control:'l',friction:'v'}[a],p=w.people[localId];
+ if(p&&p.age+y-1923<76&&!p.absent){
+  const task=blocked?'Has seen a committee turn down a request for help.':'Asked to assist when '+name+' '+line+'.';
+  observe(w,p,task,'local work','',t);p.duty=task
+ }
+ if(y===1933&&jan===false&&regime(x)){
+   const j=w.people.j;
+   observe(w,j,'A cousin offers a room outside Germany. Proof of employment could help.','private letter','',t);
+   j.duty='Wants to secure the papers to leave. Still needs to settle the workshop accounts.'
+ }
+ if(y===1938&&!jan&&f.laws){
+  const j=w.people.j,safe=x.town.shelter||score(x,'liberty')>=5||j.ties.length>1;
+  j.at=safe?'outside-region':'post';j.duty=safe?'Left for a protected address.':'Pursuing papers in person. Distrusts anyone asking for the address.';
+  if(safe&&w.met.includes('j'))record(w,'Postcard','An unfamiliar postmark','The type arrived intact. Please look after the blue case.','J. · fictional correspondence',t);
+  if(!safe&&w.met.includes('j'))record(w,'Letter','A request for papers','Would you send proof of my work? Do not put the family address on it.','J. · fictional correspondence',t)
+ }
+ if(y===1939&&jan&&f.laws&&w.people.j.at==='post'){
+  w.people.j.at='outside-region';if(w.people.j.ties.length||x.town.shelter)w.people.j.duty='A reference secured a route out.';else w.people.j.duty='Contact lost. Fate unknown.'
+ }
+ if(y===1945&&jan===false&&f.surrender)w.people.r.duty='Seeking confirmation from survivors before publishing names.';
+ if(y>=1946)personnel(w,x,y);
+ x.nextCouncil=epochAt(jan?y+'-07-05':(y+1)+'-01-05')
+}
+function personnel(w,x,y){
+ for(const key of ['v','m','k','b','l','e','t','n','g','r','f','j']){
+  const p=w.people[key];if(p.age+y-1923<73||p.retired)continue;
+  p.retired=true;
+  if(p.at==='outside-region')continue;
+  p.at='retired';
+  const site=cast[key][1],fname=['Luise','Max','Elise','Karl','Anne','Viktor','Ruth','Hans'][y%8],id='era-next-'+key;
+  const memory=p.known.filter(a=>a.basis==='work'||a.basis==='signature').length;
+  const notes=memory?'An earlier work ledger has a reference to a former helper. A name or receipt might establish a connection.':'No inherited personal memories.';
+  w.people[id]={id,name:fname+' '+p.name.split(' ').at(-1),role:p.role,at:site,age:27,since:epochAt(y+'-01-05'),visits:0,until:y+37,known:[],ties:[],voice:'Next generation in a local trade. Wants to build an independent reputation. '+notes};
+  if(memory)observe(w,w.people[id],'An older ledger refers to work at this address.','inherited ledger','',epochAt(y+'-01-05'))
+ }
+}
+function settle(w,x,j,t){
+ const a=j.field,k=j.actor,person=roster[k],respondent=person?person.name:circles[a],enemy=opponents[a];
+ let v=j.weight,situation='Local partners join the effort.';
+ if(k&&!lifetime(x,person,t)){
+   v=0;situation='The correspondence is returned without reaching the intended recipient.'
+ }else if(k){
+   const p=office(x,k),sympathy=leaning(k),trust=x.bonds[k]?.support||0;
+   const willing=(sympathy===a?2:opponents[sympathy]===a?-3:0)+trust+j.weight+(score(x,a)>=5?1:0);
+   if(willing<=0){v=0;shift(x,sympathy,1);situation='The recipient opposes the petition and strengthens a rival effort.'}
+   else if(willing<3){v=1;situation='The recipient asks for evidence and circulates a limited inquiry.'}
+   else{v=Math.min(4,j.weight+1);situation='The recipient takes up the case and gives it a wider audience.'}
+   x.bonds[k]={support:Math.max(-2,Math.min(3,trust+(willing>0?1:-1))),last:j.detail.slice(0,240),t};
+   p.position=situation;p.asOf=t;
+   const nearby=registered(w,k);if(nearby)observe(w,nearby,j.detail,'addressed correspondence','',t)
+ }else if(enemy&&score(x,enemy)>score(x,a)+3){v=Math.max(1,v-1);situation='Resistance from '+circles[enemy].toLowerCase()+' limits the reach of the effort.'}
+ if(v)shift(x,a,v);
+ if(v&&a==='liberty'&&score(x,a)>=4)x.town.shelter=true;
+ if(j.private){
+  record(w,'Reply',respondent+' · '+initiatives[a][0],situation+'\n\nRegarding “'+j.detail+'”','Fictional reply · '+respondent,t);
+ }else addRow(x,t,'B',respondent+' · '+situation+' '+initiatives[a][0]+' gains support.','Local',k,'A public effort reached the district.',1);
+ j.done=true
+}
+function printLine(e){
+ const d=decision[e.key];if(!d)return e.line;
+ return e.miss.length?d.alternative:d.original
+}
+function publicEvents(w,t=w.t,where=w.at){
+ const a=w.arc;if(!a)return [];
+ const delay=(['cell','infirmary'].includes(where)?5:['press','ministry'].includes(where)?-1:0)*DAY;
+ return a.entries.filter(e=>e.t<=t&&e.due+delay<=t&&e.kind!=='Intervention'&&e.kind!=='Lost cause'&&(!e.miss?.length||e.miss.every(k=>!decision[k]))&&!(e.key==='wannsee'&&t<epochAt('1947-12-31')))
+}
+function knowWorld(w,lead,topic){
+ if(!w.arc||!lead||lead.hidden)return '';
+ const pool=publicEvents(w,w.t,lead.at);
+ const tokens=topic.toLowerCase().match(/[\p{L}]{5,}/gu)||[];
+ const relevant=pool.slice().reverse().find(e=>tokens.some(a=>printLine(e).toLowerCase().includes(a)));
+ const news=[...new Set([relevant,...pool.slice(-2)])].filter(Boolean);
+ const key=figures.find(q=>q.name===lead.name)?.key,s=key&&w.arc.people[key],contact=w.arc.bonds[key];
+ let facts=news.map(e=>day(e.t)+' · '+printLine(e)).join(' ');
+ if(s?.position)facts+=' Personal course · '+s.position;
+ if(contact?.last)facts+=' Private correspondence received · '+contact.last;
+ if(w.t>=epochAt('1925-01-01'))facts+=' Civic setting · '+government(w.arc)+'. '+climate(w.arc,w.t);
+ const context=pool.filter(e=>e.kind==='New course'||e.kind==='Changed').slice(-2);
+ if(context.length)facts+=' Lasting changes · '+context.map(printLine).join(' ');
+ return facts?'This altered timeline supersedes later textbook history. Public reports may be mistaken. No foreknowledge. '+facts:''
+}
+function tickArc(w,end){
+ const x=w.arc,until=Math.min(end,horizon);
+ if(!x||until<0)return;
+ for(;;){
+  const d=chronology[x.i],job=x.jobs.filter(j=>!j.done).sort((a,b)=>a.due-b.due)[0];
+  const t=Math.min(d?.t??Infinity,x.nextCouncil,job?.due??Infinity);
+  if(t>until)break;
+  if(job?.due===t){settle(w,x,job,t);continue}
+  if(d?.t===t){x.i++;outcome(w,x,d);continue}
+  localCouncil(w,x,t)
+ }
+ x.jobs=x.jobs.filter(j=>!j.done)
+}
+function prepareWorld(w){
+ if(!w.arc){w.arc=blankArc();if(w.div.custody&&w.people.h.absent)w.arc.out.hitler=true;tickArc(w,w.t)}
+ return w.arc
+}
+function passive(w,a){
+ const x=w.arc;if(!x||w.t>horizon)return;
+ const tag=day(w.t).slice(0,7),publicSite=!['cell','hall','infirmary','yard','office'].includes(w.at);
+ function effect(key,field,v,msg){
+  if(x.monthly[key]===tag)return;
+  x.monthly[key]=tag;shift(x,field,v);
+  addRow(x,w.t,'B',msg,'Local','','Word spreads through witnesses.',2)
+ }
+ if(a.kind==='work'&&publicSite&&['market','workshop','print','inn','station'].includes(w.at)){
+   x.acted.work=(x.acted.work||0)+1;
+   if(x.acted.work%3===0)effect('work','welfare',1,'Repeat work supports the formation of a local hiring circle.')
+ }
+ if(a.kind==='divergence'&&a.mode==='custody'&&a.absent)x.out.hitler=true;
+ if(a.kind==='change'&&a.who==='j')x.town.shelter=true;
+ if(a.kind==='change'){
+  const person=w.people[a.who],q=figures.find(f=>!person.design&&f.name===person.name);
+  if(q&&x.monthly['bond-'+q.key]!==tag){
+   const b=x.bonds[q.key]||{support:0,last:''};
+   x.bonds[q.key]={...b,support:Math.min(3,b.support+1),t:w.t};x.monthly['bond-'+q.key]=tag
+  }
+ }
+ if(a.kind==='show'&&['b','r','l'].includes(a.who)&&w.papers.find(p=>p.id===a.obj)?.kind==='Reference')effect('record','liberty',1,'A signed employment reference circulates among local advocates.');
+ if(publicSite&&present(w).length&&['create','clone','source'].includes(a.kind)){
+  const o=a.kind==='source'?w.objects.find(o=>o.id===a.obj):w.objects.at(-1);
+  if(!o||o.concealed||o.announced||a.kind==='source'&&a.mode!=='show')return;
+  if(o.rate>=10||o.qty>=10000){
+   o.announced=true;x.exposure++;
+   const supply=/water|bread|food|grain|coal|cloth|ice/i.test(o.mat);
+   effect('supply',supply?'welfare':'research',2,supply?'A demonstration of unusual supplies brings the relief trustees to the market.':'A technical demonstration draws mechanics from neighboring towns.');
+   if(x.exposure===3){shift(x,'control',2);addRow(x,w.t,'B','Officials open a register of unexplained public demonstrations.','Response','','Repeated witness statements drew official interest.',3)}
+  }
+ }
+}
+function regionSummary(w){
+ const x=w.arc||blankArc();return government(x)+' · '+season(x,birthYear(w.t))
+}
+
+
+function secondsTo(w,date){
+ if(/^\d{4}$/.test(date))date+='-12-31';
+ const t=epochAt(date)+43199;
+ check(/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isSafeInteger(t)&&day(t)===date&&t>w.t&&t<=horizon,'Choose a later date through 31 December 1990.');
+ return t-w.t
+}
+function contactable(w,p){
+ return !!p&&birthYear(w.t)>=p.year&&lifetime(w.arc||blankArc(),p,w.t)
+}
+function worldAction(w,a){
+ const x=w.arc,s=text(a.detail,480);
+ check(w.t<horizon,'The dated simulation ends in December 1990.');
+ if(a.kind==='mandate'){
+  const k=a.subject,b=a.value;
+  check(typeof k==='string'&&typeof b==='boolean','Select a consequence.');
+  let line;
+  if(a.actor){
+   check(Object.hasOwn(roster,k),'Select a participant.');
+   const p=roster[k];
+   check(birthYear(w.t)>=p.year&&lifetime({...x,out:{...x.out,[k]:false}},p,w.t),'This participant is outside the current period.');
+   x.out[k]=!b;line=p.name+(b?' returns to public affairs.':' leaves public affairs.');
+   const presentActor=registered(w,k);
+   if(presentActor)presentActor.absent=!b;
+   if(k==='hitler'&&b&&x.flags.release&&w.people.h.at==='cell')w.people.h.at='munich';
+   const state=office(x,k);state.position=line;state.asOf=w.t
+  }else{
+   check(Object.hasOwn(special,k),'Choose a historical condition.');
+   x.facts[k]={value:b,detail:s,t:w.t};line=special[k]+' · '+(b?'established':'ruled out')
+  }
+  addRow(x,w.t,'B',line,'Intervention',a.actor?k:'',s,0);
+  return [line,s+' Only subsequent decisions are affected.',0]
+ }
+ const field=a.field,k=a.actor||'';
+ check(typeof field==='string'&&Object.hasOwn(fields,field),'Choose an undertaking.');
+ check(!k||(typeof k==='string'&&Object.hasOwn(roster,k)&&contactable(w,roster[k])),'Choose a correspondent active in this period.');
+ const tag=day(w.t).slice(0,7);
+ check(x.acted[field]!==tag,'This group has already taken on a proposal this month.');
+ const [name,,venues]=initiatives[field],local=venues.split(' ').includes(w.at);
+ const evidence=w.papers.some(p=>p.kind==='Reference')||w.evidence.length>0;
+ const weight=2+Number(local)+Number(evidence);
+ const due=w.t+DAY*((k?18:12)-(local?4:0)+(x.policies.censor&&field==='liberty'?6:0));
+ check(due<=horizon,'There is too little time for a response before the end of 1990.');
+ x.jobs.push({field,detail:s,actor:k,weight,due,private:!!k});x.acted[field]=tag;
+ return [name+(k?' · '+roster[k].name:''),s+'\n'+(k?'Private reply expected':'District decision due')+' around '+day(due)+'.'+(local?' Local partners can help.':'')+(evidence?' Documentation strengthens the proposal.':''),DAY]
+}
+function initiativeField(t){
+ if(/research|scient|laborator|electric|engineer|energy/.test(t))return 'research';
+ if(/libert|press|election|rights|refuge|witness/.test(t))return 'liberty';
+ if(/peace|mediat|agreement|diploma|treaty/.test(t))return 'diplomacy';
+ if(/central|polic|restriction|authority/.test(t))return 'control';
+ if(/boycott|rival|embargo|tariff/.test(t))return 'friction';
+ return 'welfare'
+}
+function nextReport(w){
+ const tmp=copy(w);prepareWorld(tmp);
+ const step=['cell','infirmary'].includes(w.at)?5:['press','ministry'].includes(w.at)?-1:0;
+ const jobs=tmp.arc.jobs.map(j=>j.due);
+ let start=w.t;
+ while(start<horizon){
+  const until=Math.min(start+200*DAY,horizon);
+  tickArc(tmp,until);
+  const dates=publicEvents(tmp,until).map(e=>Math.max(e.t,e.due+step*DAY,e.key==='wannsee'?epochAt('1947-12-31'):0));
+  const t=Math.min(...dates.concat(jobs).filter(v=>v>w.t&&v<=until));
+  if(Number.isFinite(t))return t-w.t;
+  start=until
+ }
+ throw Error('No further reports are due through December 1990.')
+}
+function paperNews(w,t){
+ const a=publicEvents(w,t,'market').filter(e=>!w.arc.policies.censor||e.zone==='B'||e.zone==='G'||e.zone==='S');
+ return (w.arc.policies.censor?'Censored edition\n':'')+a.slice(-4).map(e=>day(e.t)+' · '+districts[e.zone]+' / '+printLine(e)).join('\n\n')+'\n\n'+climate(w.arc,t)
+}
+function reports(w,start,news){
+ const a=publicEvents(w).filter(e=>e.due+DAY*(['cell','infirmary'].includes(w.at)?5:['press','ministry'].includes(w.at)?-1:0)>start);
+ const pending=w.papers.filter(p=>['Reply','Postcard','Letter'].includes(p.kind)&&p.t>start);
+ if(pending.length)news.push('Desk · '+pending.map(p=>p.title).slice(-3).join(' / '));
+ if(a.length){
+  const top=a.filter(e=>e.kind!=='Initiative').slice(-2);
+  if(!top.includes(a.at(-1)))top.push(a.at(-1));
+  news.push('World · '+a.length+' new '+(a.length===1?'report':'reports')+'\n'+top.map(e=>day(e.t)+' · '+printLine(e)).join('\n'));
+  if(w.t-start>90*DAY)news.push(regionSummary(w)+'. '+climate(w.arc,w.t))
+ }
+ if(w.t>horizon&&start<=horizon)news.push('Historical decisions end on 31 December 1990. Further time is free play.')
+}
+
 // New work and personal ties are earned locally, never by reading a dossier.
 const patrons={
  print:['b','Bind the sample book','A set of folded proofs is ready. The binding thread must survive a hard pull.','A label printed twice, once in the margin.','The last binding held. Will discuss the press at cost, but not Jakob’s family.'],
@@ -224,7 +688,7 @@ const patrons={
 }
 function earn(w,where,say,summary){
  const job=patrons[where];if(!job)return;
- const p=w.people[job[0]];if(!present(w).includes(p))return;
+ const p=w.people['era-next-'+job[0]]||w.people[job[0]];if(!present(w).includes(p))return;
  const n=p.known.filter(m=>m.basis==='work').length+1;
  observe(w,p,summary,'work');say(job[2]);
  if(n===1){p.ties.push(job[4]);say('At the end of the shift you are handed a keepsake. '+job[3]);record(w,'Keepsake',summary,job[3],label(w,p))}
@@ -264,7 +728,8 @@ function inspectSite(w){
  if(w.at==='cell')detail.push('The cup holds '+w.cup+' mL. '+(w.door?'A little light comes through the open door.':'The bolt is on the far side.'));
  if(w.at==='inn'&&w.roomUntil>w.t)detail.push('You have a room here until '+when(w.roomUntil)+'.');
  if(w.at==='workshop'&&w.t>15*3600)detail.push('An empty rectangle in the dust marks the old place of the green clock.');
- if(w.at==='market'&&w.t>=84*3600&&!w.div.money)detail.push('Two different chalk columns now occupy the board.');
+ if(w.arc&&w.t>=epochAt('1925-01-01')){detail.push(climate(w.arc,w.t));if(w.at==='market')detail.push('The current price index stands at '+prices(w)+'.')}
+ else if(w.at==='market'&&w.t>=84*3600&&!w.div.money)detail.push('Two different chalk columns now occupy the board.');
  return detail.join(' ')
 }
 function pressure(w,p,input){
@@ -293,13 +758,13 @@ function fresh(id='main',name='First night'){check(cleanId(id),'Invalid timeline
 function place(w,id=w.at){const v=Object.hasOwn(places,id)?places[id]:w.custom[id];check(Array.isArray(v),'Unknown place');return v}
 function links(w){return roads.concat(w.links).filter(x=>x.includes(w.at)).map(([from,to,min])=>[from===w.at?to:from,min])}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30'));
+const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (w.arc?figures.some(q=>p.name===q.name&&!lifetime(w.arc,q,w.t)):(p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30')));
 const label=(w,p)=>p.hidden||((p.id==='h'||p.design||p.intro)?p.name:p.role);
 const present=w=>Object.values(w.people).filter(p=>p.at===w.at&&!isOld(w,p)&&!p.absent);
 const observe=(w,p,claim,basis='sight',source='',t=w.t)=>{p.known.push({claim,basis,source,t})}
 function record(w,kind,title,body,source='Campaign reconstruction',t=w.t){w.papers.push({id:'p'+w.papers.length,t,kind,title,body,source,held:true,at:w.at})}
 function price(w,cents){
- const idx=day(w.div.money?.t??w.t);return BigInt(cents)*BigInt(idx<'1923-11-15'? 2000000000+Math.min(3,Math.floor(((w.div.money?.t??w.t)+75600)/DAY))*2000000000 :10000000000)
+ const idx=day(w.div.money?.t??w.t);return BigInt(cents)*BigInt(idx<'1923-11-15'? 2000000000+Math.min(3,Math.floor(((w.div.money?.t??w.t)+75600)/DAY))*2000000000 :10000000000)*BigInt(prices(w))/100n
 }
 const money=(w,n)=>BigInt(n).toLocaleString('en-US')+' M'+(w.div.money?' · divergent quote':day(w.t)>='1923-11-15'?' · '+(Number(n)/1e12).toFixed(3)+' RM (1923 rate)':'');
 function duration(s){return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':s<DAY?(s/3600).toFixed(1)+'h':(s/DAY).toFixed(1)+' days'}
@@ -345,7 +810,11 @@ function advance(w,dt,news,stop=true){
  for(const m of w.mail){
    if(m.status!=='sent'||m.due>end)continue;
    m.status='delivered';
-   if(m.to==='press'){w.press.push({t:m.due,claim:m.body,by:m.by});continue}
+   if(m.to==='press'){
+    if(w.arc&&m.due<=horizon){tickArc(w,m.due);const tag=day(m.due).slice(0,7);if(w.arc.monthly.tips!==tag){
+     shift(w.arc,'liberty',1);w.arc.monthly.tips=tag;addRow(w.arc,m.due,'B','A reader’s submission prompts the press office to seek independent accounts.','Local','','The claim remains unverified.',2)
+    }}
+    w.press.push({t:m.due,claim:m.body,by:m.by});continue}
    if(m.to==='me'){record(w,'Letter','Delivered note',m.body,m.by,m.due);news.push('A folded note arrives.');continue}
    let p=w.people[m.to];if(!p||isOld(w,p)){m.status='returned';continue}
    m.read=m.due+300;
@@ -355,12 +824,13 @@ function advance(w,dt,news,stop=true){
    if(m.to==='l'&&/report|record|water|cell/i.test(m.body))w.evidence.push({t:m.read,claim:m.body,by:m.by,source:'Received by clerk'});
  }
  goingsOn(w,news,before,end);
+ if(w.arc){tickArc(w,end);if(stop||delta>=DAY)reports(w,before,news)}
  if(w.roomUntil&&before<w.roomUntil&&w.roomUntil<=end)news.push('The paid period at the inn has expired.');
  if(day(before)!==day(end)){
   const d=day(end);
   if(d>='1923-11-14'&&!w.div.fast&&!w.div.custody&&day(before)<'1923-11-14')w.people.h.duty='Refusing meals, unless that choice changes.';
   if(d>='1923-11-24')w.people.h.duty='';
-  if(d>='1924-12-20'&&!w.div.custody&&w.people.h.at==='cell')w.people.h.at='munich';
+  if(!w.arc&&d>='1924-12-20'&&!w.div.custody&&w.people.h.at==='cell')w.people.h.at='munich';
   w.people.v.duty='Check today’s chalk prices before selling anything.';
   w.people.l.duty='Reconcile the morning register. '+w.evidence.length+' filed observations.';
   if(delta>DAY*365){news.push('Years have passed. The face you wear is unchanged.');personForEra(w);arrival(w)}
@@ -375,7 +845,7 @@ function issuePaper(w){
  const facts=history.filter(([d,claim,s,cond])=>d<=day(cutoff)&&(!cond||!w.div[cond])&&!['fast','custody'].includes(cond)&&s!==0);
  const lead=day(cutoff)<'1923-11-26'?'Lech • Morning Sheet':'Lech • Daily Sheet';
  const extra=['A watch in a green case awaits collection at the square.','A bookbinder seeks clean cotton offcuts. Apply at the press.','A porter is holding a brown hatbox at the station.'];
- w.lastPaper=day(cutoff);record(w,'Newspaper',lead,day(cutoff)+'  /  Local edition\n\n'+(day(cutoff)>'1924-12-31'?'Regional affairs · No verified dispatch in this edition.':facts.at(-1)?.[1]||'News from Munich is delayed.')+'\n\n'+(tips.length?'Unconfirmed correspondence\n'+tips.map(x=>x.claim).join('\n')+'\n\n':'')+'Small notices\n'+extra[w.issue++%3],'Fictional edition · reports before 06:00',cutoff)
+ w.lastPaper=day(cutoff);record(w,'Newspaper',lead,day(cutoff)+'  /  Local edition\n\n'+(w.arc&&day(cutoff)>='1924-01-01'?paperNews(w,cutoff):day(cutoff)>'1924-12-31'?'Regional affairs · No verified dispatch in this edition.':facts.at(-1)?.[1]||'News from Munich is delayed.')+'\n\n'+(tips.length?'Unconfirmed correspondence\n'+tips.map(x=>x.claim).join('\n')+'\n\n':'')+'Small notices\n'+extra[w.issue++%3],'Fictional edition · reports before 06:00',cutoff)
 }
 function remembered(w,p,input){
  const terms=new Set(input.toLowerCase().match(/[\p{L}]{4,}/gu)||[]);
@@ -392,14 +862,17 @@ function witness(w,claim,basis,except=''){
  for(const p of present(w))if(p.id!==except)observe(w,p,claim,basis)
 }
 function companion(w,id){const p=w.people[id];check(p?.design&&present(w).includes(p),'Choose a present companion.');return p}
-const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging'.split(' ');
-function plan(g,a,id){
+const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate'.split(' ');
+function plan(g,a,id,legacy=false){
  check(a&&actionTypes.includes(a.kind)&&cleanId(id),'Unknown action');
  let w=copy(g.w),start=w.t,news=[],dt=0,ask=false,review=false,who=a.who||'',summary='',mark=false,focus='';
+ if(!legacy)prepareWorld(w);
  const p=Object.hasOwn(w.people,who)?w.people[who]:null,near=present(w),here=w.at;
  const say=s=>news.push(s),local=()=>check(p&&near.includes(p),'That person is not here.');
  const entered=()=>text(a.input,1800);
  switch(a.kind){
+ case 'mandate':case 'organize':{
+   check(!legacy,'Edition mismatch');let msg;[summary,msg,dt]=worldAction(w,a);say(msg);review=mark=true;break}
  case 'look':summary='Look around';say(inspectSite(w));for(const o of w.objects.filter(x=>x.at===here&&!x.concealed))say(objectState(o));
    if(here==='cell'&&w.spilled)say(w.spilled+' mL has spilled.');
    if(here==='office'&&w.access&&w.evidence.length)say('Filed notes\n'+w.evidence.map(x=>x.claim+' — '+x.by).join('\n'));break;
@@ -444,7 +917,8 @@ function plan(g,a,id){
    check(route,'Choose a route from your present location.');
    if([here,route[0]].includes('cell'))check(w.door,'The cell is locked. Call the warder or record how you open it.');
    if([here,route[0]].includes('gate')&&[here,route[0]].includes('market'))check(w.access,'Establish permission or another way past the gate.');
-   dt=route[1]*60;summary='Travel to '+place(w,route[0])[1];
+   dt=route[1]*60;
+   if(w.arc&&dt>=1200){if(activeWar(w.arc)){dt*=2;say('Military traffic delays the connection.')}else if(w.arc.policies.transport){dt=Math.ceil(dt*0.8);say('A joint timetable shortens the journey.')}}summary='Travel to '+place(w,route[0])[1];
    advance(w,dt,news,false);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
    for(const person of near)if(person.follows)person.at=w.at;
    arrival(w);say(inspectSite(w));break}
@@ -556,6 +1030,7 @@ function plan(g,a,id){
  default:throw Error('Unsupported turn')
  }
  for(let o of w.objects)if(o.held)o.at=w.at;
+ if(!legacy)passive(w,a);
  if(dt>0)advance(w,dt,news,a.kind==='wait');
  if(a.kind==='wait'&&!news.length)say('The interval passes quietly.');
  return {w,news,ask,summary,mark,review,who,focus,elapsed:w.t-start}
@@ -573,7 +1048,7 @@ function brief(g,a,d,ooc=false){
    (w.at==='cell'?('Cell door '+(w.door?'open':'locked')+'. Cup '+w.cup+' mL, floor spill '+w.spilled+' mL. '):'')+'Others can be silent. No time jump, extra speakers, new powers or changes of custody.',
    'Binding result · '+(d.news.join(' ')||'Resolve only the immediate social reaction or sensory result. Changes of location, property or powers require separate player action.')];
  function add(x){if(x&&out.join('\n').length+x.length<5500)out.push(x)}
- if(ooc)return ['Outside the fiction. Answer briefly using known facts. No scene or new event. Explain any unstated ruling as open.',origin,w.rule,'Clock '+when(w.t),place(w)[1],w.scrolls+' scrolls left.',w.self,w.facts.slice(-4).map(x=>x.claim).join('\n'),g.log.slice(-3).map(t=>t.blocks.map(b=>b.line).join(' ')).join('\n').slice(-1400),input].join('\n');
+ if(ooc)return ['Outside the fiction. Answer briefly using known facts. No scene or new event. Explain any unstated ruling as open.',origin,w.rule,regionSummary(w),publicEvents(w).slice(-4).map(printLine).join(' '),'Clock '+when(w.t),place(w)[1],w.scrolls+' scrolls left.',w.self,w.facts.slice(-4).map(x=>x.claim).join('\n'),g.log.slice(-3).map(t=>t.blocks.map(b=>b.line).join(' ')).join('\n').slice(-1400),input].join('\n');
  if(!mask){
    if(w.div.custody&&lead?.id==='h')add('Changed circumstances · '+w.div.custody.claim);
  }
@@ -581,6 +1056,7 @@ function brief(g,a,d,ooc=false){
  if(!lead)out.push('No speaker. Focus on a physical detail.');
  if(lead){
    const p=lead;out.push('Only speaking role '+p.id+'| '+label(w,p)+'. '+(mask?'Conceal the identity.':agenda(w,p)));
+   if(!mask)add(knowWorld(w,lead,input));
    if(!mask)add(pressure(w,p,input));
    const vows=w.promises.filter(x=>x.who===p.id&&x.end>w.t);
    for(const q of vows)out.push('Binding until '+when(q.end)+' · '+q.term);
@@ -626,13 +1102,13 @@ function parse(w,story,who){
  check(blocks.length>0&&blocks.length<=20,'No usable scene. Retry.');
  return blocks
 }
-function enact(g,turn,prepared){
+function enact(g,turn,prepared,legacy=false){
  const {id,a,story='',note=''}=turn;
  check(cleanId(id),'Invalid turn ID.');
  check(typeof story==='string'&&story.length<=4600&&typeof note==='string'&&note.length<=330,'Invalid scene size.');
  const prior=g.log.find(x=>x.id===id);
  if(prior){check(same(prior.a,a)&&prior.story===story&&prior.note===note,'A changed turn cannot reuse a receipt.');return g}
- const d=prepared||plan(g,a,id),w=d.w;
+ const d=prepared||plan(g,a,id,legacy),w=d.w;
  check(d.ask||!story&&!note,'Unexpected narration on an engine turn.');
  const blocks=d.news.map(line=>({speaker:'',name:'',line}));
  const crowd=active(w),actor=crowd.find(p=>p.id===d.who)||crowd[0];
@@ -646,13 +1122,14 @@ function enact(g,turn,prepared){
  }
  if(note)w.facts.push({public:true,claim:text(note,330),t:w.t,at:w.at});
  let e={id,a,story,note,t:w.t,at:w.at,summary:d.summary,blocks,spoken:d.ask,audience:d.ask?crowd.map(p=>p.id):[],mask:String(actor?.hidden||''),mark:d.mark||d.elapsed>=DAY};
+ if(!legacy)e.sim=2;
  return {...g,w,log:g.log.concat(e)}
 }
 function replay(g,n=g.log.length){
  check(g.edition===EDITION&&Array.isArray(g.log)&&g.log.length<=20000,'Unsupported edition or timeline.');
  let f=fresh(g.id,g.name);f.parent=g.parent||null;
  const ids=new Set();
- for(let e of g.log.slice(0,n)){check(!ids.has(e.id),'Duplicate entry');ids.add(e.id);f=enact(f,{id:e.id,a:e.a,story:e.story,note:e.note})}
+ for(let e of g.log.slice(0,n)){check(!ids.has(e.id),'Duplicate entry');ids.add(e.id);f=enact(f,{id:e.id,a:e.a,story:e.story,note:e.note},undefined,e.sim!==2)}
  return f
 }
 function validate(g){
@@ -666,6 +1143,11 @@ function fork(g,n,id,name){
 function interpret(w,raw,mode,who){
  let input=text(raw,1800),z=input.toLowerCase().replace(/[.!]$/,'');
  if(mode==='ooc'||/^\/ooc\b/.test(z))return {kind:'ooc',input};
+ if(mode==='act'){
+  const until=z.match(/^(?:i )?(?:wait until|advance to|skip to|jump to) (\d{4}(?:-\d\d-\d\d)?)$/);
+  if(until)return {kind:'wait',seconds:secondsTo(w,until[1])};
+  if(/^(?:i )?(?:organize|campaign for|petition|lobby for|fund a campaign for)\s/.test(z))return {kind:'organize',field:initiativeField(z),detail:input.slice(0,480),prefill:true}
+ }
  if(mode==='act'&&/^(?:i )?(?:take|rent|claim) (?:the |a )?room$/.test(z))return {kind:'lodging'};
  if(mode==='act'&&/^(?:i )?(?:work|work two hours|take a shift)$/.test(z))return {kind:'work'};
  if(mode==='act'&&/^(?:read|pick up|buy) (?:today.s |a |the )?(?:newspaper|paper)$/.test(z))return {kind:'paper'};
@@ -691,7 +1173,7 @@ function interpret(w,raw,mode,who){
  }
  return {kind:'act',input,who}
 }
-return {BUILD,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
+return {BUILD,roster,figures,chronology,decision,districts,fields,initiatives,special,printLine,publicEvents,prices,regionSummary,blankArc,reference,wording,score,lifetime,epochAt,horizon,nextReport,secondsTo,contactable,climate,prepareWorld,conditions,inspectSite,init,fresh,replay,validate,plan,parse,brief,enact,fork,interpret,active,label,place,links,cast,places,when,day,clock,duration,EDITION,DAY,materials,opening,origin,objectState,sources,history,goods,price,money,cleanId,remembered,advance,copy,actionTypes,agenda,check}
 
 
 }
@@ -775,6 +1257,98 @@ async function restoreFile(file){
 }
 
 
+function eraWorld(){
+ if(w.arc)return w;
+ const tmp=C.copy(w);C.prepareWorld(tmp);return tmp
+}
+function worldDesk(){
+ const world=eraWorld(),x=world.arc,pool=C.publicEvents(world),last=pool.at(-1);
+ const bits=Object.entries(C.fields).map(([k,title])=>{
+  const total=C.score(x,k);
+  return '<div class="push"><div>'+esc(title)+' <b>'+total+'</b></div><meter min="-2" max="20" value="'+total+'"></meter></div>'
+ }).join('');
+ pop('World', '<div class="gazette"><div class="caps">The Lech register &nbsp; / &nbsp; '+C.day(w.t)+'</div>'+h(C.regionSummary(world))+
+ plain(C.climate(x,w.t)||'News travels by letter, railway and wire. Even a public decision may take days to reach you.')+
+ muted('Market index '+C.prices(world)+' · 100 at the opening'+(x.policies.censor?' · Censorship in force':''))+'</div>'+
+ row(button('effort','Start an initiative')+btn('time','Advance to date')+btn('nextReport','Next report'))+
+ row(btn('bulletin','Dispatches')+btn('comparePaths','Changes & causes')+btn('intervene','Record a consequence'))+
+ (w.t>=C.horizon?muted('End of the dated simulation. Further time is free play.'):'')+
+ (x.jobs.length?h('Waiting for answers')+x.jobs.map(j=>card(esc(C.initiatives[j.field][0])+' · '+esc(C.roster[j.actor]?.name||'District committee')+muted(C.day(j.due)+' · '+j.detail))).join(''):'')+
+ (w.papers.some(p=>p.kind==='Reply')?row(btn('desk','Read private replies')):'')+
+ section('Where influence is growing','<div class="currents">'+bits+'</div>'+muted('Larger numbers mean stronger networks. Relief can cushion a banking crisis. Rival factions can cancel one another out. Decisions already made stay on the record.'),true)+
+ h('Latest dispatches')+(last?pool.slice(-3).reverse().map(e=>eventCard(e)).join(''):muted('Nothing has reached this address yet. Next report waits for incoming news.'))+
+ row(btn('bank','Portrait register')+btn('history','Opening history')))
+}
+function eventCard(e,compare=false){
+ const d=C.decision[e.key],line=C.printLine(e),k=e.person||d?.lead,subject=C.roster[k],source=C.reference(d);
+ const alt=e.miss?.length>0,old=compare&&alt;
+ const detail=e.kind==='Intervention'?e.detail:compare&&e.detail?e.detail:'';
+ const title=e.kind==='Held'?'Historical':e.kind==='Lost cause'?'Displaced':e.kind==='Initiative'?'Simulated initiative':e.kind;
+ const person=subject&&subject.year<=seenYear()&&(!alt||compare)?'<div class="refs"><button data-do="bio" data-v="'+esc(subject.id)+'">'+face(keyFor(lookup(subject.id)),subject.name)+esc(subject.name)+'</button></div>':references(line,e.t);
+ return '<article class="wire '+(e.kind==='Held'?'':'forked')+'"><div class="caps">'+C.day(e.t)+' · '+esc(C.districts[e.zone])+' · '+esc(title)+'</div>'+
+ plain(line)+(detail?muted(detail):'')+(old?muted('Original record · '+d.original)+muted('Unmet conditions · '+e.miss.map(C.wording).join(' / ')):'')+
+ (compare&&d&&!alt&&d.terms.length?muted('Depended on · '+d.terms.map(t=>t[0]==='!'?'Absence of '+C.wording(t.slice(1)):C.wording(t)).join(' / ')):'')+
+ person+(source&&compare?outlink(source,'Historical context ↗'):'')+'</article>'
+}
+function bulletin(compare){
+ const tmp=eraWorld(),pool=(compare?[...tmp.arc.entries]:C.publicEvents(tmp)).reverse();
+ pop(compare?'Changes & causes':'Dispatches',row(btn('world','World')+btn(compare?'bulletin':'comparePaths',compare?'Dispatches':'Changes & causes'))+
+ muted(compare?'Reader’s view. Compare the historical record with this branch, including decisions still in transit. Fictional initiatives and alternate outcomes belong only to the game.':'Reports that have reached your location. Fictional initiatives belong to this timeline.')+
+ field('wireQuery','Find a year, name or subject')+pick('wireZone','Region',opt('','Everywhere')+Object.entries(C.districts).map(([k,v])=>opt(k,v)).join(''))+
+ (compare?ck('changedOnly','Only changes and interventions',pool.some(e=>e.miss?.length||e.kind==='Intervention')):'')+'<div id="articles"></div>');
+ function filter(){
+  const query=fold(val('wireQuery')).trim(),zone=val('wireZone');
+  const items=pool.filter(e=>{
+   const d=C.decision[e.key],name=C.roster[e.person||d?.lead]?.name||'';
+   return (!zone||e.zone===zone)&&(!yes('changedOnly')||e.miss?.length||['New course','Intervention','Local','Response'].includes(e.kind))&&fold([C.day(e.t),name,C.printLine(e),compare?d?.original:''].join(' ')).includes(query)
+  });
+  let pos=0;$('articles').innerHTML=muted(items.length+' matching entries');
+  const render=()=>{
+    $('articles').insertAdjacentHTML('beforeend',items.slice(pos,pos+12).map(e=>eventCard(e,compare)).join(''));pos+=12;
+    if(items.length>pos){$('articles').insertAdjacentHTML('beforeend','<button type="button" id="moreWire">Earlier reports</button>');$('moreWire').onclick=e=>{e.target.remove();render()}}
+  };render()
+ }
+ for(const id of ['wireQuery','wireZone','changedOnly'])if($(id))$(id).oninput=filter;
+ filter()
+}
+function effort(a={}){
+ const world=eraWorld();
+ const pool=C.figures.filter(p=>C.contactable(world,p));
+ const fields=Object.entries(C.initiatives);
+ pop('Start an initiative',muted('One day of organizing. One proposal per field each calendar month. Public efforts reach the district. A named recipient answers privately and may oppose you.')+
+ pick('initiative','Cause',fields.map(([k,[name]])=>opt(k,name)).join(''))+'<div id="venue"></div>'+
+ pick('addressee','Who should take this up?',opt('','Local committee · public')+pool.map(p=>opt(p.key,p.name)).join(''))+
+ area('petition','What are you asking for, and why?',a.detail||'',4,480)+
+ row(button('beginEffort','Review proposal')+btn('world','World')));
+ if(a.field)$('initiative').value=a.field;if(pool.some(p=>p.key===a.actor))$('addressee').value=a.actor;
+ function hint(){const [,detail,venues]=C.initiatives[val('initiative')];$('venue').innerHTML=plain(detail)+muted('Useful connections · '+venues.split(' ').map(k=>C.places[k]?.[1]||k).join(', ')+'. Employment references help too.')}
+ $('initiative').oninput=hint;hint()
+}
+function consequence(){
+ const tmp=eraWorld(),x=tmp.arc;
+ const pool=C.figures.filter(p=>seenYear()>=p.year&&C.lifetime({...x,out:{}},p,w.t));
+ pop('Record a consequence',muted('Outside the story. Use this after you have established a change through play. It overrides a condition for future decisions. To change the past, branch from an earlier turn in Saves.')+
+ pick('subject','Change',pool.map(p=>opt('p'+p.key,p.name+' · '+(x.out[p.key]?'withdrawn':'active'))).join('')+Object.entries(C.special).map(([k,v])=>opt('f'+k,v)).join(''))+
+ pick('effect','Consequence',opt('no','Withdraw person / rule out condition')+opt('yes','Restore person / establish condition'))+
+ area('basis','What happened to bring this about?','',3,480)+
+ row(button('mandate','Review change')+btn('world','World'))+
+ section('Existing interventions',x.entries.filter(e=>e.kind==='Intervention').reverse().map(e=>eventCard(e,true)).join('')||muted('None yet.')))
+}
+function eraProfile(id){
+ const p=C.figures.find(v=>v.id===id);if(!p||p.year>seenYear())return '';
+ const tmp=eraWorld(),x=tmp.arc,s=x.people[p.key],active=C.contactable(tmp,p);
+ const lines=x.entries.filter(e=>e.person===p.key||C.decision[e.key]?.lead===p.key&&!e.miss?.length).slice(-4).map(e=>C.day(e.t)+' · '+C.printLine(e));
+ return card('<div class="caps">In this timeline</div>'+muted(active?'Available for correspondence':'Unavailable for correspondence')+
+ (s?.position?plain(s.position):'')+lines.map(muted).join('')+(x.bonds[p.key]?.last?muted('Last proposal · '+x.bonds[p.key].last):'')+
+ row((active?btn('effort','Write a proposal',p.key):'')+btn('world','World')))
+}
+function untilPanel(){
+ return w.t>=C.horizon?muted('Dated events ended in 1990. Further play is open-ended.'):
+ field('until','Advance through date','','date','min="'+C.day(w.t)+'" max="1990-12-31"')+
+ row(button('until','Review date')+btn('nextReport','Next report')+btn('world','World'))+
+ muted('Up to 31 December 1990. Dated events and correspondence continue while time passes.')
+}
+
 const $=s=>document.getElementById(s),pc=$('pc'),dialog=$('sheet'),inner=$('inner');
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=escape,btn=(key,label,value='',cls='')=>'<button type="button" data-do="'+esc(key)+'" data-v="'+esc(value)+'" class="'+cls+'">'+esc(label)+'</button>';
@@ -842,11 +1416,11 @@ function bank(){
 }
 function bio(id){
  const x=lookup(id),key=keyFor(x),pic=pictures[key],met=Object.values(w.people).find(p=>p.name===x.name);
- const can=!met&&x.year<=seenYear()&&(!x.died||seenYear()<=x.died)&&seenYear()-x.born<=98;
+ const can=!met&&C.contactable(eraWorld(),C.figures.find(p=>p.id===id));
  pop(x.name,'<div class="caps">Historical reference · '+x.year+'</div>'+
  (pic||x.photo?'<img class="study" alt="'+esc(x.name)+'" src="'+esc(pic||cardURL(x))+'">':'')+
  (pic?muted('AI reconstruction · generated for this timeline.'):muted('Archive portrait · reference only. The sitter’s age may differ from the scene.'))+
- plain(x.role+'.')+row(outlink(x.bio,'Biography')+outlink(x.source,'Image source')+(x.url?outlink(x.url,x.license):esc(x.license)))+muted((x.credit||'See Commons file record')+' · resized to WebP')+
+ eraProfile(id)+plain('Historical reference · '+x.role+'.')+row(outlink(x.bio,'Biography')+outlink(x.source,'Image source')+(x.url?outlink(x.url,x.license):esc(x.license)))+muted((x.credit||'See Commons file record')+' · resized to WebP')+
  (met&&w.met.includes(met.id)&&!met.hidden?row(btn('profile','Open contact',met.id)):'')+
  (can?section('Record an introduction',muted('Use only after a meeting has been established. You will review it before it becomes part of this timeline.')+area('meeting','Where and how did you meet?', '',2,320)+btn('introduce','Review meeting',x.id)):'')+
  section('Alternative likeness',muted('If a photo is unavailable or the age is wrong, ask Perchance for a reconstruction. Only the name, role and year are sent. It stays on this device.')+row(btn('reconstruct','Generate likeness',x.id)+(pic?btn('resetpic','Use photograph',x.id):'')))+
@@ -889,7 +1463,7 @@ function paint(top=false){
  $('front').hidden=$('opening').hidden=!!start;
  $('entries').innerHTML=(start?btn('older','Read earlier turns · '+start):'')+g.log.slice(start).map((e,i)=>turnHTML(e,i+start)).join('');
  $('latest').innerHTML=transient?card('<span class="caps">Out of character · no time passed</span>'+plain(transient)+btn('clear','Dismiss')):'';
- $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['ways','Travel'],['gifts','Create']].map(x=>btn(...x)).join('');
+ $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['world','World'],['ways','Travel'],['gifts','Create']].map(x=>btn(...x)).join('');
  let prev=val('address');$('address').innerHTML=onstage()||opt('','Alone');if(people().some(p=>p.id===prev))$('address').value=prev;
  lastStatus=(cloud?'Cloud confirmed':'Local')+' · Turn '+g.log.length+' · '+w.scrolls+' scroll'+(w.scrolls===1?'':'s');
  status();$('move').placeholder=val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
@@ -904,7 +1478,7 @@ function review(t,explanation=''){
  proposal=t;
  let d=C.plan(g,t.a,t.id);
  let title=t.a.kind==='design'?'Use one scroll?':t.a.kind==='divergence'?'Change history?':'Review turn';
- pop(title,plain(d.summary)+d.news.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
+ pop(title,plain(d.summary)+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+d.news.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
  (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · '+t.a.harm):'')+
  (d.ask?muted('N| narration · '+(people().find(x=>x.id===t.a.who)||people()[0])?.id+'| dialogue')+area('prose','Proposed scene',t.story||'',8,4550)+area('fact','Shared memory, if significant',t.note||'',2,330):'')+
  row(button('accept',t.a.kind==='design'?'Create and spend':'Accept turn')+(d.ask?btn('again','Rewrite'):'')+btn('discard','Discard')));
@@ -953,6 +1527,7 @@ async function submit(t){
 }
 async function act(a,forcedId){
  if(busy)return;
+ if(a.prefill&&a.kind==='organize')return effort(a);
  if(a.prefill)return a.kind==='panel'?panel(a.detail):matter(a);
  const id=forcedId||uuid(),d=a.kind==='ooc'?{w,ask:true,news:[]}:C.plan(g,a,id);
  let t={a,id,story:'',note:''};
@@ -978,7 +1553,7 @@ function premise(){pop('The last witness',plain(C.origin)+h('Landsberg · 11 Nov
 function guide(){
  pop('Field guide',plain('Type an action or select Speak for dialogue in your exact words. Choose a person beside the mode. Use Out of character to ask a question without changing the world.')+
  h('A few things to try')+['“What is the last thing you remember?”','I turn the cup over and examine the maker’s mark.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
- h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. Desk handles papers, wages and history. Use the quick actions for changes of state. A remark alone does not spend anything.')+
+ h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. World follows events through 1990. Organize, write to a public figure or record a consequence there. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
  plain('Call the warder, wait for the round and step into the corridor. Under Places, request an escort and take the office route to the gate. If a negotiation or use of your powers changes access, record how under Places. To resolve a genuinely uncertain attempt, use a check below.')+
  row(btn('odds','Uncertain attempt')+btn('rules','Rules & identity')+btn('chron','Save and recover'))+
  h('Privacy')+plain('AI replies send the current input, selected scene details and relevant memories to Perchance. Hosted play sends your timeline to your private server and archive. Do not use real secrets. Device drafts and portraits stay local.')+
@@ -987,7 +1562,7 @@ function guide(){
 function times(){
  pop('Let time pass',plain(C.when(w.t))+(w.at==='cell'?muted('A regular round is due in '+C.duration(w.round-w.t)+'. A passing round need not enter.'):'')+
  row(btn('wait','20 sec',20)+btn('wait','1 min',60)+btn('wait','1 hour',3600)+btn('wait','Next morning',(C.DAY+7*3600-(w.t+75600)%C.DAY)%C.DAY||C.DAY))+
- field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
+ untilPanel()+field('amount','Duration',1,'number','min="1" step="1"')+pick('units','Unit',[['Seconds',1],['Minutes',60],['Hours',3600],['Days',86400],['Years (365 days)',31536000]].map(([l,v])=>opt(v,l)).join(''))+
  muted('Active sources continue. Agreed interruptions can stop a wait. Major jumps allow review.')+button('advance','Advance'))
 }
 function ways(){
@@ -1068,7 +1643,7 @@ function letter(to=''){
  if(to)$('who').value=to
 }
 function desk(){
- pop('Writing desk',row(button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('history','History'))+
+ pop('Writing desk',row(button('letter','Write a letter')+btn('paper','Today’s paper')+btn('market','Trade & work')+btn('world','World')+btn('history','History'))+
  section('Notebook',area('notes','Private observation','',3,1200)+btn('note','Record observation')+w.facts.slice().reverse().map(x=>card(C.when(x.t)+plain(x.claim))).join(''))+
  section('Sit for a portrait',muted('Record a dated likeness to show another person. It takes ten minutes.')+field('appearance','Dress, setting and visible age')+btn('photo','Sit for portrait'))+
  h('Documents')+(w.papers.length?w.papers.slice().reverse().map(p=>section(p.title+' · '+p.kind,
@@ -1081,8 +1656,8 @@ function market(){
  (w.roomUntil>w.t?muted('Room 6 · '+C.when(w.roomUntil)):'')+row(button('work','Work two hours')+(w.at==='inn'?btn('lodging','Claim a room'):''))+field('number','Quantity',1,'number')+C.goods.map(([k,n],i)=>'<div class="route"><div>'+esc(k)+' · '+(w.stock[k]||0)+' held'+muted(C.money(w,C.price(w,n)))+'</div>'+row(btn('buy','Buy',i)+(w.stock[k]?btn('sell','Sell',i):''))+'</div>').join('')+muted('A buyer pays 70% of today’s quote. Use the market or a shop to trade.'))
 }
 function history(){
- pop('Historian’s view',row(btn('bank','Portrait register · 1923–1990'))+muted('Outside the story. Documentary baseline through the current date. No character learns these facts by opening this view.')+
- C.history.filter(x=>x[0]<=C.day(w.t)).map(([date,s,i,k])=>card('<div class="caps">'+date+(w.div[k]?' · changed':'')+'</div>'+plain(s)+references(s,w.t)+(w.div[k]?muted('In this timeline · '+w.div[k].claim):'')+'<a href="'+C.sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(C.sources[i][0])+' ↗</a>')).join('')+
+ pop('Historian’s view',row(button('comparePaths','Timeline & sources')+btn('bank','Portrait register · 1923–1990'))+muted('Outside the story. Documentary baseline through the current date. No character learns these facts by opening this view.')+
+ C.history.filter(x=>x[0]<=C.day(w.t)&&x[0]<='1923-11-11').map(([date,s,i,k])=>card('<div class="caps">'+date+(w.div[k]?' · changed':'')+'</div>'+plain(s)+references(s,w.t)+(w.div[k]?muted('In this timeline · '+w.div[k].claim):'')+'<a href="'+C.sources[i][1]+'" target="_blank" rel="noopener noreferrer">'+esc(C.sources[i][0])+' ↗</a>')).join('')+
  section('Establish a divergence',pick('cause','Affected development',opt('custody','Custody and dependent events')+opt('fast','Personal decision about food')+opt('money','Currency reform')+opt('press','Press restrictions')+opt('other','Other events'))+area('why','What changed and why?')+ck('absent','Prisoner no longer present if custody changes')+btn('diverge','Review change')))
 }
 function rules(){
@@ -1209,7 +1784,7 @@ async function dispatch(k,v){
  case 'reconstruct':return likeness(v,true);
  case 'resetpic':delete pictures[keyFor(lookup(v))];await put('meta','faces-'+g.id,pictures);paint();return bio(v);
  case 'introduce':{const x=lookup(v);if(!val('meeting'))throw Error('Describe the established encounter first.');
- return act({kind:'person',name:x.name,age:seenYear()-x.born,until:x.died,detail:'As of '+x.year+' · '+x.role+'. Encounter · '+val('meeting')})}
+ return act({kind:'person',name:x.name,age:seenYear()-x.born,until:0,detail:'Follow this timeline. Public role may differ from the reference record. Encounter · '+val('meeting')})}
  case 'person':return act({kind:'person',name:val('newname'),age:num('age'),detail:val('desc')});
  case 'speak':close();$('address').value=v;$('mode').value='say';$('move').placeholder='Your exact words…';$('move').focus();return;
  case 'mask':return act({kind:'disguise',who:v,detail:val('mask')});
@@ -1218,6 +1793,14 @@ async function dispatch(k,v){
  case 'task':return pop('Delegate',area('order','Objective, permitted means, limits and reporting arrangement','',4,700)+pick('job','Work authorized',opt('room','Look for a room · no signature')+opt('price','Request a cloth quote')+opt('visit','Visit and return'))+field('mins','Return here in minutes',120,'number')+ck('urgent','Stop a wait for this report',true)+button('give','Send on errand',v));
  case 'give':return act({kind:'task',who:v,job:val('job'),detail:val('order'),urgent:yes('urgent'),seconds:num('mins')*60});
  case 'desk':return desk();
+ case 'world':return worldDesk();
+ case 'effort':return effort({actor:v});
+ case 'beginEffort':return act({kind:'organize',actor:val('addressee'),field:val('initiative'),detail:val('petition')});
+ case 'intervene':return consequence();
+ case 'mandate':return act({kind:'mandate',actor:val('subject')[0]==='p',subject:val('subject').slice(1),value:val('effect')==='yes',detail:val('basis')});
+ case 'bulletin':case 'comparePaths':return bulletin(k==='comparePaths');
+ case 'until':return act({kind:'wait',seconds:C.secondsTo(w,val('until'))});
+ case 'nextReport':return act({kind:'wait',seconds:C.nextReport(w)});
  case 'history':return history();
  case 'diverge':return act({kind:'divergence',mode:val('cause'),detail:val('why'),absent:yes('absent')});
  case 'photo':return act({kind:'photo',detail:val('appearance')});

@@ -1,6 +1,8 @@
 # The Last Witness
 ## Project Chronicle II · Field guide
 
+**[The world through 1990](Historical-Simulation.md)** · Try World → Next report to let events come to you, or open Start an initiative and choose whom to approach. Changes & causes explains why history held or changed.
+
 Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsberg. A tin cup holds 250 mL when full. It is empty. The only other person in the cell saw you arrive. Your three scrolls are still in your coat.
 
 **For a quiet opening**, choose Speak, select the prisoner and write “Does your shoulder hurt?” You can speak in any language. Put a question about the game in Out of character. Try “How much water is in the cup?” or “Status”. Neither will advance the clock.
@@ -42,7 +44,7 @@ Each card offers Alternative likeness. Perchance generates a photographic interp
 - **Wait** can advance seconds through years. An agreed interruption can shorten a wait. Year shortcuts advance 365 days. The calendar itself includes leap days. Long jumps preserve unfinished work and continuous effects.
 - **Desk** contains the notebook, correspondence, documents, photographs and the market ledger. A transmitted claim and a verified fact can disagree. The historian’s view holds a dated baseline. Record a change and its cause when a different personal or public decision changes dependent events.
 
-The authored historical calendar concentrates on Bavaria in November 1923, with follow-up milestones through December 1924. Later decades use the character register, aging, generational contacts, continued play and player-established facts. Later transactions retain the fictional 1923 accounting unit. No claim is made that all later political events, prices or biographies automatically unfold. Dialogue and local incidents are fiction.
+The historical calendar runs through December 1990. The Bavarian market index responds to shortages, policy and relief using the game’s existing 1923 accounting unit. Dialogue, private decisions and alternate outcomes are fiction. Unmodeled consequences of free-form scenes can be recorded under World.
 
 ## Saving, branching and recovery
 

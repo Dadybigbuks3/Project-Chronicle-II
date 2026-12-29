@@ -31,11 +31,11 @@ function bank(){
 }
 function bio(id){
  const x=lookup(id),key=keyFor(x),pic=pictures[key],met=Object.values(w.people).find(p=>p.name===x.name);
- const can=!met&&x.year<=seenYear()&&(!x.died||seenYear()<=x.died)&&seenYear()-x.born<=98;
+ const can=!met&&C.contactable(eraWorld(),C.figures.find(p=>p.id===id));
  pop(x.name,'<div class="caps">Historical reference · '+x.year+'</div>'+
  (pic||x.photo?'<img class="study" alt="'+esc(x.name)+'" src="'+esc(pic||cardURL(x))+'">':'')+
  (pic?muted('AI reconstruction · generated for this timeline.'):muted('Archive portrait · reference only. The sitter’s age may differ from the scene.'))+
- plain(x.role+'.')+row(outlink(x.bio,'Biography')+outlink(x.source,'Image source')+(x.url?outlink(x.url,x.license):esc(x.license)))+muted((x.credit||'See Commons file record')+' · resized to WebP')+
+ eraProfile(id)+plain('Historical reference · '+x.role+'.')+row(outlink(x.bio,'Biography')+outlink(x.source,'Image source')+(x.url?outlink(x.url,x.license):esc(x.license)))+muted((x.credit||'See Commons file record')+' · resized to WebP')+
  (met&&w.met.includes(met.id)&&!met.hidden?row(btn('profile','Open contact',met.id)):'')+
  (can?section('Record an introduction',muted('Use only after a meeting has been established. You will review it before it becomes part of this timeline.')+area('meeting','Where and how did you meet?', '',2,320)+btn('introduce','Review meeting',x.id)):'')+
  section('Alternative likeness',muted('If a photo is unavailable or the age is wrong, ask Perchance for a reconstruction. Only the name, role and year are sent. It stays on this device.')+row(btn('reconstruct','Generate likeness',x.id)+(pic?btn('resetpic','Use photograph',x.id):'')))+

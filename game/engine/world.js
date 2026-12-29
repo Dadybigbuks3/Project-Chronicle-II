@@ -9,13 +9,13 @@ function fresh(id='main',name='First night'){check(cleanId(id),'Invalid timeline
 function place(w,id=w.at){const v=Object.hasOwn(places,id)?places[id]:w.custom[id];check(Array.isArray(v),'Unknown place');return v}
 function links(w){return roads.concat(w.links).filter(x=>x.includes(w.at)).map(([from,to,min])=>[from===w.at?to:from,min])}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30'));
+const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (w.arc?figures.some(q=>p.name===q.name&&!lifetime(w.arc,q,w.t)):(p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30')));
 const label=(w,p)=>p.hidden||((p.id==='h'||p.design||p.intro)?p.name:p.role);
 const present=w=>Object.values(w.people).filter(p=>p.at===w.at&&!isOld(w,p)&&!p.absent);
 const observe=(w,p,claim,basis='sight',source='',t=w.t)=>{p.known.push({claim,basis,source,t})}
 function record(w,kind,title,body,source='Campaign reconstruction',t=w.t){w.papers.push({id:'p'+w.papers.length,t,kind,title,body,source,held:true,at:w.at})}
 function price(w,cents){
- const idx=day(w.div.money?.t??w.t);return BigInt(cents)*BigInt(idx<'1923-11-15'? 2000000000+Math.min(3,Math.floor(((w.div.money?.t??w.t)+75600)/DAY))*2000000000 :10000000000)
+ const idx=day(w.div.money?.t??w.t);return BigInt(cents)*BigInt(idx<'1923-11-15'? 2000000000+Math.min(3,Math.floor(((w.div.money?.t??w.t)+75600)/DAY))*2000000000 :10000000000)*BigInt(prices(w))/100n
 }
 const money=(w,n)=>BigInt(n).toLocaleString('en-US')+' M'+(w.div.money?' · divergent quote':day(w.t)>='1923-11-15'?' · '+(Number(n)/1e12).toFixed(3)+' RM (1923 rate)':'');
 function duration(s){return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':s<DAY?(s/3600).toFixed(1)+'h':(s/DAY).toFixed(1)+' days'}
@@ -61,7 +61,11 @@ function advance(w,dt,news,stop=true){
  for(const m of w.mail){
    if(m.status!=='sent'||m.due>end)continue;
    m.status='delivered';
-   if(m.to==='press'){w.press.push({t:m.due,claim:m.body,by:m.by});continue}
+   if(m.to==='press'){
+    if(w.arc&&m.due<=horizon){tickArc(w,m.due);const tag=day(m.due).slice(0,7);if(w.arc.monthly.tips!==tag){
+     shift(w.arc,'liberty',1);w.arc.monthly.tips=tag;addRow(w.arc,m.due,'B','A reader’s submission prompts the press office to seek independent accounts.','Local','','The claim remains unverified.',2)
+    }}
+    w.press.push({t:m.due,claim:m.body,by:m.by});continue}
    if(m.to==='me'){record(w,'Letter','Delivered note',m.body,m.by,m.due);news.push('A folded note arrives.');continue}
    let p=w.people[m.to];if(!p||isOld(w,p)){m.status='returned';continue}
    m.read=m.due+300;
@@ -71,12 +75,13 @@ function advance(w,dt,news,stop=true){
    if(m.to==='l'&&/report|record|water|cell/i.test(m.body))w.evidence.push({t:m.read,claim:m.body,by:m.by,source:'Received by clerk'});
  }
  goingsOn(w,news,before,end);
+ if(w.arc){tickArc(w,end);if(stop||delta>=DAY)reports(w,before,news)}
  if(w.roomUntil&&before<w.roomUntil&&w.roomUntil<=end)news.push('The paid period at the inn has expired.');
  if(day(before)!==day(end)){
   const d=day(end);
   if(d>='1923-11-14'&&!w.div.fast&&!w.div.custody&&day(before)<'1923-11-14')w.people.h.duty='Refusing meals, unless that choice changes.';
   if(d>='1923-11-24')w.people.h.duty='';
-  if(d>='1924-12-20'&&!w.div.custody&&w.people.h.at==='cell')w.people.h.at='munich';
+  if(!w.arc&&d>='1924-12-20'&&!w.div.custody&&w.people.h.at==='cell')w.people.h.at='munich';
   w.people.v.duty='Check today’s chalk prices before selling anything.';
   w.people.l.duty='Reconcile the morning register. '+w.evidence.length+' filed observations.';
   if(delta>DAY*365){news.push('Years have passed. The face you wear is unchanged.');personForEra(w);arrival(w)}
@@ -91,7 +96,7 @@ function issuePaper(w){
  const facts=history.filter(([d,claim,s,cond])=>d<=day(cutoff)&&(!cond||!w.div[cond])&&!['fast','custody'].includes(cond)&&s!==0);
  const lead=day(cutoff)<'1923-11-26'?'Lech • Morning Sheet':'Lech • Daily Sheet';
  const extra=['A watch in a green case awaits collection at the square.','A bookbinder seeks clean cotton offcuts. Apply at the press.','A porter is holding a brown hatbox at the station.'];
- w.lastPaper=day(cutoff);record(w,'Newspaper',lead,day(cutoff)+'  /  Local edition\n\n'+(day(cutoff)>'1924-12-31'?'Regional affairs · No verified dispatch in this edition.':facts.at(-1)?.[1]||'News from Munich is delayed.')+'\n\n'+(tips.length?'Unconfirmed correspondence\n'+tips.map(x=>x.claim).join('\n')+'\n\n':'')+'Small notices\n'+extra[w.issue++%3],'Fictional edition · reports before 06:00',cutoff)
+ w.lastPaper=day(cutoff);record(w,'Newspaper',lead,day(cutoff)+'  /  Local edition\n\n'+(w.arc&&day(cutoff)>='1924-01-01'?paperNews(w,cutoff):day(cutoff)>'1924-12-31'?'Regional affairs · No verified dispatch in this edition.':facts.at(-1)?.[1]||'News from Munich is delayed.')+'\n\n'+(tips.length?'Unconfirmed correspondence\n'+tips.map(x=>x.claim).join('\n')+'\n\n':'')+'Small notices\n'+extra[w.issue++%3],'Fictional edition · reports before 06:00',cutoff)
 }
 function remembered(w,p,input){
  const terms=new Set(input.toLowerCase().match(/[\p{L}]{4,}/gu)||[]);
@@ -108,14 +113,17 @@ function witness(w,claim,basis,except=''){
  for(const p of present(w))if(p.id!==except)observe(w,p,claim,basis)
 }
 function companion(w,id){const p=w.people[id];check(p?.design&&present(w).includes(p),'Choose a present companion.');return p}
-const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging'.split(' ');
-function plan(g,a,id){
+const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate'.split(' ');
+function plan(g,a,id,legacy=false){
  check(a&&actionTypes.includes(a.kind)&&cleanId(id),'Unknown action');
  let w=copy(g.w),start=w.t,news=[],dt=0,ask=false,review=false,who=a.who||'',summary='',mark=false,focus='';
+ if(!legacy)prepareWorld(w);
  const p=Object.hasOwn(w.people,who)?w.people[who]:null,near=present(w),here=w.at;
  const say=s=>news.push(s),local=()=>check(p&&near.includes(p),'That person is not here.');
  const entered=()=>text(a.input,1800);
  switch(a.kind){
+ case 'mandate':case 'organize':{
+   check(!legacy,'Edition mismatch');let msg;[summary,msg,dt]=worldAction(w,a);say(msg);review=mark=true;break}
  case 'look':summary='Look around';say(inspectSite(w));for(const o of w.objects.filter(x=>x.at===here&&!x.concealed))say(objectState(o));
    if(here==='cell'&&w.spilled)say(w.spilled+' mL has spilled.');
    if(here==='office'&&w.access&&w.evidence.length)say('Filed notes\n'+w.evidence.map(x=>x.claim+' — '+x.by).join('\n'));break;
@@ -160,7 +168,8 @@ function plan(g,a,id){
    check(route,'Choose a route from your present location.');
    if([here,route[0]].includes('cell'))check(w.door,'The cell is locked. Call the warder or record how you open it.');
    if([here,route[0]].includes('gate')&&[here,route[0]].includes('market'))check(w.access,'Establish permission or another way past the gate.');
-   dt=route[1]*60;summary='Travel to '+place(w,route[0])[1];
+   dt=route[1]*60;
+   if(w.arc&&dt>=1200){if(activeWar(w.arc)){dt*=2;say('Military traffic delays the connection.')}else if(w.arc.policies.transport){dt=Math.ceil(dt*0.8);say('A joint timetable shortens the journey.')}}summary='Travel to '+place(w,route[0])[1];
    advance(w,dt,news,false);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
    for(const person of near)if(person.follows)person.at=w.at;
    arrival(w);say(inspectSite(w));break}
@@ -272,6 +281,7 @@ function plan(g,a,id){
  default:throw Error('Unsupported turn')
  }
  for(let o of w.objects)if(o.held)o.at=w.at;
+ if(!legacy)passive(w,a);
  if(dt>0)advance(w,dt,news,a.kind==='wait');
  if(a.kind==='wait'&&!news.length)say('The interval passes quietly.');
  return {w,news,ask,summary,mark,review,who,focus,elapsed:w.t-start}
