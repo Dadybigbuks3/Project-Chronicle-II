@@ -22,7 +22,7 @@ function duration(s){return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+s%60+'s':s<D
 function objectState(o){
  return o.mat+' · '+o.detail+(o.rate?' · '+o.rate+' mL/s · '+o.status:'')+' · '+o.qty.toLocaleString('en-US')+' mL produced'+(o.changed?' · exposed material now '+o.changed:'')+(o.fit?' · '+o.fit.width+' × '+o.fit.height+' × '+o.fit.depth+' mm · '+(o.fit.fits?'clears opening':'outside opening'):'')+(o.trait?' · '+o.trait:'')
 }
-function advance(w,dt,news,stop=true,ceiling=Infinity){
+function advance(w,dt,news,stop=true,ceiling=Infinity,living=true){
  const before=w.t;let end=before+num(dt,0,200*366*DAY);
  if(stop){
   const due=w.tasks.filter(q=>q.status==='away'&&q.home===w.at&&q.due>before&&q.due<end&&q.urgent).sort((a,b)=>a.due-b.due)[0];
@@ -54,11 +54,12 @@ function advance(w,dt,news,stop=true,ceiling=Infinity){
  for(const q of w.tasks){
    if(q.status!=='away'||end<q.due)continue;
    const p=w.people[q.who];q.status='returned';p.at=q.home;p.absent=false;
-   q.result=q.kind==='room'?'A room was offered at the Stag. No signature or payment.':q.kind==='price'?'A merchant quoted '+money(w,price(w,85))+' for cloth. No purchase.':'The visit is complete. The outcome beyond the authorized visit remains to be established.';
+   q.result=q.kind==='room'?'A room was offered at the Stag. No signature or payment.':q.kind==='price'?'A merchant quoted '+money(w,price(w,85))+' for cloth. No purchase.':living?visitReport(w,q,p):'The visit is complete. The outcome beyond the authorized visit remains to be established.';
    observe(w,p,q.result,'errand',q.id,q.due);
    if(q.kind==='room'&&!isOld(w,w.people.m))observe(w,w.people.m,p.name+' asked about rooms. No agreement was signed.','visitor','',q.due);
    if(q.home===w.at)news.push(label(w,p)+' returns with a report.');
  }
+ if(living)independentWork(w,before);
  for(const m of w.mail){
    if(m.status!=='sent'||m.due>end)continue;
    m.status='delivered';
@@ -99,11 +100,7 @@ function issuePaper(w){
  const extra=['A watch in a green case awaits collection at the square.','A bookbinder seeks clean cotton offcuts. Apply at the press.','A porter is holding a brown hatbox at the station.'];
  w.lastPaper=day(cutoff);record(w,'Newspaper',lead,day(cutoff)+'  /  Local edition\n\n'+(w.arc&&day(cutoff)>='1924-01-01'?paperNews(w,cutoff):day(cutoff)>'1924-12-31'?'Regional affairs · No verified dispatch in this edition.':facts.at(-1)?.[1]||'News from Munich is delayed.')+'\n\n'+(tips.length?'Unconfirmed correspondence\n'+tips.map(x=>x.claim).join('\n')+'\n\n':'')+'Small notices\n'+extra[w.issue++%3],'Fictional edition · reports before 06:00',cutoff)
 }
-function remembered(w,p,input){
- const terms=new Set(input.toLowerCase().match(/[\p{L}]{4,}/gu)||[]);
- const score=x=>(x.claim.toLowerCase().match(/[\p{L}]{4,}/gu)||[]).reduce((n,k)=>n+Number(terms.has(k)),0);
- return [...p.known].reverse().sort((a,b)=>score(b)-score(a)).slice(0,5).map(x=>day(x.t)+' · '+x.basis+(x.source?' via '+x.source:'')+' · '+x.claim)
-}
+function remembered(w,p,input){return recallFor(w,p,input)}
 function arrival(w){personForEra(w);for(const p of present(w)){if(!w.met.includes(p.id))w.met.push(p.id);p.visits++}}
 function agenda(w,p){
  if(p.design)return p.voice;
@@ -115,7 +112,7 @@ function witness(w,claim,basis,except=''){
 }
 function companion(w,id){const p=w.people[id];check(p?.design&&present(w).includes(p),'Choose a present companion.');return p}
 const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate participate'.split(' ');
-function basePlan(g,a,id,legacy=false){
+function basePlan(g,a,id,legacy=false,living=!legacy){
  if(!legacy&&a?.kind==='assessment'&&cleanId(id))return receiptPlan(g,a);
  check(a&&actionTypes.includes(a.kind)&&cleanId(id),'Unknown action');
  let w=copy(g.w),start=w.t,news=[],dt=0,ask=false,review=false,who=a.who||'',summary='',mark=false,focus='';
@@ -123,21 +120,22 @@ function basePlan(g,a,id,legacy=false){
  const p=Object.hasOwn(w.people,who)?w.people[who]:null,near=present(w),here=w.at;
  const say=s=>news.push(s),local=()=>check(p&&near.includes(p),'That person is not here.');
  const entered=()=>text(a.input,1800);
+ const privateTo=living?spokenTo(w,a,near):'';
  switch(a.kind){
  case 'participate':case 'mandate':case 'organize':{
    check(!legacy,'Edition mismatch');let msg;[summary,msg,dt]=a.kind==='participate'?participate(w,a):worldAction(w,a);say(msg);review=mark=true;break}
- case 'look':summary='Look around';say(inspectSite(w));for(const o of w.objects.filter(x=>x.at===here&&!x.concealed))say(objectState(o));
+ case 'look':summary='Look around';say(inspectSite(w));if(living){for(const line of sceneObjects(w).split('\n').filter(Boolean))say(line)}else for(const o of w.objects.filter(x=>x.at===here&&!x.concealed))say(objectState(o));
    if(here==='cell'&&w.spilled)say(w.spilled+' mL has spilled.');
    if(here==='office'&&w.access&&w.evidence.length)say('Filed notes\n'+w.evidence.map(x=>x.claim+' — '+x.by).join('\n'));break;
  case 'act':case 'say':{
    let input=entered();summary=input;ask=true;dt=a.kind==='say'?Math.min(90,Math.ceil(input.length/14)):8;
    if(who)local();
-   if(a.kind==='act'&&/^(?:i )?(?:wave|bow|knock|clap)(?:[.!]|$)/i.test(input))witness(w,'Observed gesture · '+input,'action');
-   if(a.kind==='say'){witness(w,input,'heard');if(w.door&&here==='cell')observe(w,w.people.e,input,'overheard')}
+   if(a.kind==='act'&&(!living||!a.thought)&&/^(?:i )?(?:wave|bow|knock|clap)(?:[.!]|$)/i.test(input))witness(w,'Observed gesture · '+input,'action');
+   if(!living&&a.kind==='say'){witness(w,input,'heard');if(w.door&&here==='cell')observe(w,w.people.e,input,'overheard')}
    if(p&&a.kind==='say'&&/^(?:what is|what’s|may i (?:have|ask)) your name/i.test(input)&&!p.hidden){p.intro=true;say('The name given is '+p.name+'.')}
    const locked=here==='cell'&&!w.door;
-   if(a.kind==='act'&&locked&&/\b(walk out|open the door|leave the cell)\b/i.test(input)){ask=false;say('There is no handle on this side. You could call to the warder or arrange another way out.')}
-   if(a.kind==='act'&&/\b(spend|use|activate|read)\b.{0,15}\bscroll\b/i.test(input))throw Error('Open Gifts → Scrolls to design and explicitly create a person. No scroll spent.');
+   if(a.kind==='act'&&(!living||!a.thought)&&locked&&/\b(walk out|open the door|leave the cell)\b/i.test(input)){ask=false;say('There is no handle on this side. You could call to the warder or arrange another way out.')}
+   if(a.kind==='act'&&(!living||!a.thought)&&/\b(spend|use|activate|read)\b.{0,15}\bscroll\b/i.test(input))throw Error('Open Gifts → Scrolls to design and explicitly create a person. No scroll spent.');
    break}
  case 'check':{
    summary=entered();let target=num(a.odds,1,99);
@@ -172,12 +170,13 @@ function basePlan(g,a,id,legacy=false){
    if([here,route[0]].includes('gate')&&[here,route[0]].includes('market'))check(w.access,'Establish permission or another way past the gate.');
    dt=route[1]*60;
    if(w.arc&&dt>=1200){if(activeWar(w.arc)){dt*=2;say('Military traffic delays the connection.')}else if(w.arc.policies.transport){dt=Math.ceil(dt*0.8);say('A joint timetable shortens the journey.')}}summary='Travel to '+place(w,route[0])[1];
-   advance(w,dt,news,false,a.calendar===1?decadeBarrier(w):Infinity);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
+   advance(w,dt,news,false,a.calendar===1?decadeBarrier(w):Infinity,living);dt=0;w.at=route[0];if(!w.visited.includes(w.at))w.visited.push(w.at);
    for(const person of near)if(person.follows)person.at=w.at;
    arrival(w);say(inspectSite(w));break}
  case 'create':case 'clone':{
    let mat=text(a.mat,70),detail=text(a.detail,360),rate=a.kind==='clone'?num(a.rate,1,1000000):0;
    let o={id,at:here,mat,detail,rate,qty:rate?0:num(a.qty),cup:!!a.cup,last:start,status:rate?'flowing':'solid',concealed:!!a.hidden,trait:a.trait?text(a.trait,250):'',held:!!a.held};
+   if(living&&rate)o.outputVisible=a.output!==false;
    if(a.fit){
      const {width,height,depth,gapW,gapH}=a.fit;
      for(let v of [width,height,depth,gapW,gapH])num(v,1,100000);
@@ -196,12 +195,12 @@ function basePlan(g,a,id,legacy=false){
  case 'source':{
    const o=w.objects.find(x=>x.id===a.obj&&x.at===here);check(o,'Object out of reach.');
    check(['flowing','blocked','removed','carry','leave','show','mix','heat','cool'].includes(a.mode),'Invalid interaction');
-   summary=a.mode+' · '+o.mat;
+   summary=a.mode+' · '+(living&&!o.rate&&o.changed||o.mat);
    if(['flowing','blocked','removed'].includes(a.mode)){
     check(o.rate&&o.status!=='removed','Source is inactive.');o.status=a.mode;o.last=w.t;
     say(o.mat+' source · '+o.status+'. No missed output accumulates.')
    }else if(a.mode==='carry'||a.mode==='leave'){o.held=a.mode==='carry';o.cup=false;say(o.held?'Taken into your custody.':'Left in place.')}
-   else if(a.mode==='show'){o.concealed=false;witness(w,'Saw '+o.mat+' at '+o.detail,'demonstration');say('Visible to those present.')}
+   else if(a.mode==='show'){o.concealed=false;witness(w,'Saw '+(living&&o.changed||o.mat)+' at '+o.detail,'demonstration');say('Visible to those present.')}
    else{
     const m=o.changed||o.mat;
     if(a.mode==='mix')o.trait='In contact with '+text(a.other,80)+'. '+(m==='Salt'&&/water/i.test(a.other)?'Dissolves in water.':'No change to the original source.');
@@ -212,7 +211,11 @@ function basePlan(g,a,id,legacy=false){
    check(w.scrolls>0,'All three scrolls have been used.');check(!/^(?:none|no|never|impossible|cannot be harmed|absolutely invulnerable)[.!]?$/i.test(String(a.harm).trim()),'The design must allow harm. Effective invincibility is permitted.');let name=text(a.name,60),level=num(a.level,0,9999),design=text(a.detail,2400),harm=text(a.harm,300);
    check(!Object.values(w.people).some(x=>x.name.toLowerCase()===name.toLowerCase()),'Give this being a unique name.');
    let key='c'+(4-w.scrolls);w.scrolls--;
-   w.people[key]={id:key,name,at:here,level,design,harm,role:name,voice:design,known:[],ties:[],age:0,visits:1,follows:true};w.met.push(key);summary='Use scroll '+key.slice(1)+' · '+name;
+   w.people[key]={id:key,name,at:here,level,design,harm,role:name,voice:design,known:[],ties:[],age:0,visits:1,follows:true};if(living){
+    const f=appearance(design);
+    Object.assign(w.people[key],{since:start,portraitAge:num(a.portraitAge??f.age,0,9999),ageless:typeof a.ageless==='boolean'?a.ageless:f.ageless})
+   }
+   w.met.push(key);summary='Use scroll '+key.slice(1)+' · '+name;
    witness(w,name+' appeared.','sight',key);say(name+' is present. '+w.scrolls+' unused scrolls remain.');mark=review=true;break}
  case 'follow':{let c=companion(w,who);c.follows=!c.follows;summary=c.name; say(c.follows?'Travels with you.':'Will remain here.');break}
  case 'task':{
@@ -220,7 +223,7 @@ function basePlan(g,a,id,legacy=false){
    w.tasks.push({id,who,home:here,start,order,due:start+num(a.seconds,1,10*366*DAY),urgent:!!a.urgent,kind:a.job,status:'away'});
    summary='Delegate to '+c.name+' · '+order;say(c.name+' leaves on the agreed errand.');break}
  case 'report':{
-   let c=companion(w,who),q=w.tasks.find(x=>x.status==='returned'&&x.who===who);
+   let c=companion(w,who),q=w.tasks.find(x=>x.status==='returned'&&x.who===who&&(!living||!a.obj||x.id===a.obj));
    check(q,'There is no report waiting.');q.status='reported';summary='Hear '+c.name+'’s report';record(w,'Report',c.name,q.result,c.name);say(q.result);dt=25;break}
  case 'letter':{
    check(p||who==='press'||who==='me','Choose the recipient.');let body=text(a.detail,900),time=num(a.seconds,1,365*DAY);
@@ -283,9 +286,14 @@ function basePlan(g,a,id,legacy=false){
  default:throw Error('Unsupported turn')
  }
  for(let o of w.objects)if(o.held)o.at=w.at;
- if(!legacy)passive(w,a);
- if(dt>0)advance(w,dt,news,a.kind==='wait',a.calendar===1?decadeBarrier(w):Infinity);
+ const trace=living?recordEffects(w,a,g.w,near):'';
+ if(living&&a.kind==='act'&&p&&near.includes(p)&&!a.thought&&/^(?:i )?(?:ask|tell|implore|trust|entrust|confide)\b/i.test(a.input)&&themes(a.input).length)observe(w,p,'Request · '+a.input,'confidence');
+ if(living&&a.narrative)summary=text(a.narrative,1800);
+ if(living&&a.kind==='source'&&a.mode==='blocked'&&visibleOutput(w.objects.find(o=>o.id===a.obj)))say(visibleMatter(w.objects.find(o=>o.id===a.obj)));
+ if(living&&a.kind==='task')say('Due back in '+duration(a.seconds)+'. No spending, signatures or disclosures authorized.');
+ if(!legacy)passive(w,a,living);
+ if(dt>0)advance(w,dt,news,a.kind==='wait',a.calendar===1?decadeBarrier(w):Infinity,living);
  if(a.kind==='wait'&&!news.length)say('The interval passes quietly.');
- return {w,news,ask,summary,mark,review,who,focus,elapsed:w.t-start}
+ return {w,news,ask,summary,mark,review,who,focus,trace,privateTo,elapsed:w.t-start}
 }
 

@@ -1,5 +1,15 @@
 # Chronicle II · Release verification
 
+## Living world and companion portraits · rules build 84e495f4f51c29009fca
+
+The 66 automated checks cover the full engine, including ten new scenarios for prose, observation, errands, relationships, calendar ages, portraits, and older saves. A separate compatibility check replayed a timeline created by the previous 5e371d753d4a5128ce23 engine, then appended and replayed a turn under the new rules.
+
+On a separate local story in the Perchance preview, a prose description of Mira produced a private draft, a confirmed birth and a 448 × 448 character portrait. The card marked her ageless at 28. A mixed heavy-water request and parenthetical question kept the measured volume and the OOC answer separate. A spoken station assignment, one-hour wait and spoken follow-up produced a report without a filing claim. The published game reopened the original cloud campaign at turn zero with all three scrolls.
+
+A separate signed QA timeline tested the live Cloudflare and GitHub archive. Two distinct WebP fixtures exercised the 1923 and 1930 folders, first-portrait linkage, immutable retries, checkpoint restore and branch identity. A future date, an inconsistent visual study, duplicate aged image and extra sitting for an ageless character were rejected. The temporary QA device and origin were removed. The worker retains the quarter-hour retry schedule.
+
+The image-generation test and the cloud storage test used separate timelines. The latter used test images. Facial consistency remains approximate and an earlier sitting can be retained.
+
 ## Powers and creation scrolls · rules build 5e371d753d4a5128ce23
 
 **56 tests passed.** The browser update leaves the Worker and save rules unchanged.

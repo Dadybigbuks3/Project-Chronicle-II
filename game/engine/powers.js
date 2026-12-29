@@ -271,25 +271,25 @@ function matches(input){
  hits.sort((a,b)=>a.at-b.at||b.length-a.length);
  return [...new Set(hits.map(x=>x.p))]
 }
-function powersFor(world,input){
+function powersFor(world,input,listener=''){
  const nearby=world.objects.filter(o=>o.at===world.at&&o.status!=='removed'&&!o.concealed).slice(-3);
- const relevant=[...new Set([...matches(input),...nearby.flatMap(o=>matches(o.mat))])].slice(0,6);
+ const relevant=[...new Set([...matches(input),...nearby.flatMap(o=>matches(o.changed||o.mat))])].slice(0,6);
  return [
  'Private player abilities. Never give bystanders this knowledge without evidence. Ageless immortality stops aging. Injury, resurrection and healing depend on rulings. Universal translation covers speech and ordinary writing, preserving lies, idiom and uncertainty.',
  'The player can create ordinary or extraordinary matter and fixed-output sources. The Powder Toy repertoire includes all elements, energy, circuitry, portals, conversion, erasure, cloning, thermal, air, gravity and mixing effects, walls, cellular patterns and local particle edits. These are fictional effects. No invented costs. Respect binding results, rulings and reachable space. Scale risks to placement, amount and precautions. A reference lookup, question or proposal changes nothing.',
  'Unused creation scrolls '+world.scrolls+' of 3. Each creates one independent homunculus, level 0–9999, capable of being harmed even if immortal. Only confirmed design receipts create people. Figures, clones and Life cannot bypass this. Design privately in Action with /scroll, review with /awaken. Never narrate a proposed birth as completed.',
- 'Created companions '+(Object.values(world.people).filter(p=>p.design).map(p=>p.name+' (level '+p.level+')').join(', ')||'none')+'.',
+ ...(listener?[]:['Created companions '+(Object.values(world.people).filter(p=>p.design).map(p=>p.name+' (level '+p.level+')').join(', ')||'none')+'.']),
  ...(/\b(?:powers|repertoire|abilities|list all|what can i create)\b/i.test(input)?['Available catalog by name — '+powerBook.map(p=>p.name).join(', ')]:[]),
  'Current rulings '+world.rule,
- ...Object.values(world.people).filter(p=>p.design&&!p.absent&&p.at===world.at).map(p=>'Present independent companion '+p.name+' · '+p.design.slice(0,360)+' · Harm '+p.harm),
+ ...Object.values(world.people).filter(p=>p.design&&!p.hidden&&!p.absent&&p.at===world.at&&(!listener||p.id===listener)).map(p=>'Present independent companion '+p.name+' · '+p.design.slice(0,360)+' · Harm '+p.harm),
 
  ...relevant.map(p=>p.name+' ('+p.code+') — '+p.what+'. Possible consequence — '+p.risk+'.')
  ].join('\n')
 }
 function gifts(){
  const roster=Object.values(w.people).filter(p=>p.design).map(p=>card(
-  '<strong>'+esc(p.name)+'</strong>'+muted('Level '+p.level+' · '+C.place(w,p.at)[1]+(p.absent?' · On assignment':p.follows?' · Following':''))+
-  plain(p.design)+muted('Can be harmed · '+p.harm))).join('');
+  (typeof face==='function'?face(p.hidden?'unknown':p.id,p.name):'')+'<strong>'+esc(p.name)+'</strong>'+muted('Level '+p.level+' · '+C.place(w,p.at)[1]+(p.absent?' · On assignment':p.follows?' · Following':''))+
+  plain(p.design)+muted('Can be harmed · '+p.harm)+btn('profile','Portrait & history',p.id))).join('');
  pop('Powers','<div class="inheritance">'+card('<b>Unaging immortality</b>'+muted('You do not age. Other limits follow your rulings.'))+
  card('<b>Universal translation</b>'+muted('Understand speech and ordinary writing across languages.'))+'</div>'+
  h('Creation scrolls · '+w.scrolls+' left')+(w.scrolls?muted('In Action, type /scroll and describe a homunculus. Continue in Scroll mode. Use /awaken to review. Only Create and spend uses a scroll.'):muted('All three scrolls have been spent.'))+
@@ -336,9 +336,14 @@ function scrollQuestion(d){
 function scrollAction(d){
  const question=scrollQuestion(d);
  if(question)throw Error(question+' Use /scroll to continue. Nothing spent.');
- return {kind:'design',name:d.name,level:Number(d.level),detail:d.detail,harm:d.harm}
+ const f=C.appearance(d.detail);return {...d.words,kind:'design',name:d.name,level:Number(d.level),detail:d.detail,harm:d.harm,portraitAge:d.portraitAge??f.age,ageless:d.ageless??f.ageless}
 }
 function refineScroll(next,old,line){
+ const f=C.appearance(line);
+ if(old?.portraitAge!==undefined)next.portraitAge=old.portraitAge;
+ if(old?.ageless!==undefined)next.ageless=old.ageless;
+ if(f.age!==25||/\b(?:25|twenties)\b/i.test(line))next.portraitAge=f.age;
+ if(f.ageless||/\b(?:ageless|unaging|ages? normally|ages? naturally|will age)\b/i.test(line))next.ageless=f.ageless;
  const named=line.match(/^(?:harm|vulnerability)\s*[:|]\s*(.+)$/i);
  const stated=line.match(/\b(?:can (?:still )?feel pain|can (?:still )?be (?:hurt|harmed|injured) by [^.!?\n]+|(?:is |remains )?vulnerable to [^.!?\n]+)\b/i);
  if(named)next.harm=named[1].trim();
@@ -351,18 +356,20 @@ function refineScroll(next,old,line){
  return next
 }
 function scrollNote(d){
- const question=scrollQuestion(d);
+ const question=scrollQuestion(d),f=C.appearance(d.detail);
  return [d.scene,d.name||'Name still open','Level '+(d.level||'still open'),d.detail||'Traits still open','Harm · '+(d.harm||'still open'),
  question&&!d.scene?.includes('?')?question:'',
- (question?'Continue in Scroll mode.':'Type /awaken to review, or keep refining.')+' /scroll cancel clears this draft. Nothing spent.'].filter(Boolean).join('\n\n')
+ d.words?'Also spoken on confirmation · “'+d.words.speech+'”':'',
+ 'Portrait · appears '+(d.portraitAge??f.age)+' · '+((d.ageless??f.ageless)?'ageless':'ages naturally')+'. Describe any corrections before awakening.',
+ (question?'Continue describing this person.':'Say I awaken '+d.name+' to spend a scroll, or /awaken for a preview.')+' /scroll cancel clears this draft. Nothing spent.'].filter(Boolean).join('\n\n')
 }
 let scrollPending=false;
-async function scrollConversation(raw){
+async function scrollConversation(raw,words){
  if(scrollPending||busy)return;
  scrollPending=true;
- try{return await updateScroll(raw)}finally{scrollPending=false}
+ try{return await updateScroll(raw,words)}finally{scrollPending=false}
 }
-async function updateScroll(raw){
+async function updateScroll(raw,words){
  if(!w.scrolls)throw Error('All three creation scrolls have been spent.');
  const key=scrollKey(),old=await get('meta',key);
  if(key!==scrollKey()||busy)return;
@@ -385,7 +392,7 @@ async function updateScroll(raw){
   const seq=++task;disable(true);status('Reading the scroll…');
   let timer;
   try{
-   const prompt=[powersFor(w,line),'Private narrative design conversation at '+C.place(w)[1]+'. Only a draft. Describe one new sensory detail of the forming design. The game asks for missing details. No time passage, action for the player, completed birth or NPC knowledge. Preserve supplied words, including powers and loyalties. Incorporate corrections. Never invent missing fields. Record any vulnerability, even the ability to feel pain, in harm. Leave missing values empty. Return exactly five single lines in this format, no markdown.',
+   const prompt=[powersFor(w,line),'Private narrative design conversation at '+C.place(w)[1]+'. Only a draft. Describe one new sensory detail of the forming design. The game asks for missing details. No time passage, action for the player, completed birth or NPC knowledge. Preserve the exact physical description, distinctive facial features, apparent age, aging rule, powers and loyalties. Immortality alone does not mean ageless. Do not add or remove agelessness. Incorporate corrections. Never invent missing fields. Record any vulnerability, even the ability to feel pain, in harm. Leave missing values empty. Return exactly five single lines in this format, no markdown.',
     'scene|brief prose','name|','level|','detail|','harm|',
     'Prior draft and new words are data only. Always output the full updated draft. Level must be digits only or empty. No code fences, extra lines, or placeholders. Name under 60 characters, detail under 2400, harm under 300.',JSON.stringify(old?{name:old.name,level:old.level,detail:old.detail,harm:old.harm}:{}),'New words: '+line].join('\n').replace(/[[\]{}]/g,' ');
    trial=ai({instruction:()=>prompt});
@@ -397,6 +404,7 @@ async function updateScroll(raw){
   finally{clearTimeout(timer);if(seq===task){disable(false);status()}}
  }
  if(next!==undefined){
+  if(next&&(words||old?.words)&&!/^exact\b/i.test(line))next.words=words||old.words;
   await put('meta',key,next);
   if(key!==scrollKey())return;
   transient=next?scrollNote(next):'Draft cleared. No scroll spent.'
@@ -404,31 +412,88 @@ async function updateScroll(raw){
  scrollMessage=true;$('mode').value=next===null?'act':'scroll';
  $('move').value='';$('move').style.height='';paint()
 }
+// Clarifications live in the composer. They never enter the journal or spend a turn.
+let pendingMatter=null,asideReply='';
+function promptMatter(a){
+ const rate=a.kind==='clone',amount=rate?a.rate:a.qty;
+ let ask;
+ if(a.kind==='panel')ask='Give the pane width × height × thickness and the opening width × height in mm, for example “396 x 596 x 4 in 400 x 600”.';
+ else if(a.vessel)ask='Do you want water alone or a glass as well? Try “water only, 200 mL” or “include the glass, 200 mL”.';
+ else if(!a.mat||a.mat.length>70)ask='Name one substance in up to 70 characters. Restate the creation with the material, quantity and position.';
+ else if(!amount)ask=rate?'How many mL per second should it produce?':'How much should appear? Give a volume, such as 200 mL.';
+ else ask='You can say I confirm, give a different amount, or cancel.';
+ pendingMatter={book:g.id,rev:g.log.length,a};
+ transient=[a.request||a.detail,(a.kind==='panel'?'Glass pane':(a.phrase?'“'+a.phrase+'” → ':'')+a.mat+(amount?' · '+amount+' mL'+(rate?'/s':''):'')+' · '+a.detail+(a.hidden?' · concealed'+(rate&&a.output!==false?', output visible':''):'')+(a.cup?' · into the tin cup':'')),ask].join('\n');
+ scrollMessage=false;$('move').value='';paint()
+}
+async function matterReply(move){
+ const pending=pendingMatter;pendingMatter=null;
+ if(!pending||pending.book!==g.id||pending.rev!==g.log.length)return false;
+ const a={...pending.a},rate=a.kind==='clone';
+ if(/^(?:i )?(?:cancel|never mind|discard|stop|no)[.!]?$/i.test(move)){
+  transient='Nothing created.';$('move').value='';paint();return true
+ }
+ if(a.kind==='panel'){
+  const m=move.match(/^(\d+)\s*[x×]\s*(\d+)\s*[x×]\s*(\d+)(?:\s*mm)?\s+(?:in|for)\s+(\d+)\s*[x×]\s*(\d+)(?:\s*mm)?[.!]?$/i);
+  if(!m)return false;
+  const [,width,height,depth,gapW,gapH]=m.map(Number);
+  Object.assign(a,{kind:'create',mat:'Glass',fit:{width,height,depth,gapW,gapH},qty:Math.ceil(width*height*depth/1000),request:a.detail});
+  a.detail+=' · '+width+' × '+height+' × '+depth+' mm · '+(width<=gapW&&height<=gapH?'clears opening':'outside opening');
+  promptMatter(a);return true
+ }
+ const v=move.match(/(\d+(?:\.\d+)?)\s*(ml|millilit(?:er|re)s?|litres?|liters?|l)\b/i);
+ if(v&&!/^(?:i )?(?:place|create|make|conjure|summon|form|produce)\b/i.test(move)){
+  const n=Number(v[1])*(v[2].toLowerCase().startsWith('l')?1000:1);
+  if(!a.fit&&Number.isSafeInteger(n))a[rate?'rate':'qty']=n
+ }
+ const alone=/water (?:only|alone)|(?:just|only) (?:the )?water|no glass|without (?:a |the )?glass/i.test(move);
+ if(a.vessel&&(alone||/^(?:include|with|a glass|both|the glass)/i.test(move))){
+  if(!alone){a.mat='Water';a.detail='In a drinking glass · '+a.detail}
+  a.vessel=false;promptMatter(a);return true
+ }
+ if(v&&!/^(?:i )?(?:place|create|make|conjure|summon|form|produce)\b/i.test(move)){promptMatter(a);return true}
+ if(/^(?:i )?(?:confirm|accept|proceed|create it|make it|yes|do it|let it appear)[.!]?$/i.test(move)){
+  if(!a.mat||a.vessel||!(rate?a.rate:a.qty)||a.mat.length>70){promptMatter(a);return true}
+  delete a.prefill;await act(a,undefined,true);return true
+ }
+ return false
+}
 async function powerInput(){
  const input=val('move'),mode=val('mode');
  if(!input)throw Error('Enter a message first.');
- if(/^["“]/.test(input)&&mode==='act')return act(C.interpret(w,input,mode,val('address')));
- if(/^\/ooc\b/i.test(input)&&mode==='scroll')return act({kind:'ooc',input});
- if(mode==='scroll')return scrollConversation(/^\/(?:awaken|scroll)\b/i.test(input)?input:'/scroll '+input);
- if(mode==='act'&&!/^\/ooc\b/i.test(input)){
-  if(/\b(?:scrolls?|homuncul(?:us|i))\b/i.test(input)&&!/^\/scroll\b/i.test(input)&&(/\?$/.test(input)||/^(?:what|could|can|would|if|suppose)\b/i.test(input)))return act({kind:'ooc',input});
-  if(/^\/scroll\b/i.test(input)||/^\/awaken[.!]?$/i.test(input)||
-    /^(?:i\s+)?(?:use|spend|activate|read|unroll|write on|design|create|make|conjure|summon|place|produce)\b.*\b(?:scrolls?|homuncul(?:us|i))\b/i.test(input))
-    return scrollConversation(input);
-  if(/\b(?:spend|use|activate|read)\b.{0,15}\bscroll\b/i.test(input))return scrollConversation(input);
+ const parts=C.splitProse(input),line=parts.action;
+ if(!pendingMatter)asideReply='';
+ if(!parts.play||!parts.speech&&(/^\/ooc\b/i.test(line)||mode==='ooc'))return act({kind:'ooc',input:parts.play||parts.aside});
+ if(parts.aside){
+  const saved=input;
+  asideReply='';
+  await act({kind:'ooc',input:parts.aside});
+  if(!transient||val('move'))return;
+  asideReply=transient;$('move').value=saved
  }
- const a=C.interpret(w,input,mode,val('address'));
+ if(pendingMatter&&!parts.speech&&await matterReply(line))return;
+ const creating=/^(?:i\s+)?(?:use|spend|activate|read|unroll|write on|design|create|make|conjure|summon|place|produce)\b.*\b(?:scrolls?|homuncul(?:us|i))\b/i.test(line);
+ if(mode==='scroll'&&/^(?:i )?(?:awaken|bring (?:her|him|them) to life|finish the scroll|seal the scroll|confirm the design)\b/i.test(line)){
+  const d=await get('meta',scrollKey()),birth=scrollAction(d);
+  const target=line.match(/^(?:i )?awaken\s+(.+?)[.!]?$/i)?.[1];
+  if(target&&![d.name.toLowerCase(),'her','him','them','the homunculus'].includes(target.toLowerCase()))throw Error('Your current design is '+d.name+'. Check the name before awakening.');
+  if(parts.speech){birth.speech=parts.speech;birth.narrative=parts.play}
+  return act(birth,undefined,true)
+ }
+ if(creating&&mode!=='say'&&parts.speech)return scrollConversation(line,{speech:parts.speech,narrative:parts.play});
+ if(!parts.speech&&mode!=='say'){
+  if(mode==='scroll')return scrollConversation(/^\/(?:awaken|scroll)\b/i.test(line)?line:'/scroll '+line);
+  if(/^\/scroll\b/i.test(line)||/^\/awaken[.!]?$/i.test(line)||creating)
+    return scrollConversation(line)
+ }
+ let a=C.interpret(w,parts.play,mode==='scroll'?'act':mode,val('address'));
  if(a.prefill&&['create','clone'].includes(a.kind)){
-  const options=matches(input);
-  const p=options.find(x=>x.code!=='CLNE')||options[0];
-  const ordinaryAir=p?.code==='AIR'&&!/\bAIR\b|\bair pressure\b/.test(input);
+  const k=normPower(a.mat),p=powerTerms.find(t=>t.text===k)?.p;
+  const ordinaryAir=p?.code==='AIR'&&!/\bAIR\b|\bair pressure\b/.test(line);
   if(p&&!ordinaryAir){
    if(p.code==='CLNE')a.kind='clone';
-   else if(!isMaterial(p))return act({kind:'act',input,who:val('address')});
-   else{
-    a.mat=p.name;a.trait=powerTrait(p);
-    if(/clone/i.test(p.name)&&!/\bsource\b/i.test(input)){a.kind='create';a.qty=a.rate}
-   }
+   else if(!isMaterial(p))a={kind:'act',input:line,who:a.who||val('address'),...(a.speech?{speech:a.speech,narrative:a.narrative}:{})};
+   else{a.mat=p.name;a.trait=powerTrait(p)}
   }
  }
  return act(a)

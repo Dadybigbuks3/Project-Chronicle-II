@@ -1,7 +1,7 @@
 // Supplemental portraits are immutable. Images are kept outside the compressed turn journal.
 const portraitDir=(tier,key)=>(tier==='qa'?'qa/people/':'saves/landsberg-1923/people/')+key;
 function albumFor(g,tier){
- return Object.values(g.w.people).filter(p=>p.original).map(p=>{
+ return Object.values(g.w.people).filter(p=>p.original||p.design).map(p=>{
   const portraits=C.sittings(g,p.id).map(({person})=>({date:person.date,age:person.age,folder:portraitDir(tier,sha(json(person)))}));
   return {id:p.id,folder:portraits[0]?.folder,portraits}
  })
@@ -26,6 +26,7 @@ async function readPortrait(token,tier,key,ref='main'){
 function albumBlurb(c){
  const p=c.person;
  const plain=s=>String(s).replace(/[<>\[\]*_\x60\\]/g,'');
+ if(p.companion)return ['# '+plain(p.name),'![AI character portrait](portrait.webp)','**Fictional companion · AI portrait**',plain(p.role)+' · Apparent age '+p.age+(p.ageless?' · Ageless':'')+' · '+p.date+' · '+plain(p.location),plain(c.bio),...(c.original?['[First portrait · '+p.debut+'](../'+c.original+'/README.md)']:[]),'## Scroll design',plain(p.design),'Project Chronicle II'].join('\n\n')+'\n';
  return ['# '+plain(p.name),'![Fictional press portrait](portrait.webp)','**Fictional participant · AI portrait**',plain(p.role)+' · '+p.age+' · '+p.date+' · '+plain(p.location),plain(c.bio),...(c.original?['[First portrait · '+p.debut+'](../'+c.original+'/README.md)']:[]),'## In the news',plain(p.event),'## Ambition',plain(p.goal),'Project Chronicle II · '+plain(p.interest)].join('\n\n')+'\n'
 }
 async function storePortrait(env,tier,book,data){

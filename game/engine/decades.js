@@ -224,17 +224,17 @@ function issuePlan(g,a){
  installWeave(w,plan,'chapter');x.inspired=x.catalyst||0;delete x.transition;
  return {w,news:[title+' is ready at the writing desk.'],summary:'Decade checkpoint · '+y,ask:false,review:false,mark:true,focus:'',who:'',elapsed:0}
 }
-function plan(g,a,id,legacy){
+function plan(g,a,id,legacy,living=true){
  if(legacy)return basePlan(g,a,id,true);
  const prior=g.w.arc?.transition;
  if(a?.kind==='pressRun'&&cleanId(id))return issuePlan(g,a);
  if(prior&&a?.kind!=='assessment')check(false,'Finish this decade’s edition before advancing.');
  if(a?.kind==='assessment'){
-  const d=basePlan(g,a,id,false);
+  const d=basePlan(g,a,id,false,living);
   if(a.followup&&d.news.length&&canWeave(d.w))installWeave(d.w,a.followup,'response');
   return d
  }
- if(a?.calendar!==1)return basePlan(g,a,id,false);
+ if(a?.calendar!==1)return basePlan(g,a,id,false,living);
  const start=g.w.t,y=nextDecade(start),boundary=y<=1990?january(y):Infinity;
  let current=g;
  if(a.opening){
@@ -245,7 +245,7 @@ function plan(g,a,id,legacy){
  if(a.kind==='wait'&&start+num(a.seconds,1,200*366*DAY)>=boundary){
   until=start+a.seconds;move={...a,seconds:boundary-start}
  }
- const d=basePlan(current,move,id,false);
+ const d=basePlan(current,move,id,false,living);
  if(['organize','mandate','divergence','participate'].includes(a.kind))d.w.arc.catalyst=(d.w.arc.catalyst||0)+1;
  if(a.kind==='organize'&&!a.actor)(d.w.arc.publicWork||(d.w.arc.publicWork=[])).push(day(start)+' '+a.detail.slice(0,165));
  if(d.w.t>=boundary){

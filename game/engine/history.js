@@ -340,7 +340,7 @@ function prepareWorld(w){
  if(!w.arc){w.arc=blankArc();if(w.div.custody&&w.people.h.absent)w.arc.out.hitler=true;tickArc(w,w.t)}
  return w.arc
 }
-function passive(w,a){
+function passive(w,a,living=false){
  const x=w.arc;if(!x||w.t>horizon)return;
  const tag=day(w.t).slice(0,7),publicSite=!['cell','hall','infirmary','yard','office'].includes(w.at);
  function effect(key,field,v,msg){
@@ -362,7 +362,7 @@ function passive(w,a){
   }
  }
  if(a.kind==='show'&&['b','r','l'].includes(a.who)&&w.papers.find(p=>p.id===a.obj)?.kind==='Reference')effect('record','liberty',1,'A signed employment reference circulates among local advocates.');
- if(publicSite&&present(w).length&&['create','clone','source'].includes(a.kind)){
+ if(publicSite&&present(w).some(p=>!living||!p.design&&!p.follows)&&['create','clone','source'].includes(a.kind)){
   const o=a.kind==='source'?w.objects.find(o=>o.id===a.obj):w.objects.at(-1);
   if(!o||o.concealed||o.announced||a.kind==='source'&&a.mode!=='show')return;
   if(o.rate>=10||o.qty>=10000){

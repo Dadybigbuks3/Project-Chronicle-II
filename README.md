@@ -1,5 +1,7 @@
 # Project Chronicle II · The Last Witness
 
+**[Living world and companion portraits](docs/Living-World-Solutions.md)** · Write actions and thoughts normally, put dialogue in quotes and ask private questions in parentheses. Describe a companion, correct the draft and awaken them by name. Cloud stories preserve their dated portraits in the saves repository.
+
 **[Powers and creation scrolls](docs/Field-Guide.md#powers-and-creation-scrolls)** · Explore 254 abilities and effects. Design companions in conversation with `/scroll`, then type `/awaken` to review. The scene’s Create shortcut opens matter, fixed sources and glass fitting.
 
 **[Portraits through the decades](docs/Field-Guide.md#portraits-through-the-decades)** · Browse dated likenesses on a fictional participant’s card. An old newspaper selects a photograph from the time of the report. Each accepted sitting keeps its own GitHub record.
@@ -26,7 +28,7 @@ Use Node 24 or later. The build uses the standard library. From game/engine run 
 
 ~~~sh
 node build.cjs
-node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs decades.test.mjs album.test.mjs powers.test.mjs
+node --test engine.test.mjs release.test.mjs recovery.test.mjs history.test.mjs assessment.test.mjs decades.test.mjs album.test.mjs powers.test.mjs living.test.mjs
 ~~~
 
 The HTML pane is self-contained apart from the public historical images, Perchance plugins and optional cloud connection. The downloadable edition inlines the bank. The service authenticates an approved browser and writes private, versioned checkpoints using the GitHub App. This repository contains code and public game assets. Keep credentials, personal campaigns, device configuration and generated backups outside it.

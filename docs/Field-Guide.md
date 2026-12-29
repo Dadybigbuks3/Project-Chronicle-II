@@ -1,6 +1,20 @@
 # The Last Witness
 ## Project Chronicle II · Field guide
 
+### Play from the story box
+
+You can combine an action, spoken words and a private aside in one submission. For example, enter `I whisper to Mira, “Please keep this secret.” (How many unused scrolls remain?)` after creating Mira. The private answer uses the state before the action. Only Mira hears the whisper. Unquoted thoughts such as `I wonder whether I can trust her.` stay private.
+
+To test a gift, write `I create 100 mL of heavy water on the window ledge.` Check the original phrase and the proposed material, then type `I confirm.` or `cancel`. A question about a glass of water asks whether to include the glass. Give one consequential action per submission. Try `I heat the ice.` or `I block the sand source.` once the corresponding creation exists.
+
+To delegate, try `“Mira, check the station for a filed report. Return in one hour.”` Then `I wait one hour.` and `“Mira, what did you learn?”` A named visit defaults to one hour. Ask about the file number to follow up. Companion reports distinguish what they saw from what remains unknown. They cannot spend money, sign or disclose your identity on an ordinary visit. After a quiet month, some companions pursue a small interest and record it on their profile.
+
+### Companion portraits
+
+A confirmed scroll automatically queues a portrait. Open **People** and select the companion, or tap their name in a scene. Cloud stories archive each dated image and card on GitHub. **GitHub · verified** confirms a successful read-back. Device-only stories keep the files locally. Old saves can fill in missing portraits when opened.
+
+Describe appearance and age in your own words. If you omit age, the draft assumes 25. Correct the draft before awakening. Someone who looks 28 in November 1923 appears 34 in January 1930. The artist makes new sittings each decade through 1990. Specify agelessness to keep the original forever. An immortal companion can still age. Youthful appearances use a fully clothed illustration. A consistent seed and feature description help preserve likeness, although faces may vary. An unsuccessful aging attempt leaves the earlier image available.
+
 ### People in the news
 
 Select **World → Developments & people** to open a fictional participant’s card. Each card records the person’s occupation, age at first appearance, ambition and background. The story below it changes as events unfold. For example, you might see a radio engineer patent a filter and later learn whether the invention reached the market.
@@ -29,7 +43,7 @@ Try **Wait → Next decade**. At each decade boundary, the game saves the transi
 
 Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsberg. A tin cup holds 250 mL when full. It is empty. The only other person in the cell saw you arrive. Your three scrolls are still in your coat.
 
-**For a quiet opening**, choose Speak, select the prisoner and write “Does your shoulder hurt?” You can speak in any language. Put a question about the game in Out of character. Try “How much water is in the cup?” or “Status”. Neither will advance the clock.
+**For a quiet opening**, enter `“Does your shoulder hurt?”` including the quotation marks. Use `(What time is it?)` for a private question.
 
 **For an experiment**, choose Create → Place a clone. Leave Water, 10 mL per second and the tin cup selected. Review the placement and accept. Type “Wait 24 seconds” in Action. Open Create to see 240 mL. Wait another second to reach the rim. At one minute, 350 mL has overflowed. You can block the source, let time pass, and resume without a surge. Witnesses may hear a sound or see the result without learning the cause.
 
@@ -41,11 +55,11 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 
 Open **Powers** to search 254 entries by name, code, behavior or consequence. Filter by Elements, Forces, Walls, Life or Editing. Try `WATR` to read about water. Browsing costs no time and casts nothing. The narrator uses relevant entries to describe what can happen. Flow, quantities and the existing material rules still use the game engine. The catalog does not add a particle simulator.
 
-1. In **Action**, write “I unroll a scroll and begin designing Mira, a level 80 archivist.” The composer switches to **Scroll**.
-2. Continue with “She remembers every page she reads. She is immortal but can still feel pain.” Check the draft for a name, a level from 0 to 9999, traits and a way to suffer harm.
-3. Type `/awaken` to review the design, who can see the appearance and the remaining scroll count. **Discard** keeps your draft. **Create and spend** creates the companion and spends one scroll.
+1. Write `I create a homunculus named Mira, a level 80 archivist. She looks 28 and has green eyes, a black bob and a charcoal wool jacket.` The composer switches to **Scroll**.
+2. Continue with `She is ageless, remembers every page she reads and can feel pain.` Check the name, level, traits, portrait age, aging rule and how she can be harmed.
+3. Write `I awaken Mira.` to spend the scroll. For a separate preview with editable portrait age and agelessness, type `/awaken`. **Discard** keeps the draft.
 
-Switch back to Action to pause. Enter `/scroll` in Action to resume, or `/scroll cancel` to clear the draft. To recover a saved draft from the former Gifts form, use `/scroll draft 1`, `2` or `3`. To specify the whole design yourself, including in the offline edition, use `/scroll exact Mira | 80 | Immortal archivist with perfect recall | Can feel pain`, then `/awaken`.
+Switch back to Narrative to pause. Enter `/scroll` in Narrative to resume, or `/scroll cancel` to clear the draft. To recover a saved draft from the former Gifts form, use `/scroll draft 1`, `2` or `3`. To specify the whole design yourself, including in the offline edition, use `/scroll exact Mira | 80 | Immortal archivist with perfect recall | Can feel pain`, then `/awaken`.
 
 Perchance processes conversational drafts. The game stores them on this device, outside the campaign journal and cloud archive. Confirmed companions travel with your save and appear in **Powers** and **People**.
 
@@ -53,9 +67,9 @@ Perchance processes conversational drafts. The game stores them on this device, 
 
 | Control | Effect |
 |---|---|
-| Action | Enter an attempt or a direct command such as “Look around”, “Wait 1 hour”, “Call the warder”, “Go to the market square” or “Create a sheet of glass”. Routes need a direct connection. |
-| Speak | Address a present person. Your exact wording stays in the transcript. Nearby witnesses may hear it. |
-| Out of character | Consult the game without committing a turn. Quantities come from recorded state. Open questions may use Perchance. |
+| Narrative | Write an action such as `I wait one minute.` or a thought such as `I consider my options.` |
+| Quotation marks | Speak in your own words. Name the listener or use the focus selector. Others nearby can usually hear. |
+| Parentheses | Ask outside the fiction without passing time. The two Insert options wrap the selection in quotation marks or parentheses. |
 | Scroll | Draft a companion without advancing time. Use /awaken for review. |
 | Stop | Cancels the pending response. A late answer cannot spend a turn. |
 | Guide | Examples, identity, rulings and a check for an uncertain attempt. The same attempt keeps its roll on a retry. |
@@ -78,7 +92,7 @@ Each card offers Alternative likeness. Perchance generates a photographic interp
 
 - **Powers** shows your standing abilities, the searchable catalog, remaining scrolls and created companions.
 - **Create** controls one-off matter, fixed sources, named substances, heating, cooling, contact, handling and panel fit. The glass tool uses straight clearance and a volume estimate. Support, loads and unusual reactions need an agreed ruling. The meter tracks emitted volume and overflow.
-- **Scrolls** begin in Action with `/scroll`. Only the final **Create and spend** consumes a scroll. Use People to give orders, keep someone nearby, or collect a returned report. A room inquiry does not authorize payment or signing.
+- **Scrolls** start with a prose description or `/scroll`. Awaken a named companion in prose, or confirm the separate preview. Only the final confirmation spends a scroll.
 - **Wait** can advance seconds through years. An agreed interruption can shorten a wait. Year shortcuts advance 365 days. The calendar itself includes leap days. Long jumps preserve unfinished work and continuous effects.
 - **Desk** contains the notebook, correspondence, documents, photographs and the market ledger. A transmitted claim and a verified fact can disagree. The historian’s view holds a dated baseline. Record a change and its cause when a different personal or public decision changes dependent events.
 

@@ -1,7 +1,7 @@
 const fs=require('node:fs'), path=require('node:path');process.chdir(__dirname)
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'), save=(p,v)=>fs.writeFileSync('dist/'+p,v)
 fs.mkdirSync('dist',{recursive:true})
-const rules=['edition','history','strategy','audit','decades','sitter','life','world','story'].map(k=>read(k+'.js')).join('\n').replace('__ACTORS__',()=>read('figures.json')).replace('__TIMELINE__',()=>JSON.stringify(read('chronology.txt')))
+const rules=['edition','history','strategy','audit','decades','sitter','life','living','world','story'].map(k=>read(k+'.js')).join('\n').replace('__ACTORS__',()=>read('figures.json')).replace('__TIMELINE__',()=>JSON.stringify(read('chronology.txt')))
 const version=require('node:crypto').createHash('sha256').update(rules).digest('hex').slice(0,20)
 const engine='function Chronicle(){\n"use strict";\nconst BUILD="'+version+'";\n'+rules+'\n}\n'
 new Function(engine+'return Chronicle()')()

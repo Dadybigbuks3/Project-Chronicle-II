@@ -12,7 +12,7 @@ const lookup=id=>cards.find(x=>x.id===id);
 const keyFor=x=>'reference-'+x.id;
 function originalNames(s,t){
  const str=fold(s);
- return Object.values(w.people).filter(p=>p.original&&p.since<=t&&str.includes(fold(p.name)))
+ return Object.values(w.people).filter(p=>(p.original||p.design)&&(p.since??(typeof album!=='undefined'&&album?.rows.get(p.id)?.t)??Infinity)<=t&&str.includes(fold(p.name)))
 }
 function hits(s,t){
  let str=fold(s);const date=yearAt(t);

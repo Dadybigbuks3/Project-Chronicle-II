@@ -34,7 +34,7 @@ const onError=e=>{console.warn('Chronicle · '+e.message);flash(e.message?.start
 const people=()=>C.active(w),labels=p=>C.label(w,p),onstage=()=>people().map(p=>opt(p.id,labels(p))).join('');
 /*BANK*/
 function face(id,name,t){
- if(w?.people[id]?.original&&(t!==undefined||!pictures[id]))return plate(id,'face',t);
+ if((w?.people[id]?.original||w?.people[id]?.design)&&(t!==undefined||!pictures[id]))return plate(id,'face',t);
  let idx=['e','l','n','g','v','m','k','b','j','f','t','r'].indexOf(id);
  const ref=id==='unknown'?null:findCard(name);
  const image=pictures[id]||(ref&&(pictures[keyFor(ref)]||(ref.photo?cardURL(ref):'')));
@@ -47,7 +47,7 @@ function turnPaper(e){
 function turnHTML(e,i){
  if(e.a.kind==='pressRun')return '<aside class="finding">'+editionLink(e.a.year)+btn('entry','№ '+(i+1),i,'plain')+'</aside>';
  if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
- let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="'+(w.people[b.speaker].original?'datedCard':'profile')+'" data-v="'+esc(b.speaker+(w.people[b.speaker].original?'|'+e.t:''))+'">'+face(b.speaker,b.name,e.t)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
+ let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="'+((w.people[b.speaker].original||w.people[b.speaker].design)?'datedCard':'profile')+'" data-v="'+esc(b.speaker+((w.people[b.speaker].original||w.people[b.speaker].design)?'|'+e.t:''))+'">'+face(b.speaker,b.name,e.t)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
  if(e.a.kind==='design')lines=plain('The last line of ink sinks into the parchment. Where the words ended, '+e.a.name+' takes shape.')+lines.replace('1 unused scrolls remain.','1 unused scroll remains.');
  const issue=turnPaper(e);
  if(issue)lines=printStrip(issue)+lines
@@ -62,11 +62,11 @@ function paint(top=false){
  let start=Math.max(0,g.log.length-earlier);
  $('front').hidden=$('opening').hidden=!!start;
  $('entries').innerHTML=(start?btn('older','Read earlier turns · '+start):'')+g.log.slice(start).map((e,i)=>turnHTML(e,i+start)).join('');
- $('latest').innerHTML=transient?card('<span class="caps">'+(scrollMessage?'Private scroll draft':'Out of character')+' · no time passed</span>'+plain(transient)+btn('clear','Dismiss')):'';
+ $('latest').innerHTML=(asideReply&&asideReply!==transient?card('<span class="caps">Out of character</span>'+plain(asideReply)+btn('dismissAside','Dismiss')):'')+(transient?card('<span class="caps">'+(scrollMessage?'Private scroll draft':pendingMatter?'Creation draft':'Out of character')+' · no time passed</span>'+plain(transient)+btn('clear','Dismiss')):'');
  $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['world','World'],['ways','Travel'],['workshop','Create']].map(x=>btn(...x)).join('');
  let prev=val('address');$('address').innerHTML=onstage()||opt('','Alone');if(people().some(p=>p.id===prev))$('address').value=prev;
  lastStatus=(cloud?'Cloud confirmed':'Local')+(g.w.arc?.readThrough?' · Revision ':' · Turn ')+g.log.length+' · '+w.scrolls+' scroll'+(w.scrolls===1?'':'s');
- status();reviewBadge();$('move').placeholder=val('mode')==='scroll'?'Describe a trait, or /awaken to review…':val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
+ status();reviewBadge();$('move').placeholder=val('mode')==='scroll'?'Describe a trait, or /awaken to review…':val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'Act or think, “speak”, (ask out of character)…';
  requestAnimationFrame(()=>{$('pages').scrollTop=top?0:$('pages').scrollHeight})
 }
 function disable(v){
@@ -82,7 +82,7 @@ function review(t,explanation=''){
  let title=t.a.kind==='design'?'Use one scroll?':t.a.kind==='divergence'?'Change history?':'Review turn';
  const preview=t.a.kind==='design'?['After confirmation, '+t.a.name+' will appear here. Scrolls remaining · '+d.w.scrolls]:d.news;
  pop(title,plain(d.summary)+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+preview.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
- (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · Harm · '+t.a.harm)+muted('Discard closes this preview and keeps your draft.'):'')+
+ (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · Harm · '+t.a.harm)+field('portraitAge','Apparent age',t.a.portraitAge??C.appearance(t.a.detail).age,'number','min="0" max="9999"')+ck('ageless','Ageless · keep the first portrait',t.a.ageless??C.appearance(t.a.detail).ageless)+muted('Discard closes this preview and keeps your draft.'):'')+
  (d.ask?muted('N| narration · '+(people().find(x=>x.id===t.a.who)||people()[0])?.id+'| dialogue')+area('prose','Proposed scene',t.story||'',8,4550)+area('fact','Shared memory, if significant',t.note||'',2,330):'')+
  row(button('accept',t.a.kind==='design'?'Create and spend':'Accept turn')+(d.ask?btn('again','Rewrite'):'')+btn('discard','Discard')));
  $('alert').textContent=explanation
@@ -105,7 +105,7 @@ function measuredAnswer(s){
 }
 async function narrate(a,d,seq){
  if(a.kind!=='ooc'&&typeof ai==='undefined')throw Error('Open the Perchance edition for AI dialogue. You can write a scene by hand here.');
- let instruction=powersFor(d.w,a.input||d.summary)+'\n'+C.brief(g,a,d,a.kind==='ooc');
+ let instruction=powersFor(d.w,a.thought?a.speech||'':a.input||d.summary,a.kind==='ooc'?'':d.who||C.active(d.w)[0]?.id||'none')+'\n'+C.brief(g,a,d,a.kind==='ooc');
  if(a.kind==='ooc'){
   const facts=readings(),answer=measuredAnswer(a.input);
   if(answer)return answer;
@@ -124,19 +124,19 @@ async function submit(t){
  disable(true);$('cancel').hidden=true;status('Saving…');close();
  try{
   await persist(g,t,next,cloud);if(reviewInfo.paused)historyReader.reset();g=next;proposal=null;transient='';$('move').value='';$('move').style.height='';seedAction=null;paint();
-  if(t.a.kind==='design'){scrollMessage=false;$('mode').value='act';$('move').placeholder='What do you do?'}
+  if(t.a.kind==='design'){scrollMessage=false;$('mode').value='act';$('move').placeholder='Act or think, “speak”, (ask out of character)…'}
   if(cloud&&(g.log.at(-1).mark||g.log.length%10===0))status('Turn confirmed · archive queued')
   if(w.arc?.transition||t.a.kind==='pressRun')afterChapter()
  }catch(e){proposal=t;pop('Save needs attention',plain(e.message)+row(button('retry','Retry same turn')+btn('reopen','Resume confirmed')+btn('close','Later')))}
  finally{disable(false);historyReader.kick()}
 }
-async function act(a,forcedId){
+async function act(a,forcedId,confirmed=false){
  if(busy||historySaving)return;
  if(reviewInfo.paused||reviewInfo.ready&&reviewInfo.reason)return readingLog();
  if(w.arc?.transition)return beginPrinting();
  if(a.kind!=='ooc')a={...a,calendar:1};
  if(a.prefill&&a.kind==='organize')return effort(a);
- if(a.prefill)return a.kind==='panel'?panel(a.detail):matter(a);
+ if(a.prefill)return promptMatter(a);
  const id=forcedId||uuid(),d=a.kind==='ooc'?{w,ask:true,news:[]}:C.plan(g,a,id);
  if(a.kind!=='ooc'&&hasReader()&&C.reviewTime(g,a,d))return finishReading(a,id);
  let t={a,id,story:'',note:''};
@@ -155,14 +155,14 @@ async function act(a,forcedId){
     return review(t,e.message)
    }finally{if(task===seq){disable(false);status()}}
  }
- if(d.review||prefs.review||a.kind==='check'||d.elapsed>=C.DAY)return review(t);
+ if((d.review&&!confirmed)||prefs.review||a.kind==='check'||d.elapsed>=C.DAY)return review(t);
  await submit(t)
 }
 function premise(){pop('The last witness',plain(C.origin)+h('Landsberg · 11 November 1923')+plain('The Munich putsch has failed. The man on the bed has just been taken into custody. Nothing requires you to stay with him or to intervene. This is a fictional encounter. The time of night, cell and staff are reconstructions.')+row(btn('help','How to play')+button('close','Return to the cell')))}
 function guide(){
- pop('Field guide',plain('Type an action or select Speak for dialogue in your exact words. Choose a person beside the mode. Use Out of character to ask a question without changing the world.')+
- h('A few things to try')+['“What is the last thing you remember?”','I turn the cup over and examine the maker’s mark.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
- h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Powers lists abilities and companions. Create manages matter. In Action, type /scroll and describe a life. Continue in Scroll mode, then type /awaken for review. Switch back to Action to pause. Use /scroll to resume. People records promises and contacts. A second AI checks accepted scenes for consequences automatically. History shows its findings. New people, competing interests and original events appear under World → Developments & people. At each new decade, a special newspaper opens. Find it later under Desk → Decade papers. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
+ pop('Field guide',plain('Write actions and thoughts normally. Put speech in quotes and OOC questions in parentheses. Mix them in one turn. Name your listener, or choose a focus. Only audible words reach witnesses.')+
+ h('A few things to try')+['“What is the last thing you remember?”','I examine the cup. “Did you hear that?” (How full is the cup?)','I create an ageless homunculus named Mira, a level 80 archivist who looks 28, has dark curls and can feel pain.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
+ h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Powers lists abilities and companions. Create manages matter. In Action, type /scroll and describe a life. Continue in Scroll mode, then type /awaken for review. Switch back to Action to pause. Use /scroll to resume. Describe who should run an errand and when they should return. Ask them for their report in dialogue. People also records promises and contacts. A second AI checks accepted scenes for consequences automatically. History shows its findings. New people, competing interests and original events appear under World → Developments & people. At each new decade, a special newspaper opens. Find it later under Desk → Decade papers. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
  plain('Call the warder, wait for the round and step into the corridor. Under Places, request an escort and take the office route to the gate. If a negotiation or use of your powers changes access, record how under Places. To resolve a genuinely uncertain attempt, use a check below.')+
  row(btn('odds','Uncertain attempt')+btn('rules','Rules & identity')+btn('chron','Save and recover'))+
  h('Privacy')+plain('AI replies send the current input, selected scene details and relevant memories to Perchance. Hosted play sends your timeline to your private server and archive. Do not use real secrets. Scroll drafts use Perchance for conversation and stay on this device until confirmed. Personal photos stay local. Generated press portraits follow cloud saves.')+
@@ -210,7 +210,7 @@ function matter(a={}){
  pop(clone?'Fixed source':'Create matter',field('mat',clone?'Permanent output':'Substance',a.mat||'Water','text','list="materials" maxlength="70"')+'<datalist id="materials">'+[...new Set([...Object.keys(C.materials),...powerBook.filter(isMaterial).map(p=>p.name)])].sort().map(m=>opt(m,m)).join('')+'</datalist>'+
  '<div class="muted" id="substance"></div>'+field('qty',clone?'Millilitres per second':'Volume in mL',clone?(a.rate||10):(a.qty||250),'number','min="1"')+
  area('detail','Form and position',a.detail||(w.at==='cell'?'Just above the cup':'In the open space before me'),2,360)+field('trait','Conditions or special properties',a.trait||'')+
- (w.at==='cell'?ck('cup','Direct water into the tin cup',a.cup??true):'')+ck('hidden','The source is out of sight',a.hidden)+
+ (w.at==='cell'?ck('cup','Direct water into the tin cup',a.cup??true):'')+ck('hidden','The source is out of sight',a.hidden)+(clone?ck('output','Output remains visible',a.output??true):'')+
  '<div id="projection" class="paper"></div>'+button(clone?'makeclone':'make','Review creation')+' '+btn('workshop','Back'));
  function calc(){const v=num('qty'),m=val('mat');const selected=powerBook.find(p=>isMaterial(p)&&p.name.toLowerCase()===m.toLowerCase());
   if(val('trait')===suggestion){suggestion=selected?powerTrait(selected):'';$('trait').value=suggestion}
@@ -227,16 +227,17 @@ function characters(){
  return '<div class="route">'+face(p.hidden?'unknown':p.id,labels(p))+'<div style="flex:1"><b>'+esc(labels(p))+'</b>'+muted(here?'Here':p.design&&p.absent?'On assignment':'Last seen · '+p.role)+'</div>'+btn('profile','View',p.id)+'</div>'}).join('')+
  section('Remember another person',muted('Record a person present in an established scene.')+field('newname','Known name')+field('age','Approximate age',35,'number')+area('desc','Background, manner and concerns')+btn('person','Add to scene'))+row(btn('letter','Correspondence')+btn('rules','Your identity')))
 }
-function profile(id){
+function profile(id,t=w.t){
  const p=w.people[id],near=people().includes(p);
- const tasks=w.tasks.filter(q=>q.who===id).map(q=>card(esc(q.order)+muted(q.status==='away'?'Expected '+C.when(q.due):q.status==='reported'?q.result:'Report waiting at '+C.place(w,q.home)[1])+(q.status==='returned'&&near?btn('report','Hear report',id):''))).join('');
+ const tasks=w.tasks.filter(q=>q.who===id).map(q=>card(esc(q.order)+muted(q.status==='away'?'Expected '+C.when(q.due):q.status==='reported'?q.result:'Report waiting at '+C.place(w,q.home)[1])+(q.status==='returned'&&near?btn('report','Hear report',id+'|'+q.id):''))).join('');
  pop(labels(p),row(face(p.hidden?'unknown':id,labels(p))+(near?button('speak','Speak',id):'')+btn('to','Write a letter',id))+
- (p.original&&!p.hidden?plate(id,'card')+btn('thread','View development',id):'')+
+ ((p.original||p.design)&&!p.hidden?plate(id,'card',t)+(p.original?btn('thread','View development',id):''):'')+
  (p.design?section('Original design',plain(p.design)+muted('Level '+p.level+' · Can be harmed · '+p.harm)):muted(p.role))+
- (p.original?'':!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
+ (p.original||p.design?'':!p.hidden&&findCard(labels(p))?row(btn('bio','View historical card',findCard(labels(p)).id)):(!p.hidden&&labels(p)===p.name?row(btn('pose','Generate likeness',id)):'') )+
  (pictures['made-'+id]?muted('AI reconstruction'):'')+
  (!p.hidden?muted('Personal portrait · choose a local picture for this person on this device.')+field('portrait','Portrait file','','file','accept="image/png,image/jpeg,image/webp" data-id="'+esc(id)+'"'):'')+
  (p.design&&near?row(btn('follow',p.follows?'Stay here':'Follow me',id)+btn('task','Assign errand',id)):'')+tasks+
+ (p.design?muted('Appears '+C.portraitAge(p,w.t,g)+((p.ageless??C.appearance(p.design).ageless)?' · ageless':' · ages naturally'))+p.known.filter(x=>x.basis==='initiative').slice(-1).map(x=>plain('Personal initiative · '+x.claim)).join(''):'')+
  p.ties.map(x=>plain(x)).join('')+w.promises.filter(q=>q.who===id&&!q.private).map(q=>plain(q.term+' · until '+C.when(q.end))).join('')+
  (near?section('Shared history',area('bond','Confirmed experience or promise','',2,450)+field('hours','Commitment in hours',24,'number')+row(btn('bond','Record experience',id)+btn('promise','Record promise',id)))+
  section('Visible identity',field('mask','Disguise label · blank to reveal',p.hidden||'')+btn('mask','Update',id)):'')+btn('people','People'))
@@ -272,7 +273,7 @@ function rules(){
 }
 async function loadCurrent(book,online=false,top=false){
  historySwitch=true;historyReader.reset();
- if(val('mode')==='scroll'){$('mode').value='act';$('move').value=''}scrollMessage=false;g=book;w=book.w;cloud=online;transient='';proposal=null;earlier=30;
+ if(val('mode')==='scroll'){$('mode').value='act';$('move').value=''}pendingMatter=null;asideReply='';scrollMessage=false;g=book;w=book.w;cloud=online;transient='';proposal=null;earlier=30;
  drafts=await get('meta','drafts-'+g.id)||[];pictures=await get('meta','faces-'+g.id)||{};
  resetAlbum(g,cloud,await get('meta','restore-portraits-'+g.id));
  let pending=await get('pending',g.id);
@@ -356,9 +357,10 @@ async function dispatch(k,v){
  case 'premise':return premise();
  case 'help':return guide();
  case 'example':close();$('move').value=v;$('mode').value='act';$('move').focus();return;
- case 'clear':transient='';return paint();
+ case 'dismissAside':asideReply='';return paint();
+ case 'clear':pendingMatter=null;asideReply='';transient='';return paint();
  case 'accept':{
-   const t={...proposal};if($('prose')){t.story=val('prose');t.note=val('fact')}return submit(t)}
+   const t={...proposal};if(t.a.kind==='design'&&$('portraitAge'))t.a={...t.a,portraitAge:num('portraitAge'),ageless:yes('ageless')};if($('prose')){t.story=val('prose');t.note=val('fact')}return submit(t)}
  case 'retry':return submit(proposal);
  case 'again':return act(proposal.a,proposal.id);
  case 'time':return times();
@@ -380,7 +382,7 @@ async function dispatch(k,v){
  case 'fit':{const fit=dimensions();return act({kind:'create',mat:'Glass',detail:val('detail'),qty:Math.ceil(fit.width*fit.height*fit.depth/1000),fit})}
  case 'lodging':return act({kind:'lodging'});
  case 'matter':case 'clone':return matter({kind:k});
- case 'make':case 'makeclone':return act({kind:k==='make'?'create':'clone',mat:val('mat'),qty:num('qty'),rate:num('qty'),detail:val('detail'),trait:val('trait'),hidden:yes('hidden'),cup:yes('cup')&&!$('cup')?.disabled});
+ case 'make':case 'makeclone':return act({kind:k==='make'?'create':'clone',mat:val('mat'),qty:num('qty'),rate:num('qty'),detail:val('detail'),trait:val('trait'),hidden:yes('hidden'),output:yes('output'),cup:yes('cup')&&!$('cup')?.disabled});
  case 'remove':case 'process':case 'carry':case 'reveal':case 'heat':case 'cool':
    return act({kind:'source',obj:v,mode:({remove:'removed',process:o.status==='flowing'?'blocked':'flowing',carry:o.held?'leave':'carry',reveal:'show'})[k]||k});
  case 'mix':return pop('Contact',field('material','Other substance','Ink')+button('mixing','Apply',v));
@@ -396,10 +398,11 @@ async function dispatch(k,v){
  case 'introduce':{const x=lookup(v);if(!val('meeting'))throw Error('Describe the established encounter first.');
  return act({kind:'person',name:x.name,age:seenYear()-x.born,until:0,detail:'Follow this timeline. Public role may differ from the reference record. Encounter · '+val('meeting')})}
  case 'person':return act({kind:'person',name:val('newname'),age:num('age'),detail:val('desc')});
- case 'speak':close();$('address').value=v;$('mode').value='say';$('move').placeholder='Your exact words…';$('move').focus();return;
+ case 'speak':close();$('address').value=v;insertDelimiters('say');return;
  case 'mask':return act({kind:'disguise',who:v,detail:val('mask')});
  case 'bond':case 'promise':return act({kind:k==='bond'?'change':'pact',detail:val('bond'),who:v,seconds:num('hours')*3600});
- case 'follow':case 'report':return act({kind:k,who:v});
+ case 'follow':return act({kind:k,who:v});
+ case 'report':{const [who,obj]=v.split('|');return act({kind:k,who,obj})}
  case 'task':return pop('Delegate',area('order','Objective, permitted means, limits and reporting arrangement','',4,700)+pick('job','Work authorized',opt('room','Look for a room · no signature')+opt('price','Request a cloth quote')+opt('visit','Visit and return'))+field('mins','Return here in minutes',120,'number')+ck('urgent','Stop a wait for this report',true)+button('give','Send on errand',v));
  case 'give':return act({kind:'task',who:v,job:val('job'),detail:val('order'),urgent:yes('urgent'),seconds:num('mins')*60});
  case 'desk':return desk();
@@ -412,7 +415,7 @@ async function dispatch(k,v){
  case 'outlook':return outlook();
  case 'retryPlate':return retryPlate(v);
  case 'selectPlate':return selectPlate(v);
- case 'datedCard':{const [id,t]=v.split('|');return pathProfile(id,Number(t))}
+ case 'datedCard':{const [id,t]=v.split('|');return w.people[id]?.design?profile(id,Number(t)):pathProfile(id,Number(t))}
  case 'thread':return pathProfile(v);
  case 'endorse':case 'resist':return act({kind:'participate',path:v,support:k==='endorse',detail:val('appeal')});
  case 'reading':historyReader.cancel();return readingLog();
@@ -485,7 +488,8 @@ pc.addEventListener('click',async e=>{
 });
 pc.addEventListener('change',async e=>{
  try{
- if(e.target.id==='mode')$('move').placeholder=val('mode')==='scroll'?'Describe a trait, or /awaken to review…':val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
+ if(e.target.id==='mode'&&['say','ooc'].includes(val('mode')))insertDelimiters(val('mode'));
+ if(e.target.id==='mode')$('move').placeholder=val('mode')==='scroll'?'Describe a trait, or /awaken to review…':val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'Act or think, “speak”, (ask out of character)…';
  if(e.target.id==='import'&&e.target.files[0])return await loadCurrent(await restoreFile(e.target.files[0]));
  if(e.target.id==='portrait'&&e.target.files[0]){
   const f=e.target.files[0];C.check(/^image\/(jpeg|webp|png)$/.test(f.type)&&f.size<1500000,'Select a JPG, PNG or WebP smaller than 1.5 MB.');
@@ -497,6 +501,10 @@ pc.addEventListener('change',async e=>{
 });
 $('move').oninput=()=>{$('move').style.height='auto';$('move').style.height=$('move').scrollHeight+'px'};
 $('move').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){$('composer').requestSubmit();e.preventDefault()}};
+function insertDelimiters(mode){
+ const box=$('move'),a=box.selectionStart||0,b=box.selectionEnd||a,signs=mode==='say'?'“”':'()';
+ box.setRangeText(signs[0]+box.value.slice(a,b)+signs[1],a,b,'end');$('mode').value='act';box.focus();box.setSelectionRange(a+1,b+1)
+}
 $('composer').onsubmit=async e=>{e.preventDefault();if(!busy&&w&&!historySwitch&&!historySaving&&!printing)try{await powerInput()}catch(err){onError(err)}finally{historyReader?.kick()}};
 async function start(){
  pc.inert=true;

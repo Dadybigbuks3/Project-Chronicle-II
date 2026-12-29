@@ -42,7 +42,8 @@ test('Powers has 254 distinct searchable entries with consequences, and browsing
 })
 test('Proposals, dialogue and scroll drafting are distinct. Preview and repeat submission spend at most one scroll',async()=>{
  const {r,$,input}=mock(),initial=JSON.stringify(r.g)
- await input('Could I use a scroll?');assert.equal(r.calls.pop().kind,'ooc')
+ await input('Could I use a scroll?');assert.equal(r.calls.pop().thought,true)
+ await input('(Could I use a scroll?)');assert.equal(r.calls.pop().kind,'ooc')
  await input('I use a scroll','say');assert.equal(r.calls.pop().kind,'say')
  await input('I create a homunculus named Mira')
  await input('She is an archivist','scroll')
