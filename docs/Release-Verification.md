@@ -1,5 +1,15 @@
 # Chronicle II · Release verification
 
+## Automatic historical review · rules build 77b9055416c343423dd2
+
+**34 tests passed**, including seven focused on review and recovery. Run `node build.cjs` followed by `node --test *.test.mjs` in game/engine.
+
+- The reviewer reads confirmed in-world exchanges in order and cites numbered evidence. It rejects skipped rows, unsupported keys and stale source IDs. Pending reviews survive reloads. A timeline switch invalidates a late reply.
+- Tests cover a slow first response, two additional exchanges, time-jump continuation, incomplete output, a failed save, identical retry, a later explicit ruling, rejected hypothetical claims, diary exclusion, private commitments and public consequences.
+- The real Perchance model treated a hypothetical exchange as inconclusive. In a controlled alternate scene with an edited reply, it recognized a signed political resignation. A preview through 1990 then returned a different government. No World ruling was entered.
+- In a separate QA timeline on the hosted service, another exchange arrived before the first review. Reopening recovered precisely one outstanding source. A duplicate receipt was idempotent. The 1990 world at revision 5 matched both the hosted copy and the replayed GitHub checkpoint. Temporary test access was removed.
+- After publication the connected browser returned to the original opening on the same unlisted link. The production game showed cloud confirmation and an empty queue. These checks do not establish the accuracy of arbitrary model judgments.
+
 ## Historical expansion · rules build ad687aafc2d15195a40f
 
 The simulation now covers the opening through 31 December 1990. See the [simulation guide](Historical-Simulation.md) for the rules and limits. The original release record below is retained for comparison.

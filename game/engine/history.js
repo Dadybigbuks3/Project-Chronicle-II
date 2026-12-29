@@ -124,7 +124,7 @@ function climate(x,t){
 }
 function failReason(x,d,c,w){
  let missing=[];
- if(d.lead&&!lifetime(x,roster[d.lead],d.t))missing.push('out:'+d.lead);
+ if(d.lead&&!(x.withdrawn?.hitler&&['fast','trial','sentence','release'].includes(d.key))&&!lifetime(x,roster[d.lead],d.t))missing.push('out:'+d.lead);
  for(let req of d.terms){
   const invert=req[0]==='!',key=invert?req.slice(1):req;
   const value=Object.hasOwn(x.facts,key)?x.facts[key].value:(Object.hasOwn(c,key)?c[key]:x.flags[key]);
@@ -154,7 +154,7 @@ function outcome(w,x,d){
  const f=x.flags;
  if(d.key==='party'&&!ok&&w.people.h.at==='cell'&&!w.people.h.absent&&!w.div.custody){w.people.h.at='further-custody'}
  if(ok&&d.key==='release'&&w.people.h.at==='cell')w.people.h.at='munich';
- if(d.key==='party'&&w.people.h.at==='munich')w.people.h.at='political-circuit';
+ if(d.key==='party'&&!x.withdrawn?.hitler&&w.people.h.at==='munich')w.people.h.at='political-circuit';
  if(d.key==='chancellor'&&ok&&!w.people.h.absent)w.people.h.at='berlin-office';
  if(ok&&d.key==='bunker')w.people.h.absent=true;
  if(d.key==='june')x.policies.ration=ok?5:0;

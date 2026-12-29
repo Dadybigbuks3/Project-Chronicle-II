@@ -9,7 +9,7 @@ function fresh(id='main',name='First night'){check(cleanId(id),'Invalid timeline
 function place(w,id=w.at){const v=Object.hasOwn(places,id)?places[id]:w.custom[id];check(Array.isArray(v),'Unknown place');return v}
 function links(w){return roads.concat(w.links).filter(x=>x.includes(w.at)).map(([from,to,min])=>[from===w.at?to:from,min])}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (w.arc?figures.some(q=>p.name===q.name&&!lifetime(w.arc,q,w.t)):(p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30')));
+const isOld=(w,p)=>!p.design&&(p.age+Math.floor((w.t-(p.since||0))/(365.25*DAY))>98 || (p.until&&dateOf(w.t).getUTCFullYear()>p.until) || (w.arc?figures.some(q=>p.name===q.name&&!lifetime(w.arc.withdrawn?.[q.key]?{...w.arc,out:{}}:w.arc,q,w.t)):(p.id==='h'&&!w.div.custody&&day(w.t)>'1945-04-30')));
 const label=(w,p)=>p.hidden||((p.id==='h'||p.design||p.intro)?p.name:p.role);
 const present=w=>Object.values(w.people).filter(p=>p.at===w.at&&!isOld(w,p)&&!p.absent);
 const observe=(w,p,claim,basis='sight',source='',t=w.t)=>{p.known.push({claim,basis,source,t})}
@@ -115,6 +115,7 @@ function witness(w,claim,basis,except=''){
 function companion(w,id){const p=w.people[id];check(p?.design&&present(w).includes(p),'Choose a present companion.');return p}
 const actionTypes='act look say wait call door pass travel create clone source design task report letter recall work trade paper item photo show note change pact disguise identity rule divergence correction check follow person escort lodging organize mandate'.split(' ');
 function plan(g,a,id,legacy=false){
+ if(!legacy&&a?.kind==='assessment'&&cleanId(id))return receiptPlan(g,a);
  check(a&&actionTypes.includes(a.kind)&&cleanId(id),'Unknown action');
  let w=copy(g.w),start=w.t,news=[],dt=0,ask=false,review=false,who=a.who||'',summary='',mark=false,focus='';
  if(!legacy)prepareWorld(w);

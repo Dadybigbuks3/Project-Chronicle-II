@@ -37,7 +37,7 @@
 <form id="composer">
 <div class="composebar"><select id="mode" aria-label="Mode"><option value="act">Action</option><option value="say">Speak</option><option value="ooc">Out of character</option></select><select id="address" aria-label="Focus"></select><button type="button" data-do="help" class="plain">Guide</button></div>
 <div class="inputrow"><textarea id="move" rows="2" maxlength="1800" aria-label="Your action" placeholder="What do you do?"></textarea><button id="send" class="gold" aria-label="Send turn">Send ↑</button></div>
-<div class="composebar small"><span id="status" role="status">Preparing the scene…</span><button class="plain" type="button" data-do="cancel" id="cancel" hidden>Stop</button><button class="plain" type="button" id="tail" data-do="tail">Latest ↓</button></div>
+<div class="composebar small"><span id="status" role="status">Preparing the scene…</span><button class="plain" type="button" id="reading" data-do="reading">History</button><button class="plain" type="button" data-do="cancel" id="cancel" hidden>Stop</button><button class="plain" type="button" id="tail" data-do="tail">Latest ↓</button></div>
 </form>
 </main>
 <dialog id="sheet" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button data-do="close" aria-label="Close">×</button></header><div id="inner"></div></dialog>

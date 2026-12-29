@@ -3,10 +3,22 @@
 
 The world runs on the campaign clock. A five-minute walk can take you past a deadline. A sixty-year wait processes decisions in order. Nothing advances while the game is closed. Dated developments end on 31 December 1990. You can keep playing after that date.
 
+### Automatic historical review
+
+Play normally. After a saved action, conversation, attempted feat or shared commitment, a separate Perchance AI reads the accepted exchange. It compares the player’s words with the reply and cites the specific line that supports a change. The simulation applies supported findings automatically, without spending game time.
+
+A question about resigning is still a question. If the person signs a resignation and leaves politics, that can block a later appointment while leaving the person available for private conversation. Confirmed commitments can change cooperation. Public decisions can shift institutions and the balance of influence. Only a general report of a public shift circulates. Private review evidence stays in the reader’s view.
+
+**History** beside the composer shows the backlog. Select it to see source exchanges and results. You can keep talking while a reading is underway. One request at a time covers up to three exchanges in order. A slow or incomplete request leaves the unconfirmed exchanges in the journal. When a scheduled decision or long jump would overtake a review, play waits and resumes automatically. Close that waiting panel to cancel the proposed jump. Review continues.
+
+The reader runs while the Perchance game is open. On reopening the book it catches up, including eligible scenes from older saves. A checked exchange stays checked on restore. Reviews are zero-time save revisions, so the numbers beside story entries can skip. Unfinished drafts, discarded replies, private notebook entries and out-of-character questions stay out of the queue. Travel, purchases, material creation and other structured controls already use the simulation rules. The standalone edition can preserve pending scenes for import into Perchance.
+
+The extra AI pass can miss a subtle development or misread a line. Its evidence checks are tuned for English replies. For a mistake, **History → Branch before exchange** lets you revisit the scene while preserving the original. **World → Optional ruling** can override a condition or public role going forward. Neither is part of ordinary play.
+
 ### Try two futures
 
 1. From the opening, use **Saves** to make a local branch at turn zero. Keep the original for comparison.
-2. In the branch, use **World → Record a consequence** after you establish that Hitler has left politics. Choose the person, select withdrawal, describe what happened and review the turn. This is a direct author ruling. You can also play without rulings.
+2. In the branch, play out an attempt to persuade Hitler to resign. His reply matters. For a controlled test, turn on **Saves → Reading preferences → Review ordinary turns before saving** and set the proposed reply to “N| Adolf Hitler signs the resignation and permanently withdraws from politics.” Accept it. Watch History for the finding.
 3. Choose **World → Advance to date**, enter 31 December 1945, then review and accept. Open **Changes & causes** and search for 1933 or 1945. Follow the missing prerequisites back to the first break. Look for new arrangements for trade and government. Compare reports from Asia.
 4. Return to the untouched starting point and play the same dates without an intervention. Advance either branch to 1990. Try a second branch in 1960 with an agreement that keeps the German border open.
 
@@ -19,7 +31,7 @@ Typing **Advance to 1990** in Act takes you to the end of the year. **Wait until
 - Try five monthly mutual-aid drives before 1930. Compare the jobs crisis and the parliamentary coalition with another branch. Research may lower dependence on imported fuel. Long-term mediation can change the alignment of states, and rivalry can counter it.
 - Public shifts, showing a signed reference to the right person, a report delivered to the editor, and large witnessed demonstrations of matter can build influence. A newspaper tip still needs verification. A private notebook entry has no public effect. A shared experience with a public figure helps later proposals.
 - Open a portrait to see what the person did here. Their historical card remains a separate reference. People age, lose office and sometimes survive a death whose cause disappeared. Local successors can inherit a work ledger without inheriting a predecessor’s private conversations.
-- For an outcome established in free-form play, record the corresponding person or condition in **Record a consequence**. Reversing a ruling affects future decisions. A finished event stays on the record. Branch earlier to revisit it. Narration alone cannot resolve every possible political action.
+- The simulation uses accepted outcomes. A proposal, an unverified claim or an attempt alone carries no authority to change the historical record.
 
 ### Read the world
 

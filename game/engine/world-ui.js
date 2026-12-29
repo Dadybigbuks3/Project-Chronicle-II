@@ -12,7 +12,7 @@ function worldDesk(){
  plain(C.climate(x,w.t)||'News travels by letter, railway and wire. Even a public decision may take days to reach you.')+
  muted('Market index '+C.prices(world)+' · 100 at the opening'+(x.policies.censor?' · Censorship in force':''))+'</div>'+
  row(button('effort','Start an initiative')+btn('time','Advance to date')+btn('nextReport','Next report'))+
- row(btn('bulletin','Dispatches')+btn('comparePaths','Changes & causes')+btn('intervene','Record a consequence'))+
+ row(btn('bulletin','Dispatches')+btn('comparePaths','Changes & causes')+btn('reading','Review log')+btn('intervene','Optional ruling'))+
  (w.t>=C.horizon?muted('End of the dated simulation. Further time is free play.'):'')+
  (x.jobs.length?h('Waiting for answers')+x.jobs.map(j=>card(esc(C.initiatives[j.field][0])+' · '+esc(C.roster[j.actor]?.name||'District committee')+muted(C.day(j.due)+' · '+j.detail))).join(''):'')+
  (w.papers.some(p=>p.kind==='Reply')?row(btn('desk','Read private replies')):'')+

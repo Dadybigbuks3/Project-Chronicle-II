@@ -18,7 +18,7 @@ function worldAction(w,a){
    check(Object.hasOwn(roster,k),'Select a participant.');
    const p=roster[k];
    check(birthYear(w.t)>=p.year&&lifetime({...x,out:{...x.out,[k]:false}},p,w.t),'This participant is outside the current period.');
-   x.out[k]=!b;line=p.name+(b?' returns to public affairs.':' leaves public affairs.');
+   x.out[k]=!b;if(x.withdrawn)delete x.withdrawn[k];line=p.name+(b?' returns to public affairs.':' leaves public affairs.');
    const presentActor=registered(w,k);
    if(presentActor)presentActor.absent=!b;
    if(k==='hitler'&&b&&x.flags.release&&w.people.h.at==='cell')w.people.h.at='munich';

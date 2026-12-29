@@ -26,7 +26,7 @@ const pop=(title,body)=>{
  inner.oninput=null;$('sheetTitle').textContent=title;inner.innerHTML='<div id="alert" role="alert" class="alert"></div>'+body;
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 };
-const close=()=>dialog.close();
+const close=()=>{if($('holdingHistory'))historyReader?.cancel();dialog.close()};
 function flash(s){if(dialog.open){$('alert').textContent=s;dialog.scrollTop=0;return}
  const t=$('toast');t.hidden=false;t.textContent=s;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,6500)}
 const status=s=>{$('status').textContent=s||lastStatus};
@@ -41,6 +41,7 @@ function face(id,name){
  return '<span class="face" aria-hidden="true">'+src+'</span>'
 }
 function turnHTML(e,i){
+ if(e.a.kind==='assessment')return e.blocks.length?'<aside class="finding">'+btn('reading','History changed')+e.blocks.map(b=>muted(b.line)).join('')+'</aside>':'';
  let lines=e.blocks.map(b=>b.name?'<div class="speak">'+(b.speaker!=='unknown'&&w.people[b.speaker]&&!w.people[b.speaker].hidden?'<button type="button" class="profileTap" aria-label="View '+esc(b.name)+'" data-do="profile" data-v="'+esc(b.speaker)+'">'+face(b.speaker,b.name)+'</button>':face('unknown',b.name))+'<div><b>'+esc(b.name)+(pictures['made-'+b.speaker]||pictures[keyFor(findCard(b.name)||{})]?' · AI reconstruction':'')+'</b>“'+esc(b.line)+'”</div></div>':plain(b.line)).join('');
  return '<article class="turn"><div class="date">'+esc(C.when(e.t))+' · '+esc(C.place(w,e.at)[1])+btn('entry','№ '+(i+1),i,'plain')+'</div><div class="mine">'+esc(e.a.kind==='say'?'“'+e.summary+'”':e.summary)+'</div><div class="scene">'+lines+references(e.blocks.filter(b=>!b.name).map(b=>b.line).join(' '),e.t)+'</div></article>'
 }
@@ -56,8 +57,8 @@ function paint(top=false){
  $('latest').innerHTML=transient?card('<span class="caps">Out of character · no time passed</span>'+plain(transient)+btn('clear','Dismiss')):'';
  $('quick').innerHTML=[...(!g.log.length?[['premise','Your arrival']]:[]),['look','Look around'],...(w.at==='cell'&&!w.door?[[w.watch?'round':'call',w.watch?'Wait for round':'Call warder']]:[]),['time','Wait'],['world','World'],['ways','Travel'],['gifts','Create']].map(x=>btn(...x)).join('');
  let prev=val('address');$('address').innerHTML=onstage()||opt('','Alone');if(people().some(p=>p.id===prev))$('address').value=prev;
- lastStatus=(cloud?'Cloud confirmed':'Local')+' · Turn '+g.log.length+' · '+w.scrolls+' scroll'+(w.scrolls===1?'':'s');
- status();$('move').placeholder=val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
+ lastStatus=(cloud?'Cloud confirmed':'Local')+(g.w.arc?.readThrough?' · Revision ':' · Turn ')+g.log.length+' · '+w.scrolls+' scroll'+(w.scrolls===1?'':'s');
+ status();reviewBadge();$('move').placeholder=val('mode')==='say'?'Your exact words…':val('mode')==='ooc'?'Ask outside the scene…':'What do you do?';
  requestAnimationFrame(()=>{$('pages').scrollTop=top?0:$('pages').scrollHeight})
 }
 function disable(v){
@@ -110,17 +111,19 @@ async function submit(t){
  const next=checkOutcome(t);
  disable(true);$('cancel').hidden=true;status('Saving…');close();
  try{
-  await persist(g,t,next,cloud);g=next;proposal=null;transient='';$('move').value='';$('move').style.height='';seedAction=null;paint();
+  await persist(g,t,next,cloud);if(reviewInfo.paused)historyReader.reset();g=next;proposal=null;transient='';$('move').value='';$('move').style.height='';seedAction=null;paint();
   if(t.a.kind==='design'){drafts[currentDraft]=null;await put('meta','drafts-'+g.id,drafts)}
   if(cloud&&(g.log.at(-1).mark||g.log.length%10===0))status('Turn confirmed · archive queued')
  }catch(e){proposal=t;pop('Save needs attention',plain(e.message)+row(button('retry','Retry same turn')+btn('reopen','Resume confirmed')+btn('close','Later')))}
- finally{disable(false)}
+ finally{disable(false);historyReader.kick()}
 }
 async function act(a,forcedId){
- if(busy)return;
+ if(busy||historySaving)return;
+ if(reviewInfo.paused||reviewInfo.ready&&reviewInfo.reason)return readingLog();
  if(a.prefill&&a.kind==='organize')return effort(a);
  if(a.prefill)return a.kind==='panel'?panel(a.detail):matter(a);
  const id=forcedId||uuid(),d=a.kind==='ooc'?{w,ask:true,news:[]}:C.plan(g,a,id);
+ if(a.kind!=='ooc'&&hasReader()&&C.reviewTime(g,a,d))return finishReading(a,id);
  let t={a,id,story:'',note:''};
  if(d.ask){
    close();const seq=++task;disable(true);status('Waiting for the narrator…');
@@ -144,7 +147,7 @@ function premise(){pop('The last witness',plain(C.origin)+h('Landsberg · 11 Nov
 function guide(){
  pop('Field guide',plain('Type an action or select Speak for dialogue in your exact words. Choose a person beside the mode. Use Out of character to ask a question without changing the world.')+
  h('A few things to try')+['“What is the last thing you remember?”','I turn the cup over and examine the maker’s mark.','Create a water clone above the cup at 10 mL/s','Wait 25 seconds','Call the warder'].map(x=>row(btn('example',x))).join('')+
- h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. World follows events through 1990. Organize, write to a public figure or record a consequence there. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
+ h('What changes the world')+plain('Prose carries conversation. Places moves you and records access. Gifts controls matter and companions. People records promises and contacts. A second AI checks accepted scenes for consequences automatically. History shows its findings. World follows events through 1990 and offers optional interventions. Desk holds papers and replies. Use the quick actions for changes of state. A remark alone does not spend anything.')+
  plain('Call the warder, wait for the round and step into the corridor. Under Places, request an escort and take the office route to the gate. If a negotiation or use of your powers changes access, record how under Places. To resolve a genuinely uncertain attempt, use a check below.')+
  row(btn('odds','Uncertain attempt')+btn('rules','Rules & identity')+btn('chron','Save and recover'))+
  h('Privacy')+plain('AI replies send the current input, selected scene details and relevant memories to Perchance. Hosted play sends your timeline to your private server and archive. Do not use real secrets. Device drafts and portraits stay local.')+
@@ -256,6 +259,7 @@ function rules(){
  h('Rulings')+muted('Describe agreed limits on placement, injury, survival, translation and special materials. Rulings inform narration. Explicit numerical controls still govern physical operations.')+area('rulings','Agreed rules',w.rule,5)+btn('rule','Save rulings'))
 }
 async function loadCurrent(book,online=false,top=false){
+ historySwitch=true;historyReader.reset();
  g=book;w=book.w;cloud=online;transient='';proposal=null;earlier=30;
  drafts=await get('meta','drafts-'+g.id)||[];pictures=await get('meta','faces-'+g.id)||{};
  let pending=await get('pending',g.id);
@@ -271,14 +275,17 @@ async function loadCurrent(book,online=false,top=false){
   await put('meta','conflict-'+g.id,pending);
   pop('Concurrent turn',muted('Another device advanced this story. Your unsaved proposal is retained here. Recheck the scene before using it.')+plain(pending.t.a.input||pending.t.a.kind)+plain(pending.t.story||'')+btn('close','Return to scene'))
  }
- if(pending&&pending.rev===g.log.length){
+ const unfinished=pending?.rev===g.log.length,receipt=unfinished&&pending.t.a.kind==='assessment';
+ if(unfinished&&!receipt){
   proposal=pending.t;pop('Unconfirmed turn',plain(proposal.a.input||proposal.a.kind)+muted('You can retry the identical request or reopen the latest confirmed scene.')+row(button('retry','Retry turn')+btn('reopen','Reopen confirmed')+btn('close','Dismiss')))
  }
+ historySwitch=false;
+ historyReader.reset(receipt?pending.t:null,!!(unfinished&&!receipt));historyReader.kick()
 }
 async function chron(){
  const books=await all('book'),last=await get('meta','export-'+g.id);
  pop('Chronicle',h(g.name)+muted(lastStatus+' · '+C.when(w.t))+
- (g.log.length?section('Where I left off',plain(C.place(w)[1]+' · '+g.log.at(-1).summary)+g.log.at(-1).blocks.slice(-2).map(b=>plain((b.name?b.name+' · ':'')+b.line)).join('')+w.promises.filter(p=>!p.private&&p.end>w.t).map(p=>muted(p.term+' · '+C.when(p.end))).join('')+w.tasks.filter(p=>p.status!=='reported').map(p=>muted(p.order+' · due '+C.when(p.due))).join('')):'')+
+ (g.log.length?section('Where I left off',plain(C.place(w)[1]+' · '+g.log.findLast(e=>e.a.kind!=='assessment').summary)+g.log.findLast(e=>e.a.kind!=='assessment').blocks.slice(-2).map(b=>plain((b.name?b.name+' · ':'')+b.line)).join('')+w.promises.filter(p=>!p.private&&p.end>w.t).map(p=>muted(p.term+' · '+C.when(p.end))).join('')+w.tasks.filter(p=>p.status!=='reported').map(p=>muted(p.order+' · due '+C.when(p.due))).join('')):'')+
  row(button('export','Export save')+btn('fork','Fork timeline',g.log.length)+btn('compare','Compare')+btn('new','New local story'))+
  (last?muted(last):'')+section('Import a backup',muted('A verified backup opens in a new local slot. Older timelines remain intact.')+field('import','Select a Chronicle II JSON backup','','file','accept=".json"'))+
  h('Cloud saves')+'<div id="network">'+muted('Checking this browser…')+'</div>'+
@@ -384,6 +391,8 @@ async function dispatch(k,v){
  case 'task':return pop('Delegate',area('order','Objective, permitted means, limits and reporting arrangement','',4,700)+pick('job','Work authorized',opt('room','Look for a room · no signature')+opt('price','Request a cloth quote')+opt('visit','Visit and return'))+field('mins','Return here in minutes',120,'number')+ck('urgent','Stop a wait for this report',true)+button('give','Send on errand',v));
  case 'give':return act({kind:'task',who:v,job:val('job'),detail:val('order'),urgent:yes('urgent'),seconds:num('mins')*60});
  case 'desk':return desk();
+ case 'reading':historyReader.cancel();return readingLog();
+ case 'readAgain':historyReader.retry();return;
  case 'world':return worldDesk();
  case 'effort':return effort({actor:v});
  case 'beginEffort':return act({kind:'organize',actor:val('addressee'),field:val('initiative'),detail:val('petition')});
@@ -445,7 +454,9 @@ async function dispatch(k,v){
 pc.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
  e.preventDefault();if(b.id!=='cancel')b.disabled=true;
- try{await dispatch(b.dataset.do,b.dataset.v||'')}catch(err){onError(err)}finally{b.disabled=false}
+ if(historySaving){b.disabled=false;flash('Confirming the historical reading. Your text is still here.');return}
+ clickDepth++;
+ try{await dispatch(b.dataset.do,b.dataset.v||'')}catch(err){onError(err)}finally{clickDepth--;b.disabled=false;historyReader?.kick()}
 });
 pc.addEventListener('change',async e=>{
  try{
@@ -463,6 +474,7 @@ $('move').oninput=()=>{$('move').style.height='auto';$('move').style.height=$('m
 $('move').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){$('composer').requestSubmit();e.preventDefault()}};
 $('composer').onsubmit=async e=>{e.preventDefault();if(!busy&&w)try{await act(C.interpret(w,val('move'),val('mode'),val('address')))}catch(err){onError(err)}};
 async function start(){
+ initReader();dialog.addEventListener('cancel',()=>historyReader.cancel());
  await openDB();
  prefs=await get('meta','prefs')||{};
  const id=await get('meta','current'),b=id&&await get('book',id);

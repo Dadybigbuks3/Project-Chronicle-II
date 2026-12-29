@@ -25,7 +25,7 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 | № beside an entry | Inspect that turn, correct continuity, or branch before or after it. |
 | Saves → Reading preferences | Adjust type size or review each ordinary response before it becomes part of the story. |
 
-The narrator handles voice and immediate reactions. The engine records travel, time, evidence, purchases, sources, written orders and other durable effects. If a conversation establishes something consequential, use the appropriate control to record it. A sentence from the narrator cannot spend a scroll or invent an inventory item. A free-form attempt is not a general parser for every possible world change.
+A second Perchance AI checks your saved actions and dialogue against the accepted replies. It applies supported historical consequences automatically. **History** beside the composer shows the reading queue and links to the relevant exchanges. A major jump waits for the queue before resolving future decisions. The engine still handles time, travel, inventory and powers. A line of dialogue cannot spend a scroll or create an object.
 
 When reviewing a scene, use **N|** for description and the displayed speaker code followed by **|** for speech. A shared memory is witnessed by everyone present. Use a private Notebook entry for anything they cannot know. If a reply is inconsistent you can rewrite, edit, or discard it. A later narrative correction does not undo physical changes. Fork before the disputed turn to change those.
 

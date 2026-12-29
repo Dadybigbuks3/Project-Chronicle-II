@@ -46,7 +46,17 @@ async function loadBook(id,cloud){
  const v=await remote('open',{id});return v.g
 }
 async function persist(g,t,next,cloud){
- await put('pending',g.id,{t,rev:g.log.length});
+ await dbOp(['pending','book'],(o,ok,fail)=>{
+  o('pending').get(g.id).onsuccess=e=>{
+   const v=e.target.result;
+   if(v&&v.rev===g.log.length&&v.t.id!==t.id)return fail(Error('Another turn is awaiting confirmation. Reopen this timeline.'));
+   o('book').get(g.id).onsuccess=r=>{
+    const b=r.target.result?.g;
+    if(b&&b.log.length!==g.log.length&&b.log.at(-1)?.id!==t.id)return fail(Error('Another tab changed this timeline. Reopen it.'));
+    o('pending').put({t,rev:g.log.length},g.id);ok(true)
+   }
+  }
+ });
  if(cloud){
    let ack;
    const outcome=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(JSON.stringify(next.log.at(-1))))),n=>n.toString(16).padStart(2,'0')).join('');
