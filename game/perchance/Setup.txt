@@ -1,16 +1,15 @@
-Project Chronicle II • The Last Witness
+Project Chronicle II · The Last Witness
 
-Reopen a fresh copy at https://perchance.org/minimal#edit:new
-Replace the lists pane with these two lines
+The release is already installed in the owner’s Perchance account.
 
-ai = {import:ai-text-plugin}
-output = Chronicle
+To reproduce the game from source, use Node 24 or later. In game/engine, run
 
-Replace the HTML pane with all of Chronicle.txt. Click the preview reload button.
-The editor draft is temporary. Check listing and visibility before saving a generator. Keep private information out of the source.
+    node build.cjs
+    node --test engine.test.mjs release.test.mjs recovery.test.mjs
 
-Use the turn menu to select special actions. Write dialogue or actions in the main box. For scrolls, expand Gifts & creation records first. Include all traits and how the being can be harmed. For clones, specify the fixed material separately. The app records special actions as successful when accepted, so discard and retry if the narration contradicts them. Use ordinary mode for unsuccessful attempts. Edit the generated prose, elapsed minutes and lasting fact before accepting. Out-of-character replies are temporary.
+The two Perchance inputs are lists.txt and Chronicle.txt in this folder. The reproducible build emits the same text as dist/lists.txt and dist/html.txt. Use the lists pane for the plugin imports and the HTML pane for the self-contained game. Keep both panes together. The portrait release is pinned to a public commit. If you publish a new generator, check its listing immediately after saving. Its frame origin and device store will differ from the existing game.
 
-Use World record & backups to pin long-running facts and export regularly. Import replaces the current local record after confirmation. Drafts and unaccepted turns are excluded. Use one tab per save. The model receives a limited window of six recent turns (up to 4,200 characters), recent facts (1,400), creation records (2,400), and pinned notes. The full log remains in the save. Review older details and pin them as needed.
+The standalone version at ../../Play-Chronicle.html embeds the photographs. It supports manual scenes and local saves. It does not have the Perchance AI plugins.
 
-This standalone prototype uses Perchance AI. It does not connect to the original Chronicle database. Model narration can contradict rules. The app tracks declared creations, not particle physics or continuous emissions. No historical portrait collection is bundled.
+Cloudflare loads the built dist/worker.mjs with nodejs_compat. CONFIG is the existing sealed GitHub App configuration store. PLAY uses schema.sql. ORIGIN is the exact published iframe origin. WRAP is a pre-existing Worker secret and must be preserved on every upload. The optional TEST binding is for isolated QA only. No private key, token or browser enrollment is included in the source. Keep the saves repository private for the installed App. It deliberately verifies this condition. Retry scheduled every 15 minutes. Deploy matching browser and service builds together.
+

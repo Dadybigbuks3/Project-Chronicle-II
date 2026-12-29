@@ -1,2 +1,9 @@
 ai = {import:ai-text-plugin}
-output = Chronicle
+generateImage = {import:text-to-image-plugin}
+
+$meta
+  title = Project Chronicle II · The Last Witness
+  description = A living alternate history beginning in Landsberg, November 1923.
+
+output
+  The Last Witness

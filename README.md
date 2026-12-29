@@ -1,12 +1,23 @@
 # Project Chronicle II · The Last Witness
 
-A private Perchance alternate-history project. The current game is an early local prototype. The new hosted save architecture is in testing.
+A single-player historical sandbox for Perchance. Begin in Landsberg on 11 November 1923. Create matter, shape three independent companions, follow the evidence of an impossible arrival, or take the gatehouse route to an ordinary trade.
 
-- [Project scope](docs/Chronicle-II-Scope.md) · [Interactive offline edition](docs/Chronicle-II.html) — download and open in a browser.
-- [Perchance prototype setup](game/perchance/Setup.txt) · [HTML pane source](game/perchance/Chronicle.txt)
-- [Automated save and restore results](integration/automatic/README.md) · [Earlier relay test](integration/README.md)
-- [Private save archive](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves)
+- [Field guide](docs/Field-Guide.md) and [verification record](docs/Release-Verification.md)
+- [Download the standalone game](Play-Chronicle.html) using GitHub’s download button, then open the HTML locally. All 72 historical portraits are included. Perchance supplies the generative features in the hosted edition.
+- [Portrait register](portraits/README.md) with individual cards, image files, credits and the machine-readable index
+- [Perchance panes](game/perchance) and [engine, tests and save service](game/engine)
+- [Original scope revision 3](docs/Chronicle-II-Scope.md) and [prior interactive design](docs/Chronicle-II.html)
 
-The installed GitHub App completed an automatic save and exact restore from Perchance through Cloudflare. Recovery from repository history also passed. The test route is disabled. The playable prototype still uses local storage. The existing Chronicle campaign is separate.
+## Rebuild
 
-Keep saves, credentials and session data out of this repository. Run `node --test integration/probe.test.mjs` with Node 24+ for the local transport regression test.
+Use Node 24 or later. The build uses the standard library. From game/engine run the following commands.
+
+~~~sh
+node build.cjs
+node --test engine.test.mjs release.test.mjs recovery.test.mjs
+~~~
+
+The HTML pane is self-contained apart from the public historical images, Perchance plugins and optional cloud connection. The downloadable edition inlines the bank. The service authenticates an approved browser and writes private, versioned checkpoints using the GitHub App. This repository contains code and public game assets. Keep credentials, personal campaigns, device configuration and generated backups outside it.
+
+The dated roles are reading aids. Real people are fictionalized for alternate-history play. No dialogue is represented as an archival quotation. Image rights and source links are recorded per card.
+

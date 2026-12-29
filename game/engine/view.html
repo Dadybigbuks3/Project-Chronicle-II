@@ -1,0 +1,45 @@
+<div id="pc">
+<aside id="rail">
+<div class="mark"><svg viewBox="0 0 80 80" class="seal" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="31" stroke-dasharray="1 3"/><path d="M10 40Q40 8 70 40Q40 72 10 40Z M40 7L45 35L73 40L45 45L40 73L35 45L7 40L35 35Z"/><circle cx="40" cy="40" r="11"/><circle cx="40" cy="40" r="4" fill="currentColor"/></g></svg>
+<div><span class="caps">Project</span><strong>Chronicle II</strong></div></div>
+<nav id="nav"></nav>
+<div class="railfoot"><span class="caps">Timeline</span><strong id="bookname"></strong><button data-do="chron" id="sync">On this device</button></div>
+</aside>
+<main id="reader">
+<header id="head"><div><span id="zone" class="caps"></span><strong id="place"></strong></div><button id="time" data-do="time"></button></header>
+<div id="pages" tabindex="0">
+<div class="leaf">
+<div id="front">
+<svg id="sky" aria-hidden="true" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#0b232c"/><stop offset=".78" stop-color="#677d77"/><stop offset="1" stop-color="#b19e74"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#f8dd96" stop-opacity=".57"/><stop offset="1" stop-color="#c1eadd" stop-opacity="0"/></radialGradient>
+<pattern id="ink" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#0a2529" opacity=".27" stroke-width=".6"/></pattern>
+<linearGradient id="shade"><stop stop-color="#0d2528"/><stop offset=".61" stop-color="#10262a" stop-opacity=".08"/><stop offset="1" stop-color="#0d2329" stop-opacity=".24"/></linearGradient>
+</defs>
+<rect width="800" height="220" fill="url(#mist)"/>
+<circle cx="598" cy="70" r="150" fill="url(#halo)"/><circle cx="598" cy="70" r="30" fill="#ffecc4"/>
+<g id="stars" fill="#f8d598"/><path d="M0 120Q230 80 390 132Q580 172 820 94V220H0" fill="#405a5c"/>
+<path d="M0 155L148 123L282 147L467 118L589 153L772 121L820 148V220H0" fill="#244146"/>
+<g id="town"></g>
+<path fill="#192d32" d="M435 167V85H440V78H445L448 61L459 40L469 61L472 78H478V85H482V167Z"/>
+<path d="M435 85H482M441 78H478M436 113H483M459 41V26M454 32H464" fill="none" stroke="#15282e" stroke-width="3"/>
+<circle cx="459" cy="100" r="9" fill="#b69b68"/><path d="M459 93V100L453 99" fill="none" stroke="#192d32" stroke-width="2"/>
+<path d="M320 156L402 128L435 156H443L483 146L525 170L563 160L610 193L717 141L754 156L800 142V220H240Z" fill="#112529"/>
+<rect width="800" height="220" fill="url(#ink)"/><g id="bars" fill="#0c1b20"><path d="M728 0H743L735 200H719ZM777 0H800V220H760L764 198Z M0 0H800V7H0Z M675 0H687L680 193H668Z"/><path d="M626 111L800 104V116L627 119Z"/></g>
+<rect width="800" height="220" fill="url(#shade)"/><path d="M0 212H800V220H0Z" fill="#101f22"/>
+</svg>
+<div class="title"><div class="caps">A chronicle of Bavaria &nbsp; · &nbsp; 1923</div><h1>The Last <i>Witness</i></h1><div class="caps">I &nbsp; ─── &nbsp; The first night</div></div>
+</div>
+<section id="opening"></section><div id="entries"></div>
+<div id="latest"></div><div id="quick"></div></div>
+</div>
+<form id="composer">
+<div class="composebar"><select id="mode" aria-label="Mode"><option value="act">Action</option><option value="say">Speak</option><option value="ooc">Out of character</option></select><select id="address" aria-label="Focus"></select><button type="button" data-do="help" class="plain">Guide</button></div>
+<div class="inputrow"><textarea id="move" rows="2" maxlength="1800" aria-label="Your action" placeholder="What do you do?"></textarea><button id="send" class="gold" aria-label="Send turn">Send ↑</button></div>
+<div class="composebar small"><span id="status" role="status">Preparing the scene…</span><button class="plain" type="button" data-do="cancel" id="cancel" hidden>Stop</button><button class="plain" type="button" id="tail" data-do="tail">Latest ↓</button></div>
+</form>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button data-do="close" aria-label="Close">×</button></header><div id="inner"></div></dialog>
+<div id="toast" role="alert" hidden></div>
+</div>
