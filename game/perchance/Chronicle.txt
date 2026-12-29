@@ -1,0 +1,110 @@
+<style>
+body{background:#111d23;color:#ebe5d7;margin:0;text-align:left}
+#pc{max-width:700px;margin:auto;padding:5vw 5%;font:17px/1.6 Georgia,serif;overflow-wrap:anywhere}
+#pc h1{font:normal clamp(32px,7vw,54px) Georgia;margin:8px 0}
+#pc small,#pc summary,#pc label{font:14px/1.6 system-ui;color:#dfb982}
+#pc button,#pc select,#pc input,#pc textarea{font:16px system-ui;padding:10px;background:#21333c;color:inherit;border:1px solid #49606a;border-radius:5px;max-width:100%;box-sizing:border-box;margin:4px 0}
+#pc textarea{width:100%;line-height:1.45}
+#pc button,#pc summary{cursor:pointer}
+#pc button:hover{border-color:#dfb982}
+#pc .go{background:#edc78f;color:#15222a;font-weight:bold}
+#pc details,#pc article{border-top:1px solid #40535b;padding:13px 0}
+#pc article{white-space:pre-wrap}
+#pc aside{color:#9fcac6;font:15px/1.6 system-ui;margin-bottom:10px}
+#pc button:disabled{opacity:.45}
+</style>
+<main id="pc">
+<small style="letter-spacing:3px">PROJECT CHRONICLE &nbsp; / &nbsp; II</small>
+<h1>The Last Witness</h1>
+<small id="stamp"></small>
+<p>The light under the cell door narrows as a pair of boots passes. A tin cup stands on the floor beside the bed. Adolf Hitler sits on the edge of the mattress, one arm held close to his body. A moment ago he was alone. Now you stand between him and the door.</p>
+<section id="pages"></section>
+<details><summary>World record &amp; backups</summary>
+<label>Continuity notes · Keep important discoveries, witnesses, locations and rule decisions here.</label>
+<textarea id="notes" rows="4" maxlength="2400"></textarea>
+<button id="pin">Save notes</button> <button id="backup">Export JSON</button>
+<p><label>Restore a backup in this browser <input id="restore" type="file" accept=".json"></label></p>
+<small>Use one tab. Storage belongs to this browser and generator. Export before switching devices, saving under a new address or clearing data. Generation sends recent play, notes and relevant records to Perchance.</small>
+</details>
+<details><summary>Gifts &amp; creation records</summary>
+<p id="gifts"></p><section id="records"></section>
+<small>Draft a unique being below. Inspection and drafting cost nothing. Select Use scroll and accept the resulting turn to spend one.</small>
+<textarea id="design" rows="8" maxlength="1600" placeholder="Name and appearance&#10;Nature and personality&#10;Memories and loyalties&#10;Powers and intended effects&#10;Skills and other traits&#10;How can this being be harmed?"></textarea>
+<label>Level <input type="number" id="level" min="0" max="9999" value="0"></label>
+</details>
+<select id="mode" aria-label="Turn type"><option>Act or speak</option><option>Out of character</option><option>Create matter</option><option>Place clone</option><option>Use scroll</option></select>
+<input id="target" hidden maxlength="80" placeholder="Fixed output material">
+<textarea id="move" rows="3" maxlength="1800" placeholder="What do you say or do?"></textarea>
+<button id="send" class="go">Continue</button>
+<small id="status" role="status"></small>
+<section id="review" hidden>
+<small>Proposed turn · Edit or discard before saving</small>
+<textarea id="story" rows="8"></textarea>
+<div id="changes"><label>Minutes elapsed <input id="minutes" type="number" min="0" value="0"></label>
+<textarea id="fact" rows="2" placeholder="Lasting change and who knows it (optional)" maxlength="350"></textarea></div>
+<button id="accept" class="go">Accept turn</button> <button id="drop">Discard</button>
+</section>
+</main>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), key='pc2.witness.1923.v1', say=s=>el('status').textContent=s
+const gifts='An unknown entity altered a law of physics, collapsing your universe. It spared you alone. You arrive in respectable period clothes with universal translation, ageless immortality, spontaneous matter creation and three single-use homunculus scrolls. Each clone emits only its preset material, regardless of contact. Range, rates and other unsettled limits remain open. Each unique homunculus must be capable of harm but may be immortal or effectively invincible locally.'
+el('gifts').textContent=gifts
+let raw, state, draft
+function valid(s){
+if(s?.edition!==1923||typeof s.notes!=='string'||!Array.isArray(s.log)||s.log.some(x=>!Number.isSafeInteger(x.minutes)||x.minutes<0||!['input','story','fact','gift'].every(k=>typeof x[k]==='string')||typeof x.scroll!=='boolean')||s.log.filter(x=>x.scroll).length>3)throw Error('Invalid backup')
+return s}
+try{raw=localStorage.getItem(key);state=valid(JSON.parse(raw||'{"edition":1923,"notes":"","log":[]}'))}catch(e){say('Storage unavailable or damaged. Open a fresh generator and restore a backup.');return}
+const left=()=>3-state.log.filter(x=>x.scroll).length
+function add(box,tag,text){let n=document.createElement(tag);n.textContent=text;box.append(n);return n}
+function paint(){
+el('stamp').textContent='Landsberg · 11 November 1923, nightfall + '+state.log.reduce((n,x)=>n+x.minutes,0)+' min · '+left()+' scrolls · Turn '+state.log.length
+el('notes').value=state.notes
+el('pages').replaceChildren();el('records').replaceChildren()
+for(let x of state.log){let row=add(el('pages'),'article','');add(row,'aside',x.input);add(row,'div',x.story);if(x.gift)add(el('records'),'article',x.gift);if(x.fact)add(el('records'),'aside',x.fact)}
+}
+function save(next){
+try{valid(next);let data=JSON.stringify(next);if(localStorage.getItem(key)!==raw)throw Error('Another tab changed this save. Reload first.')
+localStorage.setItem(key,data);if(localStorage.getItem(key)!==data)throw Error('Write unconfirmed')
+raw=data;state=next;paint();say('Saved locally');return true}catch(e){say(e.message);return false}}
+paint()
+el('pin').onclick=()=>save({...state,notes:el('notes').value})
+el('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Witness-'+state.log.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+el('restore').onchange=async e=>{try{let s=valid(JSON.parse(await e.target.files[0].text()));if(confirm('Replace local progress with '+s.log.length+' saved turns? Export first if needed.'))save(s)}catch(err){say(err.message)}e.target.value=''}
+el('mode').onchange=()=>el('target').hidden=el('mode').selectedIndex!==3
+function lock(v){for(let id of ['send','move','mode','design','level','target','restore','pin','notes'])el(id).disabled=v}
+el('send').onclick=async()=>{
+let m=el('mode').selectedIndex, a=el('move').value.trim(), target=el('target').value.trim(), d=el('design').value.trim(), l=el('level')
+if(el('notes').value!==state.notes)return say('Save your continuity notes first.')
+if(m===4&&(!left()||!d||!l.value||!l.checkValidity()))return say('Check scroll count, design and level.')
+if(m===3&&!target)return say('Specify a fixed material.')
+if(!a&&m!==4)return say('Enter an action or question.')
+let input=el('mode').value+' — '+a
+if(m===3)input+=' | Fixed output = '+target
+if(m===4)input+=' | Level '+l.value+' | '+d
+lock(true);say('Generating…')
+try{
+let history=state.log.slice(-6).map(x=>x.input+'\n'+x.story).join('\n').slice(-4200)
+let facts=state.log.map(x=>x.fact).filter(Boolean).join('\n').slice(-1400)
+let objects=state.log.map(x=>x.gift).filter(Boolean).join('\n').slice(-2400)
+let instruction=['Alternate history. Opening scene only: Landsberg prison, night of 11 November 1923 after the failed Beer Hall Putsch. The player materializes inside Adolf Hitler’s cell. He is injured. No one knows why the stranger is here. Continue from the latest scene. History may diverge. Portray the era critically without glorifying Nazism. Keep knowledge limited to evidence each person has. Never supply player choices, feelings or words. Use concrete observations and natural dialogue with speaker names. Keep quiet moments quiet. No surprise interruptions or arrivals without established cause. In the first scene the boots have already passed and the door stays shut unless action warrants a response. Never spend scrolls except with Use scroll. Only Place clone establishes a clone. Do not invent power costs.',gifts,el('stamp').textContent,state.notes,objects,facts,history,input,m===1?'Answer outside the fiction. No time passes.':'Write only the immediate scene in under 180 words. End with a separate line like META|1|A guard heard a voice. Use whole elapsed minutes and a brief lasting fact or leave the fact blank.'].join('\n')
+let result=await ai({instruction:()=>instruction.replaceAll('[','(').replaceAll(']',')').replaceAll('{','(').replaceAll('}',')')})
+let text=String(result.generatedText||'').trim(),parts=text.split(/\n\s*META\|/), meta=(parts[1]||'').split('|')
+if(!parts[0].trim())throw Error('No text returned. Try again.')
+draft={input,scroll:m===4,gift:m>=2?input:'',ooc:m===1}
+el('story').value=parts[0];el('changes').hidden=m===1;el('minutes').value=Number(meta[0])||0;el('fact').value=meta[1]||''
+el('review').hidden=false;say('Unsaved preview');el('review').scrollIntoView()
+}catch(e){say(e.message);lock(false)}}
+el('drop').onclick=()=>{draft=null;lock(false);el('review').hidden=true;say('No change')}
+el('accept').onclick=()=>{
+if(!draft)return
+let x={...draft,story:el('story').value.trim(),minutes:Number(el('minutes').value),fact:el('fact').value.trim()}
+if(!x.story)return say('A response is required.')
+if(!x.ooc&&!save({...state,log:state.log.concat(x)}))return
+if(x.ooc)add(el('pages'),'article','OOC · '+x.story)
+if(x.scroll)el('design').value=''
+el('move').value='';el('mode').selectedIndex=0;el('mode').onchange();el('drop').onclick();say(x.ooc?'OOC · No change':'Saved · Turn '+state.log.length)
+}
+})()
+</script>
+

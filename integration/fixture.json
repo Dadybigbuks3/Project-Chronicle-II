@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "branch": "qa-cup",
+  "revision": 1,
+  "turnId": "qa-cup-v1",
+  "seconds": 60,
+  "flowMlPerSecond": 10,
+  "cupMl": 250,
+  "outsideMl": 350,
+  "scrolls": 3
+}

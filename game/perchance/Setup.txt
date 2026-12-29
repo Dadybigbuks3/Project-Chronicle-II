@@ -1,0 +1,16 @@
+Project Chronicle II • The Last Witness
+
+Reopen a fresh copy at https://perchance.org/minimal#edit:new
+Replace the lists pane with these two lines
+
+ai = {import:ai-text-plugin}
+output = Chronicle
+
+Replace the HTML pane with all of Chronicle.txt. Click the preview reload button.
+The editor draft is temporary. Check listing and visibility before saving a generator. Keep private information out of the source.
+
+Use the turn menu to select special actions. Write dialogue or actions in the main box. For scrolls, expand Gifts & creation records first. Include all traits and how the being can be harmed. For clones, specify the fixed material separately. The app records special actions as successful when accepted, so discard and retry if the narration contradicts them. Use ordinary mode for unsuccessful attempts. Edit the generated prose, elapsed minutes and lasting fact before accepting. Out-of-character replies are temporary.
+
+Use World record & backups to pin long-running facts and export regularly. Import replaces the current local record after confirmation. Drafts and unaccepted turns are excluded. Use one tab per save. The model receives a limited window of six recent turns (up to 4,200 characters), recent facts (1,400), creation records (2,400), and pinned notes. The full log remains in the save. Review older details and pin them as needed.
+
+This standalone prototype uses Perchance AI. It does not connect to the original Chronicle database. Model narration can contradict rules. The app tracks declared creations, not particle physics or continuous emissions. No historical portrait collection is bundled.

@@ -1,0 +1,2 @@
+ai = {import:ai-text-plugin}
+output = Chronicle

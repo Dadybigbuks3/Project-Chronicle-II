@@ -1,0 +1,28 @@
+<!-- Test only. Replace the placeholder with a temporary QA Worker origin. -->
+<h2>Chronicle II • disposable QA</h2>
+<button onclick="runQA(this)">Send synthetic fixture</button>
+<button onclick="restoreQA()">Check restore</button>
+<pre id="qaLog" style="white-space:pre-wrap"></pre>
+<script>
+const endpoint='https://example.invalid/qa';
+const sample={"schema":1,"synthetic":true,"branch":"qa-cup","revision":1,"turnId":"qa-cup-v1","seconds":60,"flowMlPerSecond":10,"cupMl":250,"outsideMl":350,"scrolls":3};
+function reportQA(s){document.getElementById('qaLog').textContent+=s+'\n'}
+async function restoreQA(){
+  try{
+    const r=await fetch(endpoint,{credentials:'omit'});
+    const j=await r.json();
+    reportQA(JSON.stringify(j));
+    if(j.checkpoint)reportQA('Exact match = '+(JSON.stringify(j.checkpoint)===JSON.stringify(sample)))
+  }catch(e){reportQA(e.message)}
+}
+async function runQA(btn){
+  btn.disabled=true;
+  try{
+    for(const x of [sample,sample,{...sample,scrolls:2},{turnId:'bogus'}]){
+      const r=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});
+      reportQA(r.status+' '+(await r.text()).slice(0,100))
+    }
+    await restoreQA()
+  }catch(e){reportQA(e.message)}finally{btn.disabled=false}
+}
+</script>

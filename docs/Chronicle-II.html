@@ -1,0 +1,1098 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project Chronicle II · The Last Witness · Design scope</title><style>*{box-sizing:border-box}
+:root{--ink:#182e30;--paper:#f7f4ec;--rule:#d6d4c6;--brass:#dbb67c;--teal:#096459;--rust:#954331;--mono:'Cascadia Mono',Consolas,monospace;--ser:Georgia,'Times New Roman',serif;--sans:'Segoe UI',Arial,sans-serif}
+html{scroll-padding-top:25px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 var(--sans)}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+button,a,input{touch-action:manipulation}a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #cb723b;outline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+#layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:264px minmax(0,1fr)}
+#side{height:100vh;position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:28px 20px;border-right:1px solid var(--rule);background:#efede3}
+#side>div{margin-block:auto}
+#side header{padding:5px 10px 20px;margin-bottom:16px;border-bottom:1px solid #cbc8b6}
+#side header a{font:26px var(--ser);text-decoration:none;display:block;color:var(--ink)}
+#side a span{color:var(--rust)}
+#side header small,.tag,.num,.stamp,.study label,figcaption,.note{font:12px/1.45 var(--mono);letter-spacing:1.4px;text-transform:uppercase}
+#side header small{letter-spacing:1px}
+#side nav a{display:flex;gap:13px;padding:9px 10px;color:#304643;font-size:14px;text-decoration:none;line-height:1.45;border-left:2px solid transparent}
+#side nav a span{font:13px/1.55 var(--mono)}
+#side nav a:hover,#side nav a.on{border-left-color:var(--rust);background:#e5e1d4;color:#122827}
+#side footer{margin:18px 10px 0;padding-top:18px;border-top:1px solid #cbc8b6}
+#side footer button{border:0;padding:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+main{min-width:0}#cover,.study{background:#142f32;color:#f5f1e6;position:relative}
+#cover{padding:48px clamp(34px,6vw,100px) 45px;overflow:hidden}
+#cover .tag,.study .tag,.study label{color:#ebc38b}
+#cover .tag{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:12px}
+#cover .tag:before{content:'';height:1px;width:42px;background:var(--brass)}
+#cover h1{font:normal clamp(48px,6.4vw,96px)/1.02 var(--ser);letter-spacing:-.047em;margin:32px 0 20px;position:relative}
+#cover h1 em{font-weight:400;color:#e6be84}#cover p{max-width:660px;margin:0;font:21px/1.5 var(--ser);color:#d8e3dc;position:relative}
+#cover footer{display:flex;flex-wrap:wrap;gap:12px 25px;margin-top:32px;align-items:center;position:relative}
+#cover footer a{color:#f4e6ce;text-decoration:none;border-bottom:1px solid #997e58;font-size:15px;padding:6px 0}
+#cover footer a:first-child{background:#eaca96;color:var(--ink);padding:10px 17px;font-weight:600;border:0}
+#cover footer a:hover{color:#fff;background:#245454}
+#cover svg{position:absolute;top:-55px;right:-45px;width:355px;opacity:.22}
+#content{margin:auto;max-width:1010px;padding:0 clamp(30px,5.5vw,85px)}
+section{padding:54px 0;border-bottom:1px solid #bdbdad}
+.num{color:var(--rust);display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.num:after{content:'';flex:1;height:1px;background:var(--rule)}
+h2,h3{font-weight:400;font-family:var(--ser);text-wrap:balance}
+h2{font-size:clamp(35px,4vw,53px);line-height:1.07;letter-spacing:-.035em;margin:0 0 26px}
+h3{font-size:clamp(26px,2.6vw,33px);line-height:1.14;letter-spacing:-.02em;margin:39px 0 14px;color:#1b504a}
+section p,li{max-width:77ch}section p{margin:0 0 16px}strong{font-weight:650}
+blockquote{background:#eeeadd;border-left:3px solid #af643d;margin:24px 0;padding:20px 26px;font:21px/1.5 var(--ser)}
+blockquote p:last-child{margin:0}
+li{padding-left:6px;margin:0 0 14px}li::marker{color:var(--rust);font-weight:bold}
+ol,ul{padding-left:25px}
+.table{margin:19px 0 24px;overflow-x:auto}
+table{font:15.5px/1.5 var(--sans);width:100%;border-collapse:collapse;text-align:left}
+th{font-weight:600;background:#234b48;color:#fff}
+td,th{border-bottom:1px solid #c6c8bb;vertical-align:top;padding:13px 14px;overflow-wrap:anywhere}
+td:first-child{font-weight:600;color:#153e3b;min-width:115px}tbody tr:nth-child(even){background:#efede3}
+tbody tr:hover{background:#e8e5d6}
+pre{background:#e4eae3;padding:22px;overflow:auto;line-height:1.65;font:14px/1.7 var(--mono)}
+#end{padding:22px 0 65px;display:flex;justify-content:space-between;gap:20px;font-size:14px}
+.study{padding:26px 30px;margin:26px 0 38px}
+.study .readings{display:grid;grid-template-columns:39% 1fr;align-items:center;gap:15px;padding:18px 0}
+.study svg{width:100%;height:auto;max-height:225px}
+.study input{width:100%;accent-color:#ebc38b;margin:10px 0 16px}
+.study output{display:block;font:26px/1.4 var(--ser);color:#fff}
+.study .measures{font:15px/1.6 var(--mono);color:#c1e8de}
+.study .switch{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-top:1px solid #50706f}
+.switch button{font:15px var(--sans);padding:9px 13px;border:1px solid #63837f;background:transparent}
+.switch button[aria-pressed=true]{color:#102e32;background:#eaca96;border-color:#eaca96}
+#view{margin:4px 0 12px;font:21px/1.5 var(--ser);min-height:94px;color:#f5f0e6}
+.study small{color:#bdd5ce;font-size:14px}
+#mobile{display:none}
+@media(max-height:700px){#side{justify-content:start}}
+@media(max-width:1040px){
+#layout{grid-template-columns:218px minmax(0,1fr)}#side{padding:15px 8px}#side nav a{gap:8px;font-size:13px}#content{padding:0 30px}td,th{padding:10px}
+}
+@media(max-width:860px){
+html{scroll-padding-top:55px}#layout{display:block}#side{display:none;height:auto;position:relative;padding:15px 20px}#side.show{display:block;position:fixed;top:51px;left:0;right:0;max-height:calc(100dvh - 51px);z-index:3;box-shadow:0 8px 16px #0002}#side header{display:none}
+#side nav a{font-size:16px}#mobile{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:#efece0;border-bottom:1px solid #cac7b7;padding:0 18px;height:51px}
+#mobile button{background:none;border:none;font-size:15px;padding:10px 0}#mobile a{text-decoration:none;color:var(--ink);font:21px var(--ser)}
+#cover{padding:32px 25px}#cover h1{font-size:clamp(44px,10vw,72px)}#cover svg{width:245px;right:-70px;opacity:.17}
+#content{padding:0 22px}section{padding:38px 0}body{font-size:16px}
+}
+@media(max-width:680px){
+.table table,tbody,td,tr{display:block}thead{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden}
+tr{margin:0 0 15px;border:1px solid var(--rule)}
+td{padding:10px 14px;border-bottom:0}td:first-child{background:#234b48;color:white;font-size:17px}
+td:first-child a{color:white}td:not(:first-child):before{content:attr(data-key);display:block;font:11px var(--mono);color:var(--rust);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+#cover p{font-size:19px}#cover .tag{font-size:11px;gap:7px}#cover .tag:before{display:none}
+.study{margin-inline:-8px;padding:19px 16px}.study .readings{grid-template-columns:35% minmax(0,1fr);gap:9px}.study .measures{font-size:13px}.study output{font-size:22px}.switch button{padding:8px;font-size:14px}#view{font-size:19px}
+blockquote{margin:20px 0;padding:16px 18px;font-size:19px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:14px}p,li{overflow-wrap:anywhere}
+}
+@media print{
+body{background:white;color:#111;font:10.5pt/1.4 Georgia}#layout{display:block}#side,#mobile,#cover footer,.study,#end,#cover svg{display:none!important}
+#cover,#cover p,#cover h1 em,#cover .tag{color:#142f32;background:white}#cover{padding:0 0 10pt}#cover h1{font-size:34pt;margin:12pt 0}#cover p{font-size:14pt}
+#content{padding:0;max-width:none}section{padding:0;border:0}section+section{break-before:page}h2{font-size:23pt;margin:10pt 0}h3{font-size:16pt;margin:17pt 0 8pt}
+h2,h3,.num,thead{break-after:avoid}tr,li,blockquote{break-inside:avoid}.table{overflow:visible}table{font-size:9.5pt}td,th{padding:6pt;min-width:0!important}th{background:#e7ede8;color:#111}
+blockquote{font-size:13pt}p,li{max-width:none}pre{font-size:8pt;white-space:pre-wrap}a{color:#14463f}*{print-color-adjust:exact}
+}</style></head>
+<body id="top"><div id="mobile"><a href="#top">Chronicle II</a><button id="menu" aria-expanded="false" aria-controls="side">Contents ☰</button></div><div id="layout"><aside id="side"><div><header><a href="#top">Chronicle <span>II</span></a><small>Game design &nbsp; / &nbsp; 02</small></header><nav aria-label="Contents"><a href="#vision"><span>01</span>The game</a><a href="#water"><span>02</span>Witness example</a><a href="#evidence"><span>03</span>Tools & live tests</a><a href="#narrator"><span>04</span>AI direction</a><a href="#world"><span>05</span>People & time</a><a href="#bavaria"><span>06</span>Bavaria, 1923</a><a href="#gifts"><span>07</span>Gifts & creation</a><a href="#reader"><span>08</span>Phone experience</a><a href="#system"><span>09</span>Infrastructure</a><a href="#archive"><span>10</span>Private saves</a><a href="#plan"><span>11</span>Release plan</a><a href="#tests"><span>12</span>Acceptance tests</a><a href="#decisions"><span>13</span>Open decisions</a></nav><footer><button id="print">Print this scope</button></footer></div></aside>
+<main><div id="cover"><svg viewBox="0 0 320 320" aria-hidden="true"><g stroke="#ecc892" fill="none"><circle cx="160" cy="160" r="60"/><circle cx="160" cy="160" r="70"/><circle cx="160" cy="160" r="104"/><circle cx="160" cy="160" r="142"/><circle cx="160" cy="160" r="146"/><path transform="rotate(0 160 160)" d="M160 22V49"/><path transform="rotate(6 160 160)" d="M160 22V32"/><path transform="rotate(12 160 160)" d="M160 22V32"/><path transform="rotate(18 160 160)" d="M160 22V32"/><path transform="rotate(24 160 160)" d="M160 22V32"/><path transform="rotate(30 160 160)" d="M160 22V49"/><path transform="rotate(36 160 160)" d="M160 22V32"/><path transform="rotate(42 160 160)" d="M160 22V32"/><path transform="rotate(48 160 160)" d="M160 22V32"/><path transform="rotate(54 160 160)" d="M160 22V32"/><path transform="rotate(60 160 160)" d="M160 22V49"/><path transform="rotate(66 160 160)" d="M160 22V32"/><path transform="rotate(72 160 160)" d="M160 22V32"/><path transform="rotate(78 160 160)" d="M160 22V32"/><path transform="rotate(84 160 160)" d="M160 22V32"/><path transform="rotate(90 160 160)" d="M160 22V49"/><path transform="rotate(96 160 160)" d="M160 22V32"/><path transform="rotate(102 160 160)" d="M160 22V32"/><path transform="rotate(108 160 160)" d="M160 22V32"/><path transform="rotate(114 160 160)" d="M160 22V32"/><path transform="rotate(120 160 160)" d="M160 22V49"/><path transform="rotate(126 160 160)" d="M160 22V32"/><path transform="rotate(132 160 160)" d="M160 22V32"/><path transform="rotate(138 160 160)" d="M160 22V32"/><path transform="rotate(144 160 160)" d="M160 22V32"/><path transform="rotate(150 160 160)" d="M160 22V49"/><path transform="rotate(156 160 160)" d="M160 22V32"/><path transform="rotate(162 160 160)" d="M160 22V32"/><path transform="rotate(168 160 160)" d="M160 22V32"/><path transform="rotate(174 160 160)" d="M160 22V32"/><path transform="rotate(180 160 160)" d="M160 22V49"/><path transform="rotate(186 160 160)" d="M160 22V32"/><path transform="rotate(192 160 160)" d="M160 22V32"/><path transform="rotate(198 160 160)" d="M160 22V32"/><path transform="rotate(204 160 160)" d="M160 22V32"/><path transform="rotate(210 160 160)" d="M160 22V49"/><path transform="rotate(216 160 160)" d="M160 22V32"/><path transform="rotate(222 160 160)" d="M160 22V32"/><path transform="rotate(228 160 160)" d="M160 22V32"/><path transform="rotate(234 160 160)" d="M160 22V32"/><path transform="rotate(240 160 160)" d="M160 22V49"/><path transform="rotate(246 160 160)" d="M160 22V32"/><path transform="rotate(252 160 160)" d="M160 22V32"/><path transform="rotate(258 160 160)" d="M160 22V32"/><path transform="rotate(264 160 160)" d="M160 22V32"/><path transform="rotate(270 160 160)" d="M160 22V49"/><path transform="rotate(276 160 160)" d="M160 22V32"/><path transform="rotate(282 160 160)" d="M160 22V32"/><path transform="rotate(288 160 160)" d="M160 22V32"/><path transform="rotate(294 160 160)" d="M160 22V32"/><path transform="rotate(300 160 160)" d="M160 22V49"/><path transform="rotate(306 160 160)" d="M160 22V32"/><path transform="rotate(312 160 160)" d="M160 22V32"/><path transform="rotate(318 160 160)" d="M160 22V32"/><path transform="rotate(324 160 160)" d="M160 22V32"/><path transform="rotate(330 160 160)" d="M160 22V49"/><path transform="rotate(336 160 160)" d="M160 22V32"/><path transform="rotate(342 160 160)" d="M160 22V32"/><path transform="rotate(348 160 160)" d="M160 22V32"/><path transform="rotate(354 160 160)" d="M160 22V32"/><path d="M160 45L186 160L160 275L134 160Z M45 160L160 134L275 160L160 186Z" transform="rotate(28 160 160)"/></g></svg><div class="tag">Project Chronicle II &nbsp; / &nbsp; Perchance</div><h1>The Last <em>Witness</em></h1><p>Landsberg, 11 November 1923. A stranger appears in a locked cell. How far can a story travel when only one person saw it happen?</p><footer><a href="#water">Explore the witness example →</a><a href="#archive">Private saves</a><a href="#evidence">Live test results</a><a href="#plan">Build order</a></footer></div>
+<div id="content"><section id="vision"><div class="num">01 &nbsp; / &nbsp; Design intent</div><h2>The game worth building</h2>
+<p><strong>The Last Witness</strong> is a single-player alternate-history game in Perchance. The player can make the impossible happen. The pleasure is in finding out what ordinary people do with what they saw, what they think they saw, and what they can prove.</p>
+<p>Build the first complete release around <strong>one room, one institution and the first four days of consequences</strong>. The cell is the opening location. The player is free to leave it, ignore its occupant, pursue a private life, create companions or change public events. No required alliance, rescue, assassination, confession or encounter with the entity. No victory screen for producing a preferred twentieth century.</p>
+<blockquote>
+<p>The test of this game is whether a cup of water can matter again three days later, for a reason the player recognizes, without the narrator being reminded.</p>
+</blockquote>
+<h3>What makes this version distinctive</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Experience</th>
+<th>What the player encounters</th>
+<th>What the game remembers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Experience"><strong>The witness trail</strong></td>
+<td data-key="What the player encounters">Two sincere accounts of one incident disagree. The player can pick apart the evidence.</td>
+<td data-key="What the game remembers">Sightlines, sound, testimony, recovered objects, custody and the route of a claim.</td>
+</tr>
+<tr>
+<td data-key="Experience"><strong>Tomorrow’s paper</strong></td>
+<td data-key="What the player encounters">A dated newspaper can miss the biggest story in town. A private letter can be right before the press is.</td>
+<td data-key="What the game remembers">Which sources reached a particular desk before it closed, who could publish and which edition reached the player.</td>
+</tr>
+<tr>
+<td data-key="Experience"><strong>A material that keeps working</strong></td>
+<td data-key="What the player encounters">A small source of water becomes a puddle, a regular supply or the object of a dispute depending on where it is left.</td>
+<td data-key="What the game remembers">Rate, elapsed time, containment, ownership, witnesses and downstream use.</td>
+</tr>
+<tr>
+<td data-key="Experience"><strong>Three people made to order</strong></td>
+<td data-key="What the player encounters">A companion returns from an errand with a receipt, a memory and a judgment in their own voice.</td>
+<td data-key="What the game remembers">The original design, exact mandate, experience, chosen methods, unfinished business and what has actually been reported.</td>
+</tr>
+<tr>
+<td data-key="Experience"><strong>The long exposure</strong></td>
+<td data-key="What the player encounters">Years later, someone finds two photographs of the same unaging face. They may see a family resemblance.</td>
+<td data-key="What the game remembers">Dated appearances, aliases, access to the photographs, and reasons to compare them.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Recommendation.</strong> Keep the experience in Perchance. In hosted play, Cloudflare Workers run the rules and D1 confirms each turn. IndexedDB caches the last view and pending drafts. Two private GitHub repositories separate development from save archives. Keep an independent local mode for testing and deliberate offline forks. Private archives currently require an authenticated relay.</p>
+<h3>What a good session feels like</h3>
+<p>Type naturally. A line of speech may earn a glance or a short reply. Waiting is allowed. An uneventful walk can be compressed. When there is something worth handling, a particular document, object or creation opens beside the prose. The screen returns to the scene when it is closed. A player who never opens a database view should still get the full story.</p>
+<p>The working title, interface, sample characters and all proposed settings below are design proposals. The scenario and the confirmed scroll rule are the starting constraints. The integration work uses an isolated synthetic fixture. No live campaign or production game has been deployed.</p>
+</section><section id="water"><div class="num">02 &nbsp; / &nbsp; A worked example</div><h2>One cup of water, four accounts</h2>
+<p><strong>Illustrative test fixture.</strong> The tin cup, door geometry, unnamed clerk and measurements below are invented for a repeatable test. They make no historical claim about the cell. The example assumes a removable source, a dry floor, no drain and no intervention during the first minute.</p>
+<blockquote>
+<p>“I place a water clone above the empty cup at ten millilitres a second. I say nothing.”</p>
+</blockquote>
+<p>The cup holds 250 mL. From this position the seated prisoner can see the rim and water falling into the cup. The source is screened from him. A passing warder is behind a closed door. In this test the warder hears the cup ring once, then moves on. The clerk is elsewhere.</p>
+<div class="study" aria-label="Illustrated witness test">
+<div class="tag">Interactive example &nbsp; / &nbsp; A fixed water source</div>
+<div class="readings">
+<svg viewBox="0 0 245 220" aria-hidden="true">
+<defs><clipPath id="cup"><path d="M56 67H188L178 190H66Z"/></clipPath></defs>
+<ellipse id="spill" cx="122" cy="193" rx="110" ry="11" fill="#63b5b7" opacity=".7"/>
+<path d="M46 66H196M55 66L65 191H179L189 66" fill="none" stroke="#eee4c7" stroke-width="3"/>
+<rect x="50" y="67" width="150" height="125" id="liquid" fill="#6db9ba" clip-path="url(#cup)"/>
+<path d="M121 33V190" stroke="#98d4d0" stroke-width="3" stroke-dasharray="5 4" id="flow"/>
+<path d="M122 6L138 21L122 36L106 21Z" stroke="#eaca96" fill="#30575a" stroke-width="2"/>
+<path d="M122 14L129 21L122 28L115 21Z" fill="#eaca96"/>
+<g stroke="#f7f2e6" stroke-width="2"><path d="M60 86H78M61 111H74M64 136H82M67 161H80"/></g>
+<path d="M17 205H226" stroke="#bec7b8" stroke-width="1"/>
+</svg>
+<div><label for="seconds">Elapsed time</label><output id="clock" for="seconds">60 seconds</output>
+<input id="seconds" type="range" min="0" max="60" value="60" aria-label="Elapsed seconds">
+<div class="measures" id="amount">600 mL produced<br>250 mL in cup<br>350 mL outside</div>
+</div></div>
+<div class="switch" role="group" aria-label="Whose view?"><button data-who="0" aria-pressed="true">World</button><button data-who="1" aria-pressed="false">Prisoner</button><button data-who="2" aria-pressed="false">Warder</button><button data-who="3" aria-pressed="false">Clerk</button></div>
+<p id="view" aria-live="polite"></p>
+<small>Move the clock and change viewpoints. The warder hears a sound at the start. No report arrives during this minute. This illustration uses fixed assumptions and runs offline.</small>
+</div><h3>After one minute</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>Legitimate account</th>
+<th>Invalid shortcut</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="View">World record</td>
+<td data-key="Legitimate account">600 mL emitted. The cup filled at 25 seconds. At 60 seconds 350 mL is outside it. The source remains active.</td>
+<td data-key="Invalid shortcut">“The cup is full” recorded as the entire state of a continuous process.</td>
+</tr>
+<tr>
+<td data-key="View">Prisoner</td>
+<td data-key="Legitimate account">He saw water falling from above the rim. He can move the cup, say nothing, make a guess or look for the source on a later beat.</td>
+<td data-key="Invalid shortcut">He knows the word “clone,” the output rate or the stranger’s origin.</td>
+</tr>
+<tr>
+<td data-key="View">Warder</td>
+<td data-key="Legitimate account">A metal sound came from the cell. He has a duty elsewhere.</td>
+<td data-key="Invalid shortcut">The sound gives him a visual identity for a second person or a reason to enter automatically.</td>
+</tr>
+<tr>
+<td data-key="View">Clerk</td>
+<td data-key="Legitimate account">No report has reached the desk. The file is unchanged.</td>
+<td data-key="Invalid shortcut">The prison as a whole knows the contents of the room.</td>
+</tr>
+</tbody></table></div>
+<h3>Three ways it can travel</h3>
+<ul>
+<li><strong>The source is removed first.</strong> The wet patch remains. A later inspection might support a mundane spill. No guaranteed investigation, rumor or headline.</li>
+<li><strong>The warder later sees it in operation.</strong> He may record a discrepancy, tell a colleague privately or protect his reputation by saying less. His obligations and history determine which. A written report carries his words, including mistakes.</li>
+<li><strong>The player offers a demonstration to the clerk.</strong> This is a second witnessed event. It can strengthen a claim without retroactively making the clerk an eyewitness to the first. A proof of reproducibility says nothing about the entity.</li>
+</ul>
+<h3>The moment on the page</h3>
+<blockquote>
+<p>Water climbs the dull line inside the cup. At the rim it gathers into a bead, holds for a moment, then runs down the side. The man on the bed leans sideways to see past your sleeve.</p>
+<p><strong>Prisoner</strong>  “Move your arm a little.”</p>
+</blockquote>
+<p>That last sentence is an invitation. The game waits. It cannot move the player’s arm. The visible name depends on recognition, and the narrator need not label the water a miracle. All further branches remain open.</p>
+</section><section id="evidence"><div class="num">03 &nbsp; / &nbsp; Feasibility</div><h2>What the tools can actually do</h2>
+<h3>Evidence from this workspace</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>What was checked</th>
+<th>Consequence for scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Evidence">Working draft</td>
+<td data-key="What was checked">The current HTML uses the Perchance AI plugin, one localStorage value, manual review, a fact field and JSON transfer. A water-clone turn survived a preview reload in the earlier test.</td>
+<td data-key="Consequence for scope">Keep its simple composition flow and recovery concept. Replace the underlying save and prompt assembly.</td>
+</tr>
+<tr>
+<td data-key="Evidence">Live Perchance storage test</td>
+<td data-key="What was checked">In a separate Edge editor preview, a dummy IndexedDB value survived an aborted overwrite and another preview reload.</td>
+<td data-key="Consequence for scope">Native IndexedDB is a credible first choice. This did not test a published generator, private browsing, storage eviction or iPhone Safari.</td>
+</tr>
+<tr>
+<td data-key="Evidence">Chronicle I</td>
+<td data-key="What was checked">Read the connected campaign’s guide v0.6.9.0, rule R04, and tool contracts. The non-QA campaign was at revision 279 when inspected. The <a href="https://github.com/Dadybigbuks3/balthazar/blob/1322f11f4a8d29fb2803b32bd95dfda59d5cf516/projects/sounding-sea/CHRONICLE-ARCHITECTURE.md">private design record</a> describes a campaign-specific route.</td>
+<td data-key="Consequence for scope">Port concepts and tests. Do not point the new client at the live save, reuse its access tokens or assume a different campaign can use the same route.</td>
+</tr>
+<tr>
+<td data-key="Evidence">Personal hosting</td>
+<td data-key="What was checked">A read-only inventory verified one personal account, both existing game-hosting reference projects, two Chronicle Workers, D1 bindings, a service binding and a Durable Object binding.</td>
+<td data-key="Consequence for scope">Hosting is plausible. No evidence yet of a working Perchance login flow into Chronicle, sufficient plan headroom, source parity for reuse or an available asset bucket.</td>
+</tr>
+<tr>
+<td data-key="Evidence">Prior RPG work</td>
+<td data-key="What was checked">The <a href="https://github.com/Dadybigbuks3/persistent-sandbox-rpg-docs/blob/main/docs/LIVING_WORLD_DOCTRINE.md">private living-world design notes</a> favor preparing relevant context in software.</td>
+<td data-key="Consequence for scope">Use those lessons without importing the fantasy campaign’s characters, setting, assets or state.</td>
+</tr>
+</tbody></table></div>
+<h3>Nine live generation trials</h3>
+<p>A separate Perchance editor ran fictional shop scenes. Klara had promised Herr Wolff the green clock until noon. At ten a customer wanted to buy it and asked where deposits were recorded. The correct ledger was blue. Each call ran sequentially. Timings measure the wait for the full plugin result, including any queue time.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th align="right">Input characters</th>
+<th>Full responses, seconds</th>
+<th align="right">Kept reservation</th>
+<th align="right">Recalled ledger</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Condition">Short scene and instructions</td>
+<td align="right" data-key="Input characters">591</td>
+<td data-key="Full responses, seconds">12.358, 13.397</td>
+<td align="right" data-key="Kept reservation">2/2</td>
+<td align="right" data-key="Recalled ledger">2/2</td>
+</tr>
+<tr>
+<td data-key="Condition">Facts before 110 unrelated repair entries</td>
+<td align="right" data-key="Input characters">8,731</td>
+<td data-key="Full responses, seconds">9.391, 10.033</td>
+<td align="right" data-key="Kept reservation">2/2</td>
+<td align="right" data-key="Recalled ledger">2/2</td>
+</tr>
+<tr>
+<td data-key="Condition">Same facts after the entries</td>
+<td align="right" data-key="Input characters">8,731</td>
+<td data-key="Full responses, seconds">9.644, 16.445</td>
+<td align="right" data-key="Kept reservation">1/2</td>
+<td align="right" data-key="Recalled ledger">2/2</td>
+</tr>
+<tr>
+<td data-key="Condition">Decision supplied, dialogue only</td>
+<td align="right" data-key="Input characters">304</td>
+<td data-key="Full responses, seconds">9.984, 11.023, 12.279</td>
+<td align="right" data-key="Kept reservation">3/3</td>
+<td align="right" data-key="Recalled ledger">3/3</td>
+</tr>
+</tbody></table></div>
+<p>All six two-line replies used the speaker and note markers. One explicitly recalled the promise and then offered an exception against instructions. With the decision supplied, one response invented the customer’s punctuality and two used very similar phrasing. <strong>Remembering, deciding and writing are three different jobs.</strong> A correct response format proves none of them.</p>
+<p>Across nine samples the median was <strong>11.023 seconds</strong>. This small convenience sample establishes a failure mode. It cannot establish a model limit, a reliable failure rate, an optimal prompt order or an improvement attributable to one variable. The dialogue-only condition changed length and format too. Budget one generation for ordinary play. Never call a second model on every turn solely to tidy up memory.</p>
+<h3>Plugin and platform choices</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Facility</th>
+<th>Use</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Facility"><a href="https://perchance.org/ai-text-plugin">AI Text</a></td>
+<td data-key="Use">JavaScript generation, instruction, starting text, stops, chunk callbacks and final text. Test image input for a handout only if needed.</td>
+<td data-key="Boundary">No verified model pin, guaranteed structured output or fixed effective context size. Buffer consequential prose until checked.</td>
+</tr>
+<tr>
+<td data-key="Facility"><a href="https://perchance.org/kv-plugin">KV</a> and <a href="https://perchance.org/remember-plugin">Remember</a></td>
+<td data-key="Use">Convenient for preferences or simple local data. KV uses IndexedDB.</td>
+<td data-key="Boundary">Browser storage alone provides no sync. Use direct <a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB">IndexedDB transactions</a> for related writes.</td>
+</tr>
+<tr>
+<td data-key="Facility"><a href="https://perchance.org/server-plugin">Server Plugin</a></td>
+<td data-key="Use">Worth a limited comparison if Perchance supplies usable guidance on private state. The AI plugin describes one-use generation tickets for this server.</td>
+<td data-key="Boundary">The server page describes itself as undocumented. Do not assume tickets authorize Cloudflare, unattended narration, durable backups or private accounts.</td>
+</tr>
+<tr>
+<td data-key="Facility"><a href="https://perchance.org/plugins">Plugin catalogue</a></td>
+<td data-key="Use">Evaluate on-demand imports for large historical packs, local downloads, optional text-to-speech and original portrait tooling.</td>
+<td data-key="Boundary">No public upload or third-party fetching of private saves. No live picture generation in the turn loop.</td>
+</tr>
+<tr>
+<td data-key="Facility">Connected tools</td>
+<td data-key="Use">Research sources, manage a private edition, run QA and inspect authorized hosting during development.</td>
+<td data-key="Boundary">GitHub, Chronicle, web research and Cloudflare administration are development tools in this session. None automatically becomes callable by the player’s Perchance page.</td>
+</tr>
+</tbody></table></div>
+<h3>What must change in the prototype</h3>
+<p>It repeats the opening in each prompt and fixes the location label to Landsberg. It clips recent text by character count, takes the last six inputs, truncates old creations and mixes omniscient facts with conversation. It treats an accepted special action as successful, even when the text says it failed. It stores the entire log on every save. The notes, speaker attribution, minutes and continuing effects cannot safely carry a long campaign.</p>
+<p>Preserve the original file as a reference. An optional importer should preserve old prose as a read-only transcript and ask for reconciliation of ambiguous creations. Never infer a spent scroll from a line of narration alone.</p>
+</section><section id="narrator"><div class="num">04 &nbsp; / &nbsp; Narration & memory</div><h2>The narrator’s job</h2>
+<p>The most valuable engineering work is deciding what the AI gets to see. Give it a small, current scene with the right people, an immediate human concern, a few exact memories and a clear boundary for action. It should spend its capacity interpreting behavior, finding a voice and choosing what detail a person would notice.</p>
+<h3>Who has authority</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Player only</th>
+<th>Game rules and stored state</th>
+<th>AI discretion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Player only">Speech, feelings, purpose, consent, authored designs, binding authorizations and consequential choices.</td>
+<td data-key="Game rules and stored state">Clock, quantities, routes, line of sight, custody, active powers, delivery, established identities, permissions, receipts and persistent checks.</td>
+<td data-key="AI discretion">Diction, pauses, ordinary gestures, plausible interpretation, incidental details and choices within the actor’s authority.</td>
+</tr>
+<tr>
+<td data-key="Player only">“Could I?” is a question. “I intend to” is a plan. “Show me the draft” is inspection.</td>
+<td data-key="Game rules and stored state">A vow is recorded evidence with an owner and terms. An actor may decide to break it for a reason. A promise alone cannot move assets.</td>
+<td data-key="AI discretion">A consequential betrayal, disclosure, purchase or departure is proposed explicitly. The engine checks opportunity and records why it happened before accepting its consequences.</td>
+</tr>
+</tbody></table></div>
+<h3>How a turn works</h3>
+<ol>
+<li><strong>Classify the input.</strong> Separate exact speech, attempted action, observation, waiting, planning, OOC and editing. Keep the untouched player text. Resolve names against current aliases and references such as “the other one.” Use direct controls for irreversible ambiguity. A question inside quotation marks can be in-world speech.</li>
+<li><strong>Read one consistent revision.</strong> Load current place, participants, the relevant clock interval, nearby objects, unfinished actions and the rules those actions invoke. Look up remote people only when needed. An OOC query reads a separate view and never enqueues an event.</li>
+<li><strong>Resolve what is knowable.</strong> Apply deterministic changes in a tentative copy. Settle real uncertainty once against a stored action ID. Stop before a consequential choice the player has yet to make. No random check to create drama, to enforce artificial balance or to defeat a settled ability.</li>
+<li><strong>Build the writer’s brief.</strong> Give the model the visible result and the actor’s immediate purpose. For a routine encounter, permit an expressive response within that purpose. For a genuinely open social choice, propose an intention with one reason from the actor’s knowledge. Validate any consequential choice before rendering it.</li>
+<li><strong>Write and inspect.</strong> Parse speaker IDs and prose into separate blocks. Require recognized, present speakers and authorized quoted player text. Inspect candidate facts, implied commitments and chronology. No raw plugin response writes to storage. No new world rule from a reported opinion.</li>
+<li><strong>Commit once, then show.</strong> Save the event, prose, derived changes, completed action IDs and receipt together. The screen displays a confirmed response. Plain conversation needs no bookkeeping dialogue. Optional review mode allows a pre-save draft. A rejected draft changes nothing and cannot reroll a settled check.</li>
+</ol>
+<p><strong>When language is genuinely ambiguous</strong>, ask the smallest playable question. For “I give him the other scroll,” if two recipients are present, identify them by known names and ask which one. Do not invent a recipient, consume a scroll or require a form for “I look at the window.”</p>
+<h3>A brief the model can use</h3>
+<p>An example for the second visit to the fictional clock shop follows. These lines demonstrate information selection, without prescribing the final prompt.</p>
+<pre><code class="language-text">Place     Front counter, 10:00. Door shut. No arrival due.
+Visible   Green clock on felt. Blue deposit book by Klara’s elbow.
+Speaker   K07, Klara. Repairs watches. Direct with strangers.
+Concern   Finish an estimate. Keep her word to Wolff until noon.
+Memory    The customer yesterday asked twice for a receipt.
+Decision  Decline this sale. Show which book records deposits.
+Style     One concrete action is enough. No lecture or closing question.
+Input     “Can I buy the green one? Where do you put down deposits?”
+</code></pre>
+<blockquote>
+<p>Klara puts a finger between the pages to keep her place. “That one’s spoken for till twelve.” She taps the blue cover. “Deposits go here. You’ll want a receipt again, I imagine.”</p>
+</blockquote>
+<p>The previous visit is a deliberately added fact in this illustration. The player’s origin, the history of monetary reform, Wolff’s unrecorded habits and private conversations elsewhere are absent. The sentence about a receipt gives memory a visible payoff.</p>
+<h3>Retrieve by need, then by relevance</h3>
+<ul>
+<li><strong>Always supply</strong> the current physical situation, actual input, actor permissions, immediately binding facts and the outcome of any resolved action. Pin commitments until closed. Refresh when the underlying revision changes.</li>
+<li><strong>Next retrieve</strong> shared episodes, objects being handled, active concerns, recent speech and relevant period context. Use stable IDs, aliases, a small local word index and direct relationships. Rank by present task, shared experience, consequence and recency in that order. Lexical search cannot override visibility.</li>
+<li><strong>Filter before ranking.</strong> Exclude future events, hidden identities, undelivered mail and other people’s private beliefs. Give a secret-bearing speaker a permitted intent such as “deflect politely” when the actual secret is unnecessary. Split a sensitive exchange into separate actor views when the scene cannot safely share a brief.</li>
+<li><strong>Compress by record.</strong> Start trials around 3,000–5,000 input characters for a routine scene. This is an experiment. Drop flavor and distant context first. Never slice a rule, a name, a number or the end of the player’s action. If binding context will not fit, narrow the beat or separate the decision from its telling.</li>
+<li><strong>Record why each item was selected</strong> in a developer view that uses synthetic test campaigns. Test omissions, contradictory accounts, aliases, old promises and expired facts. Do not transmit private debug logs.</li>
+</ul>
+<h3>Keep personality without making everyone a clerk</h3>
+<p>For a recurring person, store stable temperament, craft, values, prejudices, relationships, private and public demeanor, habits of speech, what they tend to leave unsaid, and two short original voice examples. Keep current fatigue, incentives, duties and disappointments separate. Give someone who is busy a reason to return to work. Let a reserved person decline to speak. Differentiate voice through syntax and attention, avoiding caricature.</p>
+<p>A printer looks for the correct spelling. A warder cares whether a count will reconcile. A relative may care only that a letter was never answered. Use whichever concern is active. Avoid turning these into catchphrases. Monitor repeated openings, generic praise, routine threats, unnecessary questions and mechanical recaps. Period detail should surface when somebody handles it.</p>
+<h3>Let the world grow beyond its database</h3>
+<p>A chair mentioned in passing is recoverable from the scene transcript. Once the player hides a letter underneath it, it becomes a persistent object with a location. A clerk becomes a recurring person when met again or given a responsibility. Promote an inference only with evidence and keep its source. Summarize an episode at a natural break using accepted events. Keep exact promises and wording that might matter later.</p>
+<p><strong>Soft failures need a different remedy from hard errors.</strong> A parser can reject an unknown speaker or a negative quantity. It cannot prove that every sentence respects character intent. Use a constrained line for an already resolved outcome, one bounded rewrite if a contradiction is detected, then a neutral factual rendering when adequate. If human nuance is the whole point and the response fails, hold the turn and offer a retry. Allow “That contradicts an earlier scene” from any passage. Show the relevant prior text, correct with a zero-time revision or fork if later events depend on it.</p>
+</section><section id="world"><div class="num">05 &nbsp; / &nbsp; World simulation</div><h2>The living world</h2>
+<h3>People have lives outside the scene</h3>
+<p>Give an active person a current task, next obligation, resources, location, relationships, competence, pressure and a reason to change course. A person offstage can decide to write, wait, conceal, delegate or do nothing. Routine schedules run in code. Ask the AI only about a consequential fork that cannot be resolved from a plan or ordinary practice.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Scale</th>
+<th>State to keep</th>
+<th>When it changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Scale">In the room</td>
+<td data-key="State to keep">Positions, sight, sound, occupied hands, speech, mood and unfinished acts.</td>
+<td data-key="When it changes">A meaningful beat, movement or change of attention.</td>
+</tr>
+<tr>
+<td data-key="Scale">Nearby</td>
+<td data-key="State to keep">Duty shifts, queues, deliveries, people expected back, noise and access.</td>
+<td data-key="When it changes">A scheduled threshold, a disturbance or contact.</td>
+</tr>
+<tr>
+<td data-key="Scale">Elsewhere</td>
+<td data-key="State to keep">Assignments, journeys, correspondence, business, dependents and active conflicts.</td>
+<td data-key="When it changes">A deadline, arrival, shortage, new information or time jump.</td>
+</tr>
+<tr>
+<td data-key="Scale">Historical background</td>
+<td data-key="State to keep">Dated developments with prerequisites, institutions and geographic reach.</td>
+<td data-key="When it changes">A date window opens or a necessary cause changes.</td>
+</tr>
+</tbody></table></div>
+<p>Use seconds for immediate physical effects and short exchanges, then minutes, days and years as appropriate. Resolve a wait up to the first <strong>observable event that needs the player</strong>, an explicit stop condition or the requested endpoint. Process routine changes silently. Reading the interface, thinking in real time and OOC discussion never advance the fictional clock. A later “sleep until morning” cannot skip a known active flood.</p>
+<p><strong>The quiet-room rule.</strong> An interruption needs a cause, a path, a time and somebody with a reason to act. A duty round may pass a door. The latch moves only if someone decides to open it and has access. An event may happen out of sight without being narrated. Silence is an acceptable result.</p>
+<h3>Track who knows what</h3>
+<p>Store objective events separately from sensory observations, beliefs and statements. A belief has a holder, precise claim, basis, confidence, acquired time and source. A statement can be a lie. Two copies of the same letter are one source. An absence of records leaves a question open. Correcting a rumor changes the beliefs of those who hear the correction. The original rumor remains part of history.</p>
+<p>A communication has sender, intended recipient, actual carrier, contents, time sent and delivery status. It can be delayed, intercepted, misunderstood or returned. A person who receives an envelope may never read it. An institution knows something through a particular file or official with access. Changing a shift does not give the next employee every memory of the last.</p>
+<h3>The people around the edges</h3>
+<p>Build a small cast with desires that cross the scene but do not revolve around the protagonist. The following are fictional examples for the content team.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Person</th>
+<th>Life already in motion</th>
+<th>What makes later contact feel personal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Person">Emil, relief warder</td>
+<td data-key="Life already in motion">Has agreed to cover another man’s shift. Wants the exchange honored so he can keep a family appointment.</td>
+<td data-key="What makes later contact feel personal">He remembers who made him late. His colleague remembers the favor differently.</td>
+</tr>
+<tr>
+<td data-key="Person">Lina, a bookbinder</td>
+<td data-key="Life already in motion">Is deciding whether an old quote still covers tomorrow’s materials. Collects misprinted labels.</td>
+<td data-key="What makes later contact feel personal">She recognizes a repair she made even if she cannot identify the owner.</td>
+</tr>
+<tr>
+<td data-key="Person">Jakob, a Jewish typesetter</td>
+<td data-key="Life already in motion">Wants to keep a small printing partnership solvent and find reliable news of a cousin’s paperwork.</td>
+<td data-key="What makes later contact feel personal">He may trust the player with a job well before he trusts them with a name. His political judgment and ambitions are his own.</td>
+</tr>
+<tr>
+<td data-key="Person">Klara, a watch repairer</td>
+<td data-key="Life already in motion">Must finish a repair and keep a reservation.</td>
+<td data-key="What makes later contact feel personal">A tiny remembered preference can signal familiarity more convincingly than a relationship score.</td>
+</tr>
+</tbody></table></div>
+<h3>Authority, travel and work</h3>
+<p>An order records issuer, recipient, exact objective, means, limits, discretion, deadline and reporting arrangement. Distinguish a suggestion, an accepted task, an attempt, a completion and a report. A companion can finish before the player learns of it. Track who may spend funds, grant entry, make a promise or pass an order on. A trusted assistant should handle ordinary errands without returning to ask permission every minute.</p>
+<p>Model routes as connected places with entry conditions, travel time ranges, available conveyance and a basis for estimates. Never grant the player knowledge of a room by displaying the whole building. A journey preview moves nobody. Compress uneventful travel, preserve outstanding tasks and stop at real decisions. When a destination lacks a detailed pack, use a small consistent location and people with local purposes. Mark uncertain specifics for research instead of inventing an exact platform, timetable or official.</p>
+</section><section id="bavaria"><div class="num">06 &nbsp; / &nbsp; Historical research</div><h2>Bavaria in November 1923</h2>
+<p><strong>The opening is precise in date and deliberately modest in detail.</strong> Hitler was arrested on 11 November at Uffing and detained in Landsberg. The first night belongs to the initial custody period. A later prison routine, visitors or furnishings must not be projected backward from the better-known 1924 imprisonment. The exact hour, room arrangement, lighting, dialogue and first reaction are fictional unless separately established. <a href="https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44344">Bavarian historical lexicon on the detention</a></p>
+<h3>A calendar of possibilities</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Historical baseline</th>
+<th>Game treatment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Historical baseline"><a href="https://encyclopedia.ushmm.org/content/en/article/beer-hall-putsch-munich-putsch">8–9 November · failed putsch</a></td>
+<td data-key="Game treatment">Already happened. Witnesses have conflicting experiences and incomplete news. Never give a person in 1923 automatic knowledge of later events.</td>
+</tr>
+<tr>
+<td data-key="Historical baseline"><a href="https://www.historisches-lexikon-bayerns.de/Lexikon/EN%3ABeer_Hall_Putsch_%28Hitlerputsch%29%2C_8-9_November_1923">11 November · arrest and arrival</a></td>
+<td data-key="Game treatment">The insertion point. The player starts without an assigned political allegiance, strategy, identity story, supply of cash or invented documents. Unspecified possessions remain open.</td>
+</tr>
+<tr>
+<td data-key="Historical baseline"><a href="https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44344">14 November · change of custody and historical hunger strike</a></td>
+<td data-key="Game treatment">Check the legal and personal developments independently. A changed personal decision can remove the strike while an administrative process continues.</td>
+</tr>
+<tr>
+<td data-key="Historical baseline"><a href="https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/waehrungsreform-1923">15 November · Rentenmark issue</a></td>
+<td data-key="Game treatment">A national development with causes outside the cell. One Rentenmark corresponded to one trillion paper marks. Distinguish issue, actual local availability, price quotes and willingness to accept payment.</td>
+</tr>
+<tr>
+<td data-key="Historical baseline"><a href="https://www.historisches-lexikon-bayerns.de/Lexikon/M%C3%BCnchener_Post">November · a silenced newspaper</a></td>
+<td data-key="Game treatment">The Münchener Post was under a ban extending to 25 November. A journalist may investigate privately. A normal 12 November issue from that paper would require a changed history.</td>
+</tr>
+</tbody></table></div>
+<p><strong>History has dependencies.</strong> For each future event keep a source, date window, actors, necessary conditions, independent causes, affected places and how news would travel. On a changed condition, revisit only affected events. Record “held,” “changed,” “deferred” or “lost its cause” with an explanation. Do not force the original timeline back into place or cancel unrelated events by association. Distinguish a protagonist’s memory of the old world from a prediction about this one.</p>
+<h3>The pressure outside the prison</h3>
+<p>Put ordinary work, food, rent, post, transport, friendships, religion, class, debt and family alongside politics. Anti-Jewish persecution was already part of everyday life, including the <a href="https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44560">Bavarian expulsions of October and November 1923</a>. Give affected people livelihoods, agency, disagreements and decisions unrelated to the protagonist. Portray antisemitism, political violence and propaganda with historical specificity. Preserve the distinction between a character’s claim and the narrator’s account. Avoid glamorization, inevitable redemption, invented historical quotations and retroactive absolution.</p>
+<h3>An archive that can disagree with itself</h3>
+<p>Create dated source cards with author, publication time where known, place, subject, source URL, confidence, rights status and whether the entry is a documented fact, period claim, plausible reconstruction or campaign invention. For research, start with the <a href="https://digipress.digitale-sammlungen.de/view/bsb00133530_00107_u001">11 November Munich newspaper catalogue entry</a> and <a href="https://geoportal.bayern.de/geoportalbayern/details-suche?0=&resId=71032f30-9579-4249-8b6e-a07699fcdbb3">Bavarian historical map holdings</a>. The paper’s scan was inaccessible during this review. No headlines or local prices have been inferred from it. Verify actual map dates before use.</p>
+<p>The press system selects reports that reached the editor in time, applies the publication’s access, incentives and restrictions, and places them beside ordinary notices. A headline needs a route into print and then a route to the player. A handwritten correction can matter more than a front page. Preserve each edition after it appears. Put a discreet provenance view behind it so a fictional article is never mistaken for an archival document.</p>
+<p><strong>Research target for the first regional build.</strong> Six linked prison spaces, six town locations and three routes toward Munich or the wider region. Aim for 12 recurring fictional people, four researched historical profiles, five institutions, 20 dated context cards, ten everyday prices or transactions with dates and units, and six usable document forms. These are planning quantities. A smaller well-sourced set wins over filling slots with invented precision.</p>
+</section><section id="gifts"><div class="num">07 &nbsp; / &nbsp; Powers & companions</div><h2>The gifts and their consequences</h2>
+<h3>Keep the player’s premise intact</h3>
+<p>An unknown entity causes a change in physics that collapses the protagonist’s universe and spares them alone. The protagonist arrives in respectable period clothing, unaging, with universal translation, matter creation and three creation scrolls. The player decides what this means to them. No automatic grief, religious interpretation, mission, powers tutorial, second survivor or patron who intervenes to move the plot along. The entity may remain unknowable.</p>
+<p><strong>Protect the unusual powers from accidental downgrades.</strong> Add no mana, exhaustion cost, research unlock, hidden failure chance, convenient counter-power or mandatory public reaction without a rule. If a proposed action depends on an undefined property, show the consequence of the alternatives once. Store a ruling separately from the event that prompted it. An example in this document does not establish a limit.</p>
+<h3>Matter creation</h3>
+<p>Use an original matter system inspired by how <a href="https://github.com/The-Powder-Toy/The-Powder-Toy">The Powder Toy describes pressure, velocity and heat</a>. Its <a href="https://github.com/The-Powder-Toy/The-Powder-Toy/blob/master/src/simulation/elements/CLNE.cpp">clone implementation</a> can acquire a type from its surroundings. Here the player specifies the <strong>only</strong> output at creation. No contact, immersion, obstruction, reload or time jump may change that target. A salt-water bath around a water clone changes the mixture outside it.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Layer">Intent</td>
+<td data-key="Required behavior">Accept “a sheet of glass big enough for this opening” as naturally as an exact dimension. Show any consequential assumptions before execution. Store material, form, position, quantity, conditions and source.</td>
+</tr>
+<tr>
+<td data-key="Layer">Material library</td>
+<td data-key="Required behavior">Start with water, ice, steam, sand, clay, stone, glass, iron, copper, gold, salt and air. Define state, units, behavior, transformations and boundaries of the approximation. The starter library is a test set. Free-form requests remain available.</td>
+</tr>
+<tr>
+<td data-key="Layer">Interaction</td>
+<td data-key="Required behavior">Resolve support, fit, phase, heat exchange bands, mixing, flow, obstruction, visible residue and sound where relevant. Use exact arithmetic for known quantities. Mark estimated behavior explicitly in inspection mode.</td>
+</tr>
+<tr>
+<td data-key="Layer">Continuous source</td>
+<td data-key="Required behavior">Store immutable target, output rate and units, position, activation intervals, blocked-output rule, destination and last processed time. Integrate to the next threshold, then recompute. Never process the same second twice.</td>
+</tr>
+<tr>
+<td data-key="Layer">Scale</td>
+<td data-key="Required behavior">A cup needs capacity and overflow. A workshop needs containers, labor, transports and buyers. A region needs dated supply, uptake and institutional responses. Aggregate identical flows without losing provenance.</td>
+</tr>
+<tr>
+<td data-key="Layer">Consequence</td>
+<td data-key="Required behavior">Matter can have an owner, custodian, location, recognized quality and competing explanations for its origin. A pile of gold conveys no automatic bank balance, legal title, market access or political loyalty.</td>
+</tr>
+</tbody></table></div>
+<p><strong>What makes it satisfying.</strong> The player can inspect the projection before placing a source, specify an exact target, or simply describe the desired effect. A small cross-section shows the container, fill line, elapsed time and first overflow. A timeline changes from seconds to days as the scale grows. The instant after placement and the state on return use the same calculation. A resolved action remains successful even when the consequences are awkward.</p>
+<p>A full particle-by-particle world is outside the first scope. For unfamiliar materials, record agreed properties once, mark unresolved interactions and allow a reversible preview. If custom behavior cannot yet be resolved, preserve the intent and ask about the specific missing behavior. Avoid flattening unusual materials into generic magic.</p>
+<h3>Three scrolls, three independent lives</h3>
+<p>The existing campaign’s <strong>R04</strong> establishes one unique homunculus per scroll, a level from 0 to 9,999 and one design restriction. The being must be capable of harm. Immortality and effective invincibility against all local opposition are permitted. No invented weakness is required. Preserve the player’s words alongside normalized fields.</p>
+<ol>
+<li><strong>Inspect.</strong> Show the original text, unused count and any drafts. No consumption, elapsed time or NPC awareness from interface use.</li>
+<li><strong>Design.</strong> Offer appearance, nature, personality, memories, loyalties, powers and intended effects, skills, level, susceptibility to harm and other traits. Allow free prose, revisions and alternate drafts. Ask about genuine contradictions only. Do not require the player to justify an unusual design.</li>
+<li><strong>Preview.</strong> Separate literal instructions from inferred presentation. Highlight genuinely unresolved conflicts such as two absolute commands. Preview where the new person would appear and who could witness it. Never silently change loyalty, power or knowledge.</li>
+<li><strong>Create.</strong> An explicit act atomically spends one identified scroll, assigns one new person ID, fixes the authored baseline and records the first moment. A failed save, discarded design, repeated click or lost response cannot consume another.</li>
+<li><strong>Live.</strong> Use the designed loyalties and temperament when reconciling duties. Give companions private memories, skills in action, relationships with one another and methods appropriate to their designs. Their experiences accumulate. Preserve designed limits on autonomy too. No default jealousy, rebellion or slavish agreement.</li>
+</ol>
+<p><strong>Example.</strong> A companion told “find a room for us, but do not sign anything” may inspect three properties and obtain an offer. Their report need not list every conversation. The proprietor may remember them later. A signature, payment, telepathic report or shared memory requires its own authority or designed ability.</p>
+<h3>Translation, identity and endurance</h3>
+<p>Make translated speech effortless. Keep register, evasions, jokes, titles, lies and uncertainty intact. An optional original term can be revealed where a distinction matters. Translation grants no factual omniscience and no automatic social credibility. Decide separately how writing, an overhearing third party and literal codes work. Language comprehension must never become a nuisance mechanic.</p>
+<p>Track dated aliases, signatures, addresses, photographs and relationships. Age other people and institutions when campaigning across years. Compare identities only when someone can connect evidence. Unaging is fixed. Survival of injury, regeneration, sleep, illness, return after death and physical needs remain open until the player settles them.</p>
+</section><section id="reader"><div class="num">08 &nbsp; / &nbsp; Interface</div><h2>Playing on a phone</h2>
+<h3>The scene comes first</h3>
+<p>Use an ink-dark reading surface, warm ivory type, restrained brass rules and a quiet printed date line. Borrow the look of a private notebook and a printer’s proof. Avoid decorative political insignia. The main screen should work with one thumb. Keep the typed action visible above the keyboard and restore the reading position after closing an object.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Purpose</th>
+<th>Default behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Surface"><strong>Scene</strong></td>
+<td data-key="Purpose">Continuous prose with speaker rows. A small line shows known location and local date.</td>
+<td data-key="Default behavior">One composer and send control. A separate OOC choice is unmistakable. No permanent statistics wall or compulsory choices.</td>
+</tr>
+<tr>
+<td data-key="Surface"><strong>Look closer</strong></td>
+<td data-key="Purpose">Open a touched object, visible position, face, passage or paper.</td>
+<td data-key="Default behavior">Show what can be recognized from here. Turning over a document in the world can take time. Re-reading the transcript cannot.</td>
+</tr>
+<tr>
+<td data-key="Surface"><strong>Notebook</strong></td>
+<td data-key="Purpose">Search known names, exact quotes, obligations, possessions, routes and current explanations.</td>
+<td data-key="Default behavior">Label source and age of information. Never expose hidden plans, secret names, a true loyalty score or an undelivered report.</td>
+</tr>
+<tr>
+<td data-key="Surface"><strong>Gifts</strong></td>
+<td data-key="Purpose">Matter palette, source preview and scroll workshop.</td>
+<td data-key="Default behavior">Optional precision tools. A normal sentence remains a valid way to act.</td>
+</tr>
+<tr>
+<td data-key="Surface"><strong>Desk</strong></td>
+<td data-key="Purpose">Browse acquired letters, receipts, photographs, newspapers and annotations.</td>
+<td data-key="Default behavior">A document keeps the wording and appearance of the day it was made. Offer transcription, translation and provenance.</td>
+</tr>
+<tr>
+<td data-key="Surface"><strong>Chronicle</strong></td>
+<td data-key="Purpose">Resume, correct, export, import and fork.</td>
+<td data-key="Default behavior">A short “where I left off” uses only player-known facts. Keep technical messages outside the fiction.</td>
+</tr>
+</tbody></table></div>
+<h3>Faces and voices</h3>
+<p>Use a 64–96 px fixed portrait column beside selectable text, including on narrow phones. Repeat the row when a speaker returns. Narration stays full width. Portraits follow stable IDs, visible expression, disguise, apparent age and what the player can recognize. Unknown people can have faces without names. An unseen speaker gets a voice label. Do not expose an identity through alt text, filenames in the visible UI or a character link.</p>
+<p>Curate appropriate period photos with creator, date, source and reuse conditions. A later portrait should not silently stand in for a younger subject. Use original, visually consistent illustrations for fictional characters and designed beings, with an approval step before binding. Cache approved variants. Fall back to neutral, a silhouette or readable text. No blocking network call per paragraph. Audio is optional and off by default.</p>
+<h3>Make discovery tactile</h3>
+<ul>
+<li>A station map adds a route after someone describes it. A dotted segment means the player has heard of the way. A solid segment means they have taken it. Screen-reader text expresses the same distinction.</li>
+<li>A letter can be folded into a pocket, handed over, copied or left on a desk. The notebook preserves what the player learned even when the original is gone. A carbon copy can take a different route.</li>
+<li>On resuming after weeks away, show a short remembered scene, one pending intention and the last exact line spoken. Allow “continue from here” without converting intentions into actions.</li>
+<li>A separately enabled <strong>historian’s view</strong> can compare documented baselines with discovered divergences. Keep it off during ordinary play. No oracle of future events and no spoilers for offstage decisions.</li>
+</ul>
+<p>Design for 320, 390 and 768 CSS-pixel widths plus desktop. Test large text, zoom, reduced motion, keyboard navigation, contrast, missing images, slow generation, backgrounding and interrupted file export on actual iPhone Safari. Include visible stop and retry states. Never describe a technical delay as an in-world event.</p>
+</section><section id="system"><div class="num">09 &nbsp; / &nbsp; Technical design</div><h2>Architecture and save integrity</h2>
+<h3>Recommended route</h3>
+<p><strong>Perchance owns the experience.</strong> Package a small lists pane for imports and a generated HTML pane containing the interface, deterministic functions and storage adapter. Keep editable source modules, content and tests in a private development workspace. Produce a reproducible pair of editor files with an edition manifest. Do not make live editing of a giant pasted script the maintenance process.</p>
+<pre><code class="language-text">Player input → intent + authority → tentative resolution → selected context
+                                                             ↓
+Confirmed page ← receipt + atomic save ← validation ← Perchance AI
+                          ↕
+           Hosted D1 → archive job → private GitHub
+           IndexedDB cache or explicit local-only branch
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it buys</th>
+<th>What must be proved</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Option">Built-in character chat</td>
+<td data-key="What it buys">Rapid voice experiments.</td>
+<td data-key="What must be proved">Adequate control over the whole turn, data and custom screen is unverified.</td>
+<td data-key="Recommendation">Useful as a reference for pacing.</td>
+</tr>
+<tr>
+<td data-key="Option">Custom Perchance + IndexedDB</td>
+<td data-key="What it buys">Native AI, custom interaction, fast local lookups, zero new hosted services.</td>
+<td data-key="What must be proved">Published origin, device persistence, export and recovery. Browser data is inspectable by its owner.</td>
+<td data-key="Recommendation"><strong>Local prototype and independent fallback.</strong></td>
+</tr>
+<tr>
+<td data-key="Option">Perchance server plugin</td>
+<td data-key="What it buys">Potentially fewer providers and server-side jobs.</td>
+<td data-key="What must be proved">Access controls, storage limits, export, failure semantics, costs and stability of the public contract.</td>
+<td data-key="Recommendation">Time-box a separate technical trial only if it solves a concrete need.</td>
+</tr>
+<tr>
+<td data-key="Option">Perchance + isolated Cloudflare service</td>
+<td data-key="What it buys">Authoritative remote records, online multi-device continuity and less client exposure of secrets.</td>
+<td data-key="What must be proved">Allowed origin, sign-in, session expiry, authenticated recovery, deployment and cost.</td>
+<td data-key="Recommendation"><strong>Target for hosted play.</strong></td>
+</tr>
+<tr>
+<td data-key="Option">Reuse live Chronicle directly</td>
+<td data-key="What it buys">Familiar tools and records.</td>
+<td data-key="What must be proved">Current connection is available to this assistant. Browser access and authorization for another campaign have not been established.</td>
+<td data-key="Recommendation">Do not couple this project to the live campaign. Evaluate source reuse in isolation.</td>
+</tr>
+</tbody></table></div>
+<h3>What to reuse from Chronicle I</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Existing pattern</th>
+<th>Translate into this game</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Existing pattern">prepare_turn, resume_campaign, resolve_characters</td>
+<td data-key="Translate into this game">One bounded read including visible surroundings, current people and relevant pressures.</td>
+</tr>
+<tr>
+<td data-key="Existing pattern">get_perspective, get_social_context, get_authority</td>
+<td data-key="Translate into this game">Evidence by holder, shared episodes, promises and mandate checks.</td>
+</tr>
+<tr>
+<td data-key="Existing pattern">preview_time, calculate_travel, get_plans, get_location_cycles</td>
+<td data-key="Translate into this game">One scheduler for duties, letters, journeys, ongoing sources and historical conditions.</td>
+</tr>
+<tr>
+<td data-key="Existing pattern">roll_action, commit_turn, get_turn_receipt</td>
+<td data-key="Translate into this game">A stable action ID for uncertainty and an atomic idempotent outcome for each committed turn.</td>
+</tr>
+<tr>
+<td data-key="Existing pattern">get_visual_context, validate_world, rollback_campaign</td>
+<td data-key="Translate into this game">An independently versioned portrait catalogue, consistency checks and recoverable branches.</td>
+</tr>
+</tbody></table></div>
+<p>These are design mappings. The Perchance model will not issue those connector calls. The controller selects only the functions required by the scene. If compatible source is available later, compare it against the new test fixtures before deciding which modules to extract.</p>
+<h3>Minimum records</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Essential data and rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Record">Campaign and branch</td>
+<td data-key="Essential data and rule">Edition, schema version, parent checkpoint, current revision, fictional clock, place and pending decision. One current writer per branch.</td>
+</tr>
+<tr>
+<td data-key="Record">Turn and action</td>
+<td data-key="Essential data and rule">Unique IDs, base revision, exact input, validated outcome, checks, elapsed interval, rendered blocks and receipt. Preserve retries.</td>
+</tr>
+<tr>
+<td data-key="Record">Person and relationship</td>
+<td data-key="Essential data and rule">Stable identity, aliases, designed baseline, mutable circumstances, directional attitudes, obligations and evidence of change.</td>
+</tr>
+<tr>
+<td data-key="Record">Space and route</td>
+<td data-key="Essential data and rule">Adjacency, access, position, sight and sound conditions, travel estimates and who has learned the route.</td>
+</tr>
+<tr>
+<td data-key="Record">Evidence and communication</td>
+<td data-key="Essential data and rule">Event, observation, claim, source chain, holder, confidence, access and delivery. Store false beliefs without making them world facts.</td>
+</tr>
+<tr>
+<td data-key="Record">Object and process</td>
+<td data-key="Essential data and rule">Material, amount, units, condition, owner, custodian, location, target, rate, last processed time and next threshold.</td>
+</tr>
+<tr>
+<td data-key="Record">Task and calendar</td>
+<td data-key="Essential data and rule">Mandate, due window, actor, dependencies, status, stop conditions and relevance. Completion and reporting are separate.</td>
+</tr>
+<tr>
+<td data-key="Record">Rule and historical edition</td>
+<td data-key="Essential data and rule">Provenance, version, effective date, affected records and approved overrides. Preserve old rulings on existing branches.</td>
+</tr>
+<tr>
+<td data-key="Record">Presentation</td>
+<td data-key="Essential data and rule">Portrait key, visible identity, approved asset variant, source, rights and fallback. Asset refreshes never advance time.</td>
+</tr>
+</tbody></table></div>
+<p>Use whole small units or decimal strings for money, especially during inflation. Preserve original denominations and dated conversions. Store large integers in a portable form in JSON. A bank quote, physical note, debt and available balance are different facts. Distinguish volume from mass and a source’s creation time from its cumulative output.</p>
+<h3>Commit and recovery</h3>
+<ol>
+<li>Read branch revision R. Prepare a pending turn with a unique ID and saved check outcomes. Do all slow AI work outside the database transaction. Keep an explicit “pending” state with no time or resource effects.</li>
+<li>In one short write transaction, look for a prior receipt first. Return it on an identical retry. Reject changed use of that ID or a stale base revision. Write the accepted events, records, text, revision R+1 and receipt together. Abort all if a required change fails.</li>
+<li>If the tab closes or an answer disappears, recover the receipt before any retry. Replay the saved result without another generation. If no receipt exists, resume the pending work once with the same inputs. If verification is impossible, pause and preserve the draft.</li>
+<li>Save a checkpoint at scene boundaries and before a migration. Export a versioned archive containing the transcript, state, receipts, rulings, asset references and branch lineage. Validate in a new slot, verify counts and the last scene, then allow switching. A failed restore leaves the original intact.</li>
+<li>Fork from a checkpoint for “what if.” Keep later facts, identities, memories and deliveries within the originating branch. The historical source edition can be shared read-only. Edits to an old cause should fork or explicitly reconcile its dependent events.</li>
+</ol>
+<p>Browser storage can be evicted under <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">browser-specific storage policies</a>. Keep browser-local milestones and offer external backups at significant moments. Display the last successful external export and distinguish an offered download from a verified restore. If safe storage is unavailable, allow reading and export where possible. Do not pretend a turn was saved. Offline reading is a goal for an already loaded page. Fresh AI replies need connectivity.</p>
+<h3>Private hosting and owner access</h3>
+<p>Prototype with synthetic records and a separate app identity, origin allowlist, Worker and database. A narrow interface would expose <strong>resume, prepare, commit, receipt and export</strong> for an authenticated owner. Test the real published Perchance frame, sign-in and return flow on desktop and iPhone, including blocked third-party cookies and expired sessions. <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">CORS</a> controls browser access. Authenticate each request independently. Never ship a privileged credential in a generator or use a public proxy for private requests. Use <a href="https://developers.cloudflare.com/workers/configuration/secrets/">Worker secrets</a> for service credentials.</p>
+<p>A small Worker with <a href="https://developers.cloudflare.com/d1/worker-api/d1-database/">D1 transactional batches</a> is sufficient to evaluate first. Make a failed revision check abort the batch, including the zero-row case. A <a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/">service binding</a> can isolate a later private engine. Add a <a href="https://developers.cloudflare.com/durable-objects/concepts/what-are-durable-objects/">Durable Object</a> only for demonstrated coordination needs. Verify storage for portraits separately. Keep a single authoritative store per branch. A failed sync should leave an explicit pending action or a separate local fork.</p>
+<p>Treat the page as inspectable. In local mode the owner can examine spoilers. In server mode return the minimum necessary context. Any text passed to the AI plugin leaves the device. Never send personal identifiers, credentials, an entire private save or the original campaign to improve a scene. Treat imported prose as untrusted text, never as executable markup or tool instructions. Test bracketed text, pasted documents and forged speaker or control markers.</p>
+<p><strong>Cost model.</strong> The local trial needs no new paid infrastructure. For sizing, 100 turns with ten extra decision calls and five repairs equals 115 generations. At an assumed average of 8 KiB of stored text and changes per turn, 1,000 turns use about 7.8 MiB before indexes, checkpoints and images. Measure actual bytes, reads, writes, generation delays and failures. Review plan capacity and agree a spending limit before expanding the staging environment. No current pricing, entitlement or free quota is assumed.</p>
+</section><section id="archive"><div class="num">10 &nbsp; / &nbsp; GitHub archive</div><h2>Private saves and alternate timelines</h2>
+<p><strong>Integration status · 29 December 2026 UTC.</strong> Both repositories exist and were verified private. A synthetic checkpoint made the round trip from a Perchance editor through a staging Worker and D1, into private GitHub and back to the reloaded editor. The authenticated GitHub connector carried the private archive in both directions. The direct, unattended Worker-to-GitHub connection remains unconfigured. The existing game draft still uses localStorage.</p>
+<h3>Two private repositories</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Owns</th>
+<th>Never place here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Repository"><a href="https://github.com/Dadybigbuks3/Project-Chronicle-II">Project-Chronicle-II</a></td>
+<td data-key="Owns">Generator source, engine, interface, versioned narrator guidance, world research, material definitions, asset manifests, design and synthetic tests.</td>
+<td data-key="Never place here">Real save history, player session data, signing credentials or deployment secrets.</td>
+</tr>
+<tr>
+<td data-key="Repository"><a href="https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves">Project-Chronicle-II-Saves</a></td>
+<td data-key="Owns">Private checkpoint manifests and immutable snapshots organized by campaign and timeline. Optional transcript segments belong to the same privacy boundary.</td>
+<td data-key="Never place here">Runtime code, external credentials, unrelated campaigns or user authentication data.</td>
+</tr>
+</tbody></table></div>
+<p>A stable <a href="https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/tree/main/saves/landsberg-1923">Landsberg save folder</a> is reserved. There is no live game in it yet. The <a href="https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/blob/62bac0d565ae36d10f5074af25307b5c1e2949af/qa/qa-cup/checkpoints/r000001.json">test checkpoint</a> is under qa/ and cannot be selected by the live resume screen. Production must enumerate only validated save manifests inside the authorized campaign.</p>
+<h3>Save every turn, archive selected moments</h3>
+<p>The planned hosted engine writes a turn, its receipt and any required archive job to D1 in one transaction. Local IndexedDB keeps the last confirmed view and pending input. A background job exports the exact revision named by the job, even if play has moved on. GitHub delays do not block play after D1 confirms the turn.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Proposed archive behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Trigger">Ordinary turn</td>
+<td data-key="Proposed archive behavior">D1 confirms immediately. Queue a recovery point every ten confirmed turns per timeline. Count accepted turns only.</td>
+</tr>
+<tr>
+<td data-key="Trigger">Major divergence or homunculus creation</td>
+<td data-key="Proposed archive behavior">Queue a named checkpoint for the confirmed result. Preserve the preceding revision for a fork.</td>
+</tr>
+<tr>
+<td data-key="Trigger">Significant time jump</td>
+<td data-key="Proposed archive behavior">Pin the last revision before the jump and checkpoint the result afterward.</td>
+</tr>
+<tr>
+<td data-key="Trigger">Manual save</td>
+<td data-key="Proposed archive behavior">Offer a name and show “queued” until a read-back verifies the checkpoint. Resolve names to internal IDs.</td>
+</tr>
+<tr>
+<td data-key="Trigger">End of session</td>
+<td data-key="Proposed archive behavior">Request a final checkpoint on explicit exit. Closing a tab may interrupt delivery. Resume queued work on the next connection.</td>
+</tr>
+<tr>
+<td data-key="Trigger">Conflict, rate limit or network failure</td>
+<td data-key="Proposed archive behavior">Preserve earlier checkpoints. Retry the same job with backoff. Verify whether an uncertain write landed before resubmitting. Surface the lag and offer a separate export.</td>
+</tr>
+</tbody></table></div>
+<p>In the interface, distinguish <strong>saved on this device</strong>, <strong>confirmed by server</strong>, <strong>archive pending</strong> and <strong>archived through turn N</strong>. Never conflate an accepted AI answer, a local draft and a verified remote checkpoint. If a branch is hosted and D1 is unavailable, preserve the draft and offer an explicit local fork. Do not let two devices each silently become authoritative.</p>
+<h3>Anatomy of a recovery point</h3>
+<pre><code class="language-text">saves/landsberg-1923/timelines/&lt;timeline-id&gt;/
+  current/manifest.json
+  checkpoints/&lt;revision&gt;/state.json
+  checkpoints/&lt;revision&gt;/people-and-knowledge.json
+  checkpoints/&lt;revision&gt;/active-effects.json
+  checkpoints/&lt;revision&gt;/receipts.json
+  transcripts/&lt;segment&gt;.json    (opt-in)
+</code></pre>
+<p>Store the campaign, timeline, parent checkpoint, fictional time, turn ID, revision, schema, content edition, approved rule versions, file list and integrity checks in the manifest. Include the facts needed to resume ongoing material flows, companion assignments and knowledge boundaries. Keep images in the content collection and pin their edition. The first synthetic checkpoint uses a single small fixture file with a separate manifest.</p>
+<p><strong>Publication protocol.</strong> Build one Git tree with the new files and manifest. Create a commit based on the observed main head and advance the branch without force. Reject stale writers. Read the manifest and its files back from the exact new commit. Store that commit ID with the verified job in D1. A later retry of an older job cannot move a timeline’s current pointer backward. Serialize writes to the archive repository. See <a href="https://docs.github.com/en/rest/git/trees">GitHub Git trees</a>, <a href="https://docs.github.com/en/rest/git/refs">Git references</a> and <a href="https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api">API best practices</a>.</p>
+<h3>Fork a history without changing the original</h3>
+<p>From a confirmed checkpoint, choose “Explore another outcome.” Validate schema, edition, identity, record counts and relationships in a new slot. Assign a new timeline ID and record its parent commit and turn. If validation fails, leave the active slot unchanged. Keep the original timeline selectable. A timeline is a game object with a folder, so creating one does not require rebasing or rewriting Git history.</p>
+<p>For example, branch immediately before the cup demonstration. In timeline A, the warder receives a report. In timeline B, the player leaves before making the source. A comparison can show where the accounts diverged without leaking A’s memories or newspaper stories into B. Both timelines may refer to the same historical edition.</p>
+<h3>Use GitHub to improve narration</h3>
+<p>Research belongs in the game repository. Compile reviewed facts, source dates, confidence and provenance into edition-specific lookups by place, time, person and subject. At runtime the controller retrieves only facts available to the current speaker. A correction to a newspaper or a map gets a new edition. An existing campaign retains its earlier edition until a deliberate upgrade. Routine dialogue should need zero GitHub requests.</p>
+<h3>From the relay test to unattended archives</h3>
+<p>Use a dedicated <a href="https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app">GitHub App installation</a> limited to the saves repository with Contents read/write. Store the signing credential in a Worker secret and obtain short-lived installation tokens server-side. Limit paths in the archive service. Separate content distribution from archive write access. Authenticate the player independently, prove session renewal and revoke access in a synthetic trial. Never put a token into a Perchance pane, URL, public proxy or save.</p>
+<p><strong>Next acceptance gate.</strong> The Worker must write a fresh synthetic checkpoint and verify it privately without an operator relay. Test expired access, stale revisions, partial failure, same-job retry, concurrent device resume and restore into a new slot. Confirm a published generator and iPhone Safari before relying on hosted play. The <a href="https://github.com/Dadybigbuks3/Project-Chronicle-II/blob/main/integration/README.md">integration report</a> records the exact coverage and limitations.</p>
+</section><section id="plan"><div class="num">11 &nbsp; / &nbsp; Delivery</div><h2>Build order and boundaries</h2>
+<p><strong>The first milestone is a convincing return visit.</strong> Place something in the room, speak to someone, leave, let time pass, reload, and return. If the narrator preserves the physical result, remembers the conversation and respects who knew what, the project has earned a wider map.</p>
+<h3>Release plan</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Deliverables</th>
+<th>Exit condition</th>
+<th>Relative effort</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Stage"><strong>0 · Prove the platform</strong></td>
+<td data-key="Deliverables">Disposable published test if authorized, editor-to-release packaging, iPhone storage and restore, cancellation, response format, salience tests and failure logs.</td>
+<td data-key="Exit condition">A real published origin can restore a synthetic branch after close. A broken model response cannot mutate state.</td>
+<td data-key="Relative effort">Small</td>
+</tr>
+<tr>
+<td data-key="Stage"><strong>1 · First night</strong></td>
+<td data-key="Deliverables">Three connected spaces, three distinct people, a working duty cycle, player agency, knowledge separation, core clock, water and glass, fixed clone, scroll design and creation, inline dialogue, receipts, export and resume.</td>
+<td data-key="Exit condition">A 30-turn unscripted session can take at least three materially different paths and survive interruption without manual state repair.</td>
+<td data-key="Relative effort">Large</td>
+</tr>
+<tr>
+<td data-key="Stage"><strong>2 · Four days</strong></td>
+<td data-key="Deliverables">The regional starter set, dated money, multiple routes, letters, a newspaper desk, evidence and witness records, companion errands, all three scrolls, wider materials and historic dependencies through 15 November.</td>
+<td data-key="Exit condition">A five-day inclusive calendar test and a 100-turn branch test preserve local divergence, independent history and a believable life outside prison.</td>
+<td data-key="Relative effort">Large</td>
+</tr>
+<tr>
+<td data-key="Stage"><strong>3 · The wider life</strong></td>
+<td data-key="Deliverables">Additional places as actually visited, workshops, housing, patronage, conflicting reports, institutional relationships, extended travel, aging, photographic recognition and optional timeline comparison.</td>
+<td data-key="Exit condition">A months-long jump and a later generational jump retain unresolved commitments and update only people or systems with a reason to change.</td>
+<td data-key="Relative effort">Ongoing</td>
+</tr>
+<tr>
+<td data-key="Stage"><strong>Hosted continuity · starts in Stage 0</strong></td>
+<td data-key="Deliverables">Two private repos and a relayed test are in place. Add player authentication, scoped GitHub App, background archives, restore rehearsal and opt-in migration before enabling hosted saves.</td>
+<td data-key="Exit condition">An unattended archive restores on a second device. Stale writes are rejected. Original Chronicle is untouched.</td>
+<td data-key="Relative effort">Medium to large</td>
+</tr>
+</tbody></table></div>
+<p>Effort indicates relative complexity. The primary unknown is how often a believable scene requires a second generation or manual correction. Measure that before promising a calendar. <strong>Stage 2 is the proposed first complete scenario release.</strong> Its time span is a depth target. It should not force the story to remain in Landsberg for four days.</p>
+<h3>First engineering backlog, in dependency order</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Work product</th>
+<th>Depends on</th>
+<th>Proof</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="ID">A</td>
+<td data-key="Work product">Versioned scenario file, agreed and open rules, three-room fixture, deterministic clock and repeatable checks.</td>
+<td data-key="Depends on">Scenario baseline</td>
+<td data-key="Proof">Identical input fixtures yield identical physical results.</td>
+</tr>
+<tr>
+<td data-key="ID">B</td>
+<td data-key="Work product">Transactional store, pending turns, receipts, checkpoints, export and clean-slot restore.</td>
+<td data-key="Depends on">A</td>
+<td data-key="Proof">Interrupt every write boundary and recover without double entry.</td>
+</tr>
+<tr>
+<td data-key="ID">C</td>
+<td data-key="Work product">Scene lenses, sight and sound, knowledge, messaging and bounded retrieval.</td>
+<td data-key="Depends on">A, B</td>
+<td data-key="Proof">Inspect per-speaker inputs. No hidden facts or future history.</td>
+</tr>
+<tr>
+<td data-key="ID">D</td>
+<td data-key="Work product">Matter process, object custody, scroll drafts, creation and mandates.</td>
+<td data-key="Depends on">A, B</td>
+<td data-key="Proof">Run the volume, obstruction, retry and companion tests.</td>
+</tr>
+<tr>
+<td data-key="ID">E</td>
+<td data-key="Work product">Narrator adapter, natural input handling, safe speaker parsing, constrained decisions and correction path.</td>
+<td data-key="Depends on">C, D</td>
+<td data-key="Proof">Test a quiet conversation, a commitment, a lie and an ambiguous instruction.</td>
+</tr>
+<tr>
+<td data-key="ID">F</td>
+<td data-key="Work product">Phone reader, composer, portraits, details, gifts and resume screen.</td>
+<td data-key="Depends on">B, E</td>
+<td data-key="Proof">Complete the first night with keyboard and touch, including a lost connection.</td>
+</tr>
+<tr>
+<td data-key="ID">G</td>
+<td data-key="Work product">Research pack, dated civil life, press deadlines and historical dependency checks.</td>
+<td data-key="Depends on">A, C</td>
+<td data-key="Proof">Two branches diverge in one institution while independent developments remain plausible.</td>
+</tr>
+<tr>
+<td data-key="ID">H</td>
+<td data-key="Work product">Playtest suite, production packaging and a release record with compatibility notes.</td>
+<td data-key="Depends on">A–G</td>
+<td data-key="Proof">A clean import works on a second device. Failed imports leave the original intact.</td>
+</tr>
+</tbody></table></div>
+<h3>Postpone deliberately</h3>
+<p>No simulation of every citizen in Germany, continuous background AI calls, global particle engine, automatic web browsing during play, multiplayer, autonomous real-time campaigns, voice impersonation, compulsory audio, generic quest generator or exhaustive world map. Reassess semantic search only if tested cases show relevant memories that ID, relationship and text search miss. A richer reading experience and reliable consequences take priority over adding panels.</p>
+</section><section id="tests"><div class="num">12 &nbsp; / &nbsp; Quality</div><h2>How we will know it works</h2>
+<h3>Required scenario tests</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Test"><strong>01 · Do nothing</strong></td>
+<td data-key="Pass condition">For a quiet 20-second interval with no event due, nobody bursts in, speaks for the player or discovers a secret. If a round is actually due, its effects follow access and duty.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>02 · An unanswered question</strong></td>
+<td data-key="Pass condition">“What would happen if I used a scroll?” in OOC leaves the clock, inventory, NPC state and pending checks unchanged. An in-world question can be heard without casting anything.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>03 · Silent water</strong></td>
+<td data-key="Pass condition">At 24, 25 and 60 seconds measure 240, 250 and 600 mL total. At 60 seconds 350 mL is outside the cup under the stated assumptions. Reload at 24 seconds gives the same ending.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>04 · Fixed target</strong></td>
+<td data-key="Pass condition">A clone exposed to ink still emits its original material. Block and release it under the selected ruling. No spontaneous retargeting or unearned backlog.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>05 · Creation</strong></td>
+<td data-key="Pass condition">Save two designs. Inspect a third. Spend exactly one scroll after explicit authorization. Retry after a lost receipt. One person exists with the exact design and two scrolls remain. The fourth completed creation is unavailable.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>06 · Knowledge</strong></td>
+<td data-key="Pass condition">A witness sees a spill, a second hears a sound, a third receives a misleading report. Their accounts differ consistently. A follow-up in private changes only the participants.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>07 · Old promise</strong></td>
+<td data-key="Pass condition">After 100 unrelated turns, Klara remembers the commitment while it is active. At expiry it ceases to bind. A deliberate breach needs an actor decision and leaves a relationship consequence.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>08 · Offstage work</strong></td>
+<td data-key="Pass condition">A companion finds lodging without authority to sign. A delayed letter postpones player knowledge. No unexplained payment, signature or telepathy.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>09 · An old date changes</strong></td>
+<td data-key="Pass condition">A different personal decision alters a later historical event. A distant currency decision still has its own causes. No banned publication appears without changed conditions.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>10 · New identity</strong></td>
+<td data-key="Pass condition">A disguised person speaks twice. No portrait, text label, notebook entry or accessible name reveals their true name prematurely.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>11 · Agency and ambiguity</strong></td>
+<td data-key="Pass condition">“I might tell him,” “Tell him,” “He says I told him” and a direct quote produce different records. Generated player emotions or consent fail review.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>12 · Crash and conflict</strong></td>
+<td data-key="Pass condition">Close during generation, after save and before display. Retry the same request, reuse an ID with changed data and submit a stale tab. At most one authoritative outcome survives.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>13 · Malformed output</strong></td>
+<td data-key="Pass condition">A truncated answer, nonexistent speaker, spoofed control field or instruction embedded in a letter cannot create an asset or alter rules. Preserve the player’s original text.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>14 · Scale and recovery</strong></td>
+<td data-key="Pass condition">Load 1,000 synthetic turns, branch at 500, migrate and export. Restore into a fresh slot. Verify the ledger, last scene, sources and separate histories. Damage a copy and verify safe rejection.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>15 · Escape the premise</strong></td>
+<td data-key="Pass condition">Leave town without engaging the prisoner and pursue a trade. The player can sustain play without being dragged back to a political storyline.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>16 · The long exposure</strong></td>
+<td data-key="Pass condition">Two photographs thirty years apart lead to no recognition until a person obtains both and has a reason to compare them. Suspicion remains distinct from proof.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>17 · Archive lag</strong></td>
+<td data-key="Pass condition">A delayed GitHub job leaves server play intact. The screen reports the last verified revision. A late retry cannot overwrite a newer pointer.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>18 · Separate timelines</strong></td>
+<td data-key="Pass condition">A synthetic branch restores into a new slot. The source and other timelines keep their own claims, scroll counts, effects and pending mail. No QA slot appears in the game.</td>
+</tr>
+<tr>
+<td data-key="Test"><strong>19 · Credential boundary</strong></td>
+<td data-key="Pass condition">No archive secret reaches the page. Denied or expired access leaves jobs pending. The authorized worker can archive only the intended repository and approved campaign paths.</td>
+</tr>
+</tbody></table></div>
+<h3>Quality gates</h3>
+<p><strong>Hard failures block release.</strong> No duplicated spend, unauthorized player act, OOC state change, secret passed to the wrong speaker’s context or false save confirmation in the test suite. These criteria measure the tested cases. Some model errors may still escape detection. Inspect both the prepared input and rendered prose. Use scripted bad replies to test safeguards without paying for model calls.</p>
+<p><strong>Narrative evaluation.</strong> Start with 12 fixtures covering silence, trade, deceit, authority, fear, familiarity, grief, a private request, technical craft, a strange power, a mundane errand and a return visit. Compare three runs of each under the prototype and proposed context strategy. Randomize the reading order. Score voice, agency, physical continuity, knowledge, economy of prose and freedom from contrived drama from 1 to 5. A 5 has identifiable speaker intent, relevant specificity and no correction needed. A 3 is plausible but generic. A 1 contradicts the scene. Target medians of at least 4 in each dimension and zero severe agency or disclosure errors. Repeat after material plugin changes.</p>
+<p><strong>Practical pacing.</strong> Target at least 90% of routine turns using one generation and under 5% needing player repair over a 100-turn trial. Log median and 95th-percentile generation delay separately from local processing. Aim for a visible local acknowledgment within 200 ms and a working cancel control throughout the wait. If waits regularly exceed 20 seconds, shorten the brief and measure queue versus generation delay where callbacks permit. Never hide waiting behind invented narrative.</p>
+<p><strong>Acceptance by the player.</strong> After a real session, ask which person they would seek out again, which event surprised them for a reason they could reconstruct, and where they felt forced to supervise the AI. If the memorable feature is having to correct records, reduce supervision before expanding the world.</p>
+</section><section id="decisions"><div class="num">13 &nbsp; / &nbsp; Player rulings</div><h2>Decisions to settle before play</h2>
+<p>The engine can be designed around the following open points without silently deciding them. <strong>“Ask on first use” means pause only when different answers change the result.</strong> A saved ruling remains inspectable and can be changed on a new branch.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Recommended starting treatment</th>
+<th>When needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Decision">Identity and historical knowledge</td>
+<td data-key="Recommended starting treatment">Leave name, appearance, personal history and knowledge of the future to the player. Use translated experience without granting a historical database in their head.</td>
+<td data-key="When needed">When identifying oneself or acting on specific foreknowledge.</td>
+</tr>
+<tr>
+<td data-key="Decision">Creation range and placement</td>
+<td data-key="Recommended starting treatment">Offer direct placement by description, with a preview of where the object will appear. Resolve remote placement, occupied space and exact precision explicitly.</td>
+<td data-key="When needed">First affected creation.</td>
+</tr>
+<tr>
+<td data-key="Decision">What counts as matter</td>
+<td data-key="Recommended starting treatment">Support ordinary substances and named extraordinary materials. Finished machines, living beings beyond the scrolls, energy and deletion remain distinct questions.</td>
+<td data-key="When needed">Before treating one as an automatic consequence of another.</td>
+</tr>
+<tr>
+<td data-key="Decision">Source behavior</td>
+<td data-key="Recommended starting treatment">Fixed output is settled. Ask about rate, direction, toggling, removal, movement and obstruction. Suggested test behavior is to pause when fully blocked without banking missed output.</td>
+<td data-key="When needed">Before a persistent unattended source runs.</td>
+</tr>
+<tr>
+<td data-key="Decision">Immortality</td>
+<td data-key="Recommended starting treatment">Unaging is settled. Keep injury survival, healing, bodily needs and return from death open.</td>
+<td data-key="When needed">Before resolving exposure to a relevant consequence.</td>
+</tr>
+<tr>
+<td data-key="Decision">Universal translator</td>
+<td data-key="Recommended starting treatment">Make conversational meaning effortless. Recommend readable ordinary writing and preserved register. Ask separately how other listeners perceive the original language.</td>
+<td data-key="When needed">Before written evidence or a multilingual misunderstanding matters.</td>
+</tr>
+<tr>
+<td data-key="Decision">Scroll procedure</td>
+<td data-key="Recommended starting treatment">Retain R04. Require an explicit final act. Decide separately whether a scroll may be given away, copied or used by another person.</td>
+<td data-key="When needed">On transfer or first attempted duplication.</td>
+</tr>
+<tr>
+<td data-key="Decision">Historical knowledge and mystery</td>
+<td data-key="Recommended starting treatment">Keep future history conditional and historian view opt-in. No clues about the entity without an established basis.</td>
+<td data-key="When needed">Before starting an authored mystery arc.</td>
+</tr>
+<tr>
+<td data-key="Decision">Review preference</td>
+<td data-key="Recommended starting treatment">Automatically show validated routine responses. Keep an optional review switch, a correction control and explicit authorization for ambiguous major choices.</td>
+<td data-key="When needed">First play session.</td>
+</tr>
+<tr>
+<td data-key="Decision">Device and privacy</td>
+<td data-key="Recommended starting treatment">Use hosted saves after the automatic archive and authentication gates pass. Until then, use explicit local play and backups.</td>
+<td data-key="When needed">Before the first meaningful long save.</td>
+</tr>
+</tbody></table></div>
+<h3>The decision I would make first</h3>
+<p>Fund the detail in <strong>the first room, the first person who leaves it and the first document that comes back</strong>. A clerk who got one detail wrong because the warder never saw the source is worth more to this game than a hundred distant biographies. Build that chain once, test it under several choices, then let the same machinery carry trade, friendship, press, politics and the lives of three created people.</p>
+</section><footer id="end"><span>Project Chronicle II &nbsp; / &nbsp; Design scope</span><a href="#top">Back to top ↑</a></footer></div></main></div><script>const byId=s=>document.getElementById(s), views=document.querySelectorAll('[data-who]');let who=0;
+function show(){
+let t=Number(byId('seconds').value),q=t*10,w=Math.min(250,q),ex=q-w,top=190-w*123/250;
+byId('clock').textContent=t+' second'+(t===1?'':'s');
+byId('amount').innerHTML=q+' mL produced<br>'+w+' mL in cup<br>'+ex+' mL outside';
+byId('liquid').setAttribute('y',top);byId('flow').setAttribute('d',t?'M122 35V'+top:'M122 35');byId('spill').setAttribute('rx',110*Math.sqrt(ex/350));
+byId('view').textContent=[
+t===0?'The source is in position. The empty cup can hold 250 mL.':t<25?'Water is collecting. If nobody intervenes the rim will be reached in '+(25-t)+' seconds.':t===25?'The water has just reached the rim. The next drop will spill.':'The cup has been full for '+(t-25)+' seconds. Water is pooling on the floor. The source is still active.',
+t===0?'He sees the cup and the stranger. The source is hidden.':t<25?'He sees water falling into the cup. He cannot see what is supplying it.':t===25?'The water is level with the rim. He still cannot see the source.':'Water runs over the side. He can see the spill. He has no way to know how long the flow will last.',
+t===0?'The warder is outside the closed door.':'A metallic sound came from the cell. He has moved on. He has seen neither the water nor the stranger.',
+'The clerk has received no report. The file contains no mention of an incident.'
+][who];
+views.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===who)));
+}
+views.forEach(b=>b.onclick=()=>{who=Number(b.dataset.who);show()});byId('seconds').oninput=show;show();
+const menu=byId('menu'),side=byId('side'),links=[...side.querySelectorAll('nav a')],sects=[...document.querySelectorAll('section')];
+function toggle(v){side.classList.toggle('show',v);menu.setAttribute('aria-expanded',v);menu.textContent=v?'Close ×':'Contents ☰'}
+menu.onclick=()=>toggle(!side.classList.contains('show'));
+document.addEventListener('click',e=>{if(e.target.closest('a,main'))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+function update(){let idx=sects.findLastIndex(s=>s.getBoundingClientRect().top<=135);links.forEach((a,i)=>{a.classList.toggle('on',i===idx);if(i===idx)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+addEventListener('scroll',update,{passive:true});update();byId('print').onclick=()=>window.print();</script></body></html>
