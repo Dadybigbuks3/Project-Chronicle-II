@@ -1,3 +1,5 @@
+> Historical test. The [automated GitHub App trial](automatic/README.md) supersedes this relay for the fixed QA checkpoint.
+
 # Project Chronicle II · Integration test 01
 
 **29 December 2026 UTC · Passed with a signed-in relay.** An anonymous Perchance editor round-tripped a fixed, synthetic water fixture through an isolated personal Cloudflare Worker, D1 and a private GitHub repository. No actual campaign data was used. The relay ran through the authorized development connections. No unattended archive job, player login or installed GitHub App was configured.

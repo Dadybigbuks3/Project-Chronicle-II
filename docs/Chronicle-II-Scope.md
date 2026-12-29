@@ -17,7 +17,7 @@ Build the first complete release around **one room, one institution and the firs
 | **Three people made to order** | A companion returns from an errand with a receipt, a memory and a judgment in their own voice. | The original design, exact mandate, experience, chosen methods, unfinished business and what has actually been reported. |
 | **The long exposure** | Years later, someone finds two photographs of the same unaging face. They may see a family resemblance. | Dated appearances, aliases, access to the photographs, and reasons to compare them. |
 
-**Recommendation.** Keep the experience in Perchance. In hosted play, Cloudflare Workers run the rules and D1 confirms each turn. IndexedDB caches the last view and pending drafts. Two private GitHub repositories separate development from save archives. Keep an independent local mode for testing and deliberate offline forks. Private archives currently require an authenticated relay.
+**Recommendation.** Keep the experience in Perchance. In hosted play, Cloudflare Workers run the rules and D1 confirms each turn. IndexedDB caches the last view and pending drafts. Two private GitHub repositories separate development from save archives. Keep an independent local mode for testing and deliberate offline forks. Automatic private save and restore passed in an isolated test. The playable prototype still saves locally.
 
 ### What a good session feels like
 
@@ -374,7 +374,7 @@ Treat the page as inspectable. In local mode the owner can examine spoilers. In 
 
 ## Private saves and alternate timelines
 
-**Integration status · 29 December 2026 UTC.** Both repositories exist and were verified private. A synthetic checkpoint made the round trip from a Perchance editor through a staging Worker and D1, into private GitHub and back to the reloaded editor. The authenticated GitHub connector carried the private archive in both directions. The direct, unattended Worker-to-GitHub connection remains unconfigured. The existing game draft still uses localStorage.
+**Integration status · 29 December 2026 UTC.** The dedicated [Chronicle II Saves app](https://github.com/settings/installations/198830540) saved a new synthetic checkpoint directly from a Perchance editor through a personal Cloudflare Worker and D1 to private GitHub. It restored every field into a separate D1 slot, then repeated the restore after a preview reload. A second recovery found the checkpoint through GitHub history without reading a local receipt. No operator moved data between systems. Public QA routes are disabled. The playable prototype still uses localStorage.
 
 ### Two private repositories
 
@@ -383,7 +383,7 @@ Treat the page as inspectable. In local mode the owner can examine spoilers. In 
 | [Project-Chronicle-II](https://github.com/Dadybigbuks3/Project-Chronicle-II) | Generator source, engine, interface, versioned narrator guidance, world research, material definitions, asset manifests, design and synthetic tests. | Real save history, player session data, signing credentials or deployment secrets. |
 | [Project-Chronicle-II-Saves](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves) | Private checkpoint manifests and immutable snapshots organized by campaign and timeline. Optional transcript segments belong to the same privacy boundary. | Runtime code, external credentials, unrelated campaigns or user authentication data. |
 
-A stable [Landsberg save folder](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/tree/main/saves/landsberg-1923) is reserved. There is no live game in it yet. The [test checkpoint](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/blob/62bac0d565ae36d10f5074af25307b5c1e2949af/qa/qa-cup/checkpoints/r000001.json) is under qa/ and cannot be selected by the live resume screen. Production must enumerate only validated save manifests inside the authorized campaign.
+A stable [Landsberg save folder](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/tree/main/saves/landsberg-1923) is reserved. There is no live game in it yet. The [automatic test checkpoint](https://github.com/Dadybigbuks3/Project-Chronicle-II-Saves/commit/bc466ea414bc6e5cf8d4c1d7382c48de4af23098) is separate under qa/. Production must enumerate only validated save manifests inside the authorized campaign.
 
 ### Save every turn, archive selected moments
 
@@ -426,11 +426,11 @@ For example, branch immediately before the cup demonstration. In timeline A, the
 
 Research belongs in the game repository. Compile reviewed facts, source dates, confidence and provenance into edition-specific lookups by place, time, person and subject. At runtime the controller retrieves only facts available to the current speaker. A correction to a newspaper or a map gets a new edition. An existing campaign retains its earlier edition until a deliberate upgrade. Routine dialogue should need zero GitHub requests.
 
-### From the relay test to unattended archives
+### Automated archive test and production requirements
 
-Use a dedicated [GitHub App installation](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) limited to the saves repository with Contents read/write. Store the signing credential in a Worker secret and obtain short-lived installation tokens server-side. Limit paths in the archive service. Separate content distribution from archive write access. Authenticate the player independently, prove session renewal and revoke access in a synthetic trial. Never put a token into a Perchance pane, URL, public proxy or save.
+The private [GitHub App installation](https://github.com/settings/installations/198830540) has Contents read/write and metadata read on the saves repository only. The Worker obtains [short-lived installation tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app). Its private signing key is encrypted in a separate configuration database with a wrapping key held as a Cloudflare Worker secret. The QA service accepts a fixed synthetic record and path only. The registration endpoint was removed. No credentials belong in the browser, checkpoint or repository.
 
-**Next acceptance gate.** The Worker must write a fresh synthetic checkpoint and verify it privately without an operator relay. Test expired access, stale revisions, partial failure, same-job retry, concurrent device resume and restore into a new slot. Confirm a published generator and iPhone Safari before relying on hosted play. The [integration report](https://github.com/Dadybigbuks3/Project-Chronicle-II/blob/main/integration/README.md) records the exact coverage and limitations.
+**Next acceptance gate.** Extend the [automated test](https://github.com/Dadybigbuks3/Project-Chronicle-II/tree/main/integration/automatic) from a single fixed file to authenticated owner sessions and complete, versioned campaign snapshots. Test token renewal, concurrent writes, archive lag, branch isolation, private data access and migration before connecting the game. Verify a published origin and a second device including iPhone Safari.
 
 ## Build order and boundaries
 
@@ -444,7 +444,7 @@ Use a dedicated [GitHub App installation](https://docs.github.com/en/apps/creati
 | **1 · First night** | Three connected spaces, three distinct people, a working duty cycle, player agency, knowledge separation, core clock, water and glass, fixed clone, scroll design and creation, inline dialogue, receipts, export and resume. | A 30-turn unscripted session can take at least three materially different paths and survive interruption without manual state repair. | Large |
 | **2 · Four days** | The regional starter set, dated money, multiple routes, letters, a newspaper desk, evidence and witness records, companion errands, all three scrolls, wider materials and historic dependencies through 15 November. | A five-day inclusive calendar test and a 100-turn branch test preserve local divergence, independent history and a believable life outside prison. | Large |
 | **3 · The wider life** | Additional places as actually visited, workshops, housing, patronage, conflicting reports, institutional relationships, extended travel, aging, photographic recognition and optional timeline comparison. | A months-long jump and a later generational jump retain unresolved commitments and update only people or systems with a reason to change. | Ongoing |
-| **Hosted continuity · starts in Stage 0** | Two private repos and a relayed test are in place. Add player authentication, scoped GitHub App, background archives, restore rehearsal and opt-in migration before enabling hosted saves. | An unattended archive restores on a second device. Stale writes are rejected. Original Chronicle is untouched. | Medium to large |
+| **Hosted continuity · starts in Stage 0** | The scoped GitHub App passed unattended save and restore. Add player authentication, background archives, full-campaign recovery and opt-in migration before enabling hosted saves. | An unattended archive restores on a second device. Stale writes are rejected. Original Chronicle is untouched. | Medium to large |
 
 Effort indicates relative complexity. The primary unknown is how often a believable scene requires a second generation or manual correction. Measure that before promising a calendar. **Stage 2 is the proposed first complete scenario release.** Its time span is a depth target. It should not force the story to remain in Landsberg for four days.
 
@@ -516,7 +516,7 @@ The engine can be designed around the following open points without silently dec
 | Scroll procedure | Retain R04. Require an explicit final act. Decide separately whether a scroll may be given away, copied or used by another person. | On transfer or first attempted duplication. |
 | Historical knowledge and mystery | Keep future history conditional and historian view opt-in. No clues about the entity without an established basis. | Before starting an authored mystery arc. |
 | Review preference | Automatically show validated routine responses. Keep an optional review switch, a correction control and explicit authorization for ambiguous major choices. | First play session. |
-| Device and privacy | Use hosted saves after the automatic archive and authentication gates pass. Until then, use explicit local play and backups. | Before the first meaningful long save. |
+| Device and privacy | Use hosted saves after the full-campaign archive and authentication gates pass. Until then, use explicit local play and backups. | Before the first meaningful long save. |
 
 ### The decision I would make first
 

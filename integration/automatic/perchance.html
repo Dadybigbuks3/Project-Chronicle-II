@@ -1,0 +1,43 @@
+<h2>Chronicle II • Private archive test</h2>
+<p id="originLine"></p>
+<button onclick="testSave(this)">Run automatic round trip</button> <button onclick="onlyRestore(this)">Restore from GitHub</button>
+<button onclick="coldTest(this)">Recover without local receipt</button>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="result"></pre>
+<script>
+document.getElementById('originLine').textContent=location.origin
+const endpoint='https://chronicle-ii-archive.bsodenkamp-gbit.workers.dev/qa/';
+const fixture={"schema":2,"synthetic":true,"branch":"qa-automatic-cup","revision":2,"turnId":"qa-automatic-cup-v2","seconds":75,"flowMlPerSecond":10,"cupMl":250,"outsideMl":500,"scrolls":3};
+function out(s){document.getElementById('result').textContent+=s+'\n'}
+async function apiTest(op,body,code=200){
+  const r=await fetch(endpoint+op,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(body)})
+  const x=await r.json();out(op+' '+r.status+' '+JSON.stringify(x));
+  if(r.status!==code)throw Error('Unexpected response')
+  return x;
+}
+async function restoreCup(){
+  const got=await apiTest('restore',{turnId:fixture.turnId})
+  if(got.from!=='github'||JSON.stringify(got.value)!==JSON.stringify(fixture))throw Error('Recovery mismatch')
+  out('Exact restore from private GitHub verified.')
+  return got.commit;
+}
+async function onlyRestore(b){b.disabled=true;try{await restoreCup()}catch(e){out(e.message)}finally{b.disabled=false}}
+async function coldTest(b){
+  b.disabled=true;try{
+    const got=await apiTest('cold',{turnId:fixture.turnId})
+    if(got.from!=='github-history'||JSON.stringify(got.value)!==JSON.stringify(fixture))throw Error('Recovery mismatch')
+    out('PASS • recovered from GitHub history without a local receipt')
+  }catch(e){out(e.message)}finally{b.disabled=false}
+}
+async function testSave(b){
+  b.disabled=true;try{
+    const first=await apiTest('save',fixture)
+    const retry=await apiTest('save',fixture)
+    if(!first.commit||first.commit!==retry.commit||retry.result!=='replay')throw Error('Duplicate check failed')
+    await apiTest('save',{...fixture,scrolls:2},409)
+    await apiTest('save',{turnId:'unknown'},422)
+    const ref=await restoreCup()
+    if(ref!==first.commit)throw Error('Wrong commit')
+    out('PASS • automatic save, retry, conflict, invalid input and restore')
+  }catch(e){out(e.message)}finally{b.disabled=false}
+}
+</script>
