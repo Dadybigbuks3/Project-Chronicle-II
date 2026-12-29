@@ -9,3 +9,7 @@
 #pc #powerList strong{font:600 12px system-ui;color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
 #pc #powerList p{margin:.38em 0 .85em}
 @media(max-width:480px){#pc .inheritance{grid-template-columns:1fr;gap:6px}#pc .inheritance .card{padding:8px 12px}#pc .powerfilter{grid-template-columns:1fr;gap:0}#pc #powerList summary{font-size:17px}}
+
+#pc #powerWarning{white-space:pre-line;color:#f2c498;line-height:1.5;margin:.5em 0 1em}
+#pc #powerWarning:empty{display:none}
+#pc #powerList details[open]>.muted{margin-bottom:.5em}

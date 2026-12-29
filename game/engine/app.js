@@ -81,7 +81,7 @@ function review(t,explanation=''){
  if(d.w.arc?.transition)d.news=['This wait pauses at the start of '+d.w.arc.transition.year+' for a newspaper and a checkpoint. You can continue the journey from that edition.'];
  let title=t.a.kind==='design'?'Use one scroll?':t.a.kind==='divergence'?'Change history?':'Review turn';
  const preview=t.a.kind==='design'?['After confirmation, '+t.a.name+' will appear here. Scrolls remaining · '+d.w.scrolls]:d.news;
- pop(title,plain(d.summary)+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+preview.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
+ pop(title,plain(d.summary)+(['create','clone'].includes(t.a.kind)?plain(matterCaution(t.a)):'')+(d.elapsed>=C.DAY?muted('Through '+C.when(d.w.t)):'')+preview.map(x=>'<div class="paper">'+esc(x)+'</div>').join('')+
  (t.a.kind==='design'?muted(C.place(w)[1]+' · Witnesses nearby · '+(people().map(labels).join(', ')||'none'))+plain(t.a.detail+'\nLevel '+t.a.level+' · Harm · '+t.a.harm)+field('portraitAge','Apparent age',t.a.portraitAge??C.appearance(t.a.detail).age,'number','min="0" max="9999"')+ck('ageless','Ageless · keep the first portrait',t.a.ageless??C.appearance(t.a.detail).ageless)+muted('Discard closes this preview and keeps your draft.'):'')+
  (d.ask?muted('N| narration · '+(people().find(x=>x.id===t.a.who)||people()[0])?.id+'| dialogue')+area('prose','Proposed scene',t.story||'',8,4550)+area('fact','Shared memory, if significant',t.note||'',2,330):'')+
  row(button('accept',t.a.kind==='design'?'Create and spend':'Accept turn')+(d.ask?btn('again','Rewrite'):'')+btn('discard','Discard')));
@@ -206,15 +206,15 @@ function workshop(){
  section('Agreed rules',plain(w.rule)+btn('rules','Edit rulings'))+muted('Material interactions are simplified. Use the notebook to record special effects.'))
 }
 function matter(a={}){
- let clone=a.kind==='clone';seedAction=null;let suggestion=a.trait||'';
- pop(clone?'Fixed source':'Create matter',field('mat',clone?'Permanent output':'Substance',a.mat||'Water','text','list="materials" maxlength="70"')+'<datalist id="materials">'+[...new Set([...Object.keys(C.materials),...powerBook.filter(isMaterial).map(p=>p.name)])].sort().map(m=>opt(m,m)).join('')+'</datalist>'+
- '<div class="muted" id="substance"></div>'+field('qty',clone?'Millilitres per second':'Volume in mL',clone?(a.rate||10):(a.qty||250),'number','min="1"')+
- area('detail','Form and position',a.detail||(w.at==='cell'?'Just above the cup':'In the open space before me'),2,360)+field('trait','Conditions or special properties',a.trait||'')+
+ let clone=a.kind==='clone';seedAction=null;
+ pop(clone?'Fixed source':'Create matter',(clone?muted(sourceRule)+pick('variant','Clone type',cloneKinds.map(k=>opt(k,sourceType(k).name)).join('')):'')+field('mat',clone?'Fixed output material':'Substance',a.mat||(clone?'':'Water'),'text','list="materials" maxlength="70"')+'<datalist id="materials">'+[...new Set([...Object.keys(C.materials),...powerBook.filter(isMaterial).map(p=>p.name)])].sort().map(m=>opt(m,m)).join('')+'</datalist>'+
+ '<div class="muted" id="substance"></div><div id="powerWarning"></div>'+field('qty',clone?'Millilitres per second':'Volume in mL',clone?(a.rate||10):(a.qty||250),'number','min="1"')+
+ area('detail','Form and position',a.detail||(w.at==='cell'?'Just above the cup':'In the open space before me'),2,360)+field('trait','Conditions or special properties',a.trait||'','text','maxlength="250"')+
  (w.at==='cell'?ck('cup','Direct water into the tin cup',a.cup??true):'')+ck('hidden','The source is out of sight',a.hidden)+(clone?ck('output','Output remains visible',a.output??true):'')+
  '<div id="projection" class="paper"></div>'+button(clone?'makeclone':'make','Review creation')+' '+btn('workshop','Back'));
- function calc(){const v=num('qty'),m=val('mat');const selected=powerBook.find(p=>isMaterial(p)&&p.name.toLowerCase()===m.toLowerCase());
-  if(val('trait')===suggestion){suggestion=selected?powerTrait(selected):'';$('trait').value=suggestion}
-  $('substance').textContent=C.materials[m]||selected?.what||'Custom substance · specify behavior below.';
+ function calc(){const v=num('qty'),m=val('mat');const selected=materialEntry(m);
+  $('substance').textContent=selected?selected.what+'.':C.materials[m]||(m?'Custom substance · specify behavior below.':'Choose a material or enter your own.');
+  $('powerWarning').textContent=matterCaution({kind:clone?'clone':'create',variant:val('variant'),mat:m},false);
   if($('cup')){$('cup').disabled=m.toLowerCase()!=='water'}
   $('projection').textContent=(clone?'At one minute · '+nice(v*60)+' mL produced. '+(yes('cup')&&!$('cup').disabled&&v?'The cup reaches the rim in '+((250-w.cup)/v).toFixed(2)+' s. ':'')+'Obstruction pauses flow with no catch-up.':'A single creation of '+nice(v)+' mL.')}
  inner.oninput=calc;calc()
@@ -382,7 +382,10 @@ async function dispatch(k,v){
  case 'fit':{const fit=dimensions();return act({kind:'create',mat:'Glass',detail:val('detail'),qty:Math.ceil(fit.width*fit.height*fit.depth/1000),fit})}
  case 'lodging':return act({kind:'lodging'});
  case 'matter':case 'clone':return matter({kind:k});
- case 'make':case 'makeclone':return act({kind:k==='make'?'create':'clone',mat:val('mat'),qty:num('qty'),rate:num('qty'),detail:val('detail'),trait:val('trait'),hidden:yes('hidden'),output:yes('output'),cup:yes('cup')&&!$('cup')?.disabled});
+ case 'make':case 'makeclone':{
+  const m=val('mat'),entry=materialEntry(m);
+  if(k==='make'&&entry&&!isMaterial(entry))return flash(cloneKinds.includes(entry.code)?'Use Place a clone and choose its output first.':'Use this effect in the narrative.');
+  return act(prepareSource({kind:k==='make'?'create':'clone',...(k==='makeclone'?{variant:val('variant')}:{}),mat:entry?.name||m,qty:num('qty'),rate:num('qty'),detail:val('detail'),trait:val('trait'),hidden:yes('hidden'),output:yes('output'),cup:yes('cup')&&!$('cup')?.disabled}))}
  case 'remove':case 'process':case 'carry':case 'reveal':case 'heat':case 'cool':
    return act({kind:'source',obj:v,mode:({remove:'removed',process:o.status==='flowing'?'blocked':'flowing',carry:o.held?'leave':'carry',reveal:'show'})[k]||k});
  case 'mix':return pop('Contact',field('material','Other substance','Ink')+button('mixing','Apply',v));

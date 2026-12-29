@@ -45,7 +45,7 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 
 **For a quiet opening**, enter `“Does your shoulder hurt?”` including the quotation marks. Use `(What time is it?)` for a private question.
 
-**For an experiment**, choose Create → Place a clone. Leave Water, 10 mL per second and the tin cup selected. Review the placement and accept. Type “Wait 24 seconds” in Action. Open Create to see 240 mL. Wait another second to reach the rim. At one minute, 350 mL has overflowed. You can block the source, let time pass, and resume without a surge. Witnesses may hear a sound or see the result without learning the cause.
+**For an experiment**, choose Create → Place a clone. Enter Water as the fixed output, leave the rate at 10 mL per second and select the tin cup. Review the placement and accept. Type “Wait 24 seconds” in Action. Open Create to see 240 mL. Wait another second to reach the rim. At one minute, 350 mL has overflowed. You can block the source, let time pass, and resume without a surge. Witnesses may hear a sound or see the result without learning the cause.
 
 **To leave**, call the warder, wait for the round, and travel to the corridor. Choose Places → Request an escort out. Take the records desk route to the gatehouse and go to the market. A formal report can make the officer ask for a name. Set one in Desk → Rules & identity. The gate also accepts an access change you have already established through play.
 
@@ -54,6 +54,12 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 ## Powers and creation scrolls
 
 Open **Powers** to search 254 entries by name, code, behavior or consequence. Filter by Elements, Forces, Walls, Life or Editing. Try `WATR` to read about water. Browsing costs no time and casts nothing. The narrator uses relevant entries to describe what can happen. Flow, quantities and the existing material rules still use the game engine. The catalog does not add a particle simulator.
+
+Each entry pairs **In your world** with **If careless**. For example, a cold flame can split a pipe whose leak only becomes obvious during the thaw. Extreme outcomes depend on scale, exposure and circumstances. These are narrative possibilities. For black holes, volume alone is insufficient to settle the outcome.
+
+**The clone exception** applies to CLNE, BCLN, PCLN and PBCN. Choose one output and a rate in **Create → Place a clone** or write “I place a powered clone that produces sand at 10 mL/s beside the door.” Contact never selects or changes the target. A gold ring touching a sand source stays a single ring. The source keeps producing sand. Block and resume control flow, and removing a source leaves its earlier output in the world. Breakage and special activation conditions are narrative details.
+
+The catalog draws on [The Powder Toy source](https://github.com/The-Powder-Toy/The-Powder-Toy/tree/302ef02aa7712f4da5b6621a82f8249c96b92913/src/simulation). Physical references include [CERN on antimatter](https://home.cern/science/physics/antimatter/), [CERN on hypothetical microscopic black holes](https://home.cern/science/physics/extra-dimensions-gravitons-and-tiny-black-holes/), [NASA on gravitational effects](https://science.nasa.gov/universe/black-holes/) and [CDC on radiation exposure](https://www.cdc.gov/radiation-health/about/health-effects-of-radiation.html).
 
 1. Write `I create a homunculus named Mira, a level 80 archivist. She looks 28 and has green eyes, a black bob and a charcoal wool jacket.` The composer switches to **Scroll**.
 2. Continue with `She is ageless, remembers every page she reads and can feel pain.` Check the name, level, traits, portrait age, aging rule and how she can be harmed.

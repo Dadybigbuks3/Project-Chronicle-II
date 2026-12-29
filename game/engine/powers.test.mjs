@@ -14,7 +14,7 @@ const runtime=new Function('C','document','db',between('const $=','let previewBo
   'const get=async(_,k)=>db.get(k),put=async(_,k,v)=>db.set(k,v),paint=()=>{},disable=v=>busy=v,status=()=>{},act=a=>calls.push(a);'+
   'let ai=async()=>({generatedText:"scene|A line glimmers.\\nname|Mira\\nlevel|0\\ndetail|Immortal archivist\\nharm|Pain"});'+
   between('// Chronicle powers v1','function workshop()')+
-  'return {g,refineScroll,scrollQuestion,legacy(d){drafts=[d]},powerBook,powersFor,gifts,powerInput,calls,readScrollReply,scrollAction,set(x){g=x;w=x.w}}')
+  'return {g,prepareSource,promptMatter,matterCaution,fixedTarget,refineScroll,scrollQuestion,legacy(d){drafts=[d]},powerBook,powersFor,gifts,powerInput,calls,readScrollReply,scrollAction,set(x){g=x;w=x.w}}')
 const r=runtime(C,document,db)
 const input=async(line,mode='act')=>{$('mode').value=mode;$('move').value=line;await r.powerInput()}
 return {r,input,$,db}
@@ -38,6 +38,16 @@ test('Powers has 254 distinct searchable entries with consequences, and browsing
  for(const [k,n] of Object.entries({Elements:195,Forces:11,Walls:19,Life:24,Editing:5})){
   $('powerGroup').value=k;$('powerGroup').onchange()
   assert.equal($('powerCount').textContent,n+' entries')
+ }
+})
+
+test('Common fixed-output descriptions preserve exactly the chosen substance',async()=>{
+ for(const phrase of ['a clone that creates gold','a clone set to produce gold','a powered clone that will make gold','a breakable gold clone','a PBCN of gold']){
+  const {input,r}=mock()
+  await input('I create '+phrase+' at 10 mL/s')
+  const a=r.calls.pop()
+  assert.equal(a.mat,'Gold',phrase)
+  assert.equal(a.rate,10,phrase)
  }
 })
 test('Proposals, dialogue and scroll drafting are distinct. Preview and repeat submission spend at most one scroll',async()=>{
@@ -114,4 +124,52 @@ test('Codes, source aliases and fixed clones choose the relevant material. Editi
   await input('I create '+x)
   assert.equal(r.calls.pop().kind,'act')
  }
+})
+
+test('All entries have distinct concrete consequences, with original Life rules retained',()=>{
+ const {r}=mock()
+ assert.equal(new Set(r.powerBook.map(p=>p.risk)).size,254)
+ assert.equal(r.powerBook.filter(p=>p.rule).length,24)
+ for(const p of r.powerBook){
+  assert(p.what.length>55&&p.risk.length>60,p.code)
+  assert.match(r.powersFor(r.g.w,p.code),/Touching it never copies/)
+ }
+ assert.match(r.powersFor(r.g.w,'BHOL'),/event horizon/)
+ assert.doesNotMatch(r.powersFor(r.g.w,'BHOL'),/local drain/)
+ assert.match(r.matterCaution({mat:'Antimatter'}),/isolation/)
+ assert.match(r.powersFor(r.g.w,'CFLM'),/frozen pipe/)
+ assert.match(r.powersFor(r.g.w,'HEAT'),/thermal energy/)
+})
+test('Every clone type uses a preset target across contact, pause, restart and replay',async()=>{
+ for(const [name,key] of [['clone','CLNE'],['powered clone','PCLN'],['breakable clone','BCLN'],['breakable powered clone','PBCN'],['PCLN','PCLN'],['BCLN','BCLN'],['CLNE','CLNE'],['PBCN','PBCN']]){
+  const {r,input}=mock()
+  await input('I place a '+name+' that produces sand at 10 mL/s beside the cup')
+  const a=r.calls.pop()
+  assert.equal(a.kind,'clone',name);assert.equal(a.variant,key);assert.equal(a.mat,'Sand');assert.equal(a.rate,10)
+  assert.match(r.matterCaution(a),/Every clone keeps that target/)
+  delete a.prefill
+  let g=C.enact(r.g,{a:r.prepareSource(a),id:'factory'})
+  for(const [i,action] of [{kind:'wait',seconds:10},{kind:'source',obj:'factory',mode:'mix',other:'Gold'},{kind:'source',obj:'factory',mode:'blocked'},{kind:'wait',seconds:60},{kind:'source',obj:'factory',mode:'flowing'},{kind:'wait',seconds:5}].entries()){
+   g=C.enact(g,{a:action,id:'operation'+i})
+  }
+  const o=C.validate(C.copy(g)).w.objects[0]
+  assert.equal(o.mat,'Sand');assert.equal(o.qty,150)
+ }
+})
+test('No clone can take a contact pattern or confirm an empty target. The composer accepts a subsequent name and rate',async()=>{
+ const {r,input}=mock()
+ for(const mat of ['','PCLN','Clone','whatever it touches','copy the object','powered clone','HEAT']){
+  assert.throws(()=>r.prepareSource({kind:'clone',mat}),/fixed output/)
+ }
+ await input('I create a clone that copies whatever it touches')
+ const a=r.calls.pop()
+ assert.equal(a.mat,'')
+ r.promptMatter(a)
+ await input('confirm')
+ assert.equal(r.calls.length,0)
+ await input('Water at 10 mL/s')
+ await input('confirm')
+ const ready=r.calls.pop()
+ assert.equal(ready.mat,'Water');assert.equal(ready.rate,10)
+ assert.equal(r.g.log.length,0)
 })

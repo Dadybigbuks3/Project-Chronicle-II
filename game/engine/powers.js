@@ -1,267 +1,308 @@
 // Chronicle powers v1
-const powerBook = `ACEL|Accelerator|Speeds nearby particles|Loose grit can strike like hail
-ACID|Acid|Eats through most materials|A spill can open a hole in the floor
-AMTR|Antimatter|Annihilates much of what it touches|The vessel itself can disappear
-ANAR|Anti-air|Dust that rises and burns cold|An overhead frost fire can spread unseen
-ARAY|Ray emitter|Projects rays that form points at crossings|Stray intersections can obstruct a mechanism
-TNT~BANG|TNT|A charge that detonates as one mass|The whole mass may go at once
-BASE|Caustic base|Corrodes conductors and neutralizes acid|Hidden wiring can fail
-BCLN|Breakable clone|Copies matter until pressure breaks it|A broken source can leave a runaway spill
-BCOL|Coal dust|Heavy fragments that smolder|Buried embers can restart a fire
-BGLA|Broken glass|Loose shards of glass|A handful can ruin a bearing
-VACU~BHOL|Vacuum sink|Consumes particles and heats up|The rim can burn as the contents vanish
-BIZR|Bizarre liquid|Reverses usual phase changes and transfers color|Heating can leave a solid plug
-BIZG~BIZRG|Bizarre gas|Cold gaseous phase of bizarre matter|A colored cloud can stain the room
-BIZS~BIZRS|Bizarre solid|Hot solid phase of bizarre matter|Cooling can make a support flow away
-BMTL|Breakable metal|Conducts current but yields to pressure|A bent support can drop its load
-BOMB|Contact bomb|Destroys material on contact|Even the surface beneath it can trigger destruction
-BOYL|Boyle gas|Builds pressure as it warms|A sealed vessel may burst
-BRAY|Ray point|A particle left by an emitted ray|A glowing trace can betray the source
-BRCK|Brick|Rigid masonry vulnerable to pressure|A surge can scatter fragments
-BREL~BREC|Broken electronics|Debris from damaged circuits|A safety interlock can stop working
-BRMT|Broken metal|Loose fragments of failed metal|Shavings can jam a lock
-BTRY|Battery|Supplies continuous current|A fault can stay energized indefinitely
-BVBR|Broken vibranium|Granular energy-storing matter|Energetic grains can scatter through cracks
-C-5~C5|Cold explosive|A charge sensitive to cold|A chill can set it off
-CAUS|Caustic gas|Airborne corrosive matter|It can reach hinges beyond the spill
-BUBW~CBNW|Carbonated water|Water that sheds carbon dioxide|Foam can overflow a cup
-CFLM|Cold flame|A flame that draws away heat|A frozen joint may snap
-CLNE|Clone|Repeats a substance, fixed by your choice in Chronicle|Unattended output can bury the source
-CLST|Clay dust|Fine clay that thickens in water|Wet dust can clog a drain
-CNCT|Concrete|Stackable grains that fail under pressure|A tall stack can avalanche
-CO2|Carbon dioxide|Heavy gas that pools low|A cellar can become hard to breathe in
-COAL|Coal|Solid fuel that burns slowly|A dull glow can persist overnight
-CONV|Converter|Changes adjacent matter to a chosen type|A container can turn into its contents
-CRAY|Particle ray|Places matter along a beam|A distant endpoint can fill unexpectedly
-CRMC|Ceramic|Heat-resistant solid strengthened by pressure|A hot piece can scorch a tabletop
-DCEL|Decelerator|Slows nearby particles|A slowed flow can back up
-DESL|Diesel|Liquid fuel sensitive to heat and compression|A hot spill can flare
-DEST|Destroyer|A penetrating destructive particle|Damage may continue through several barriers
-DEUT|Deuterium oxide|Cold-concentrating liquid with energetic particle reactions|A small pool can release a sudden pulse
-DLAY|Delay|Passes signals after a thermal delay|A machine may start after everyone expects silence
-DMG|Pressure charge|Releases a destructive pressure wave|Nearby windows can shatter
-DMND|Diamond|Practically unbreakable simulation solid|A misplaced slab can seal an exit
-DRAY|Duplicator ray|Copies a row of particles|The copy can bridge a deliberate gap
-DRIC|Dry ice|Frozen carbon dioxide|Escaping gas can crowd out air
-DSTW|Distilled water|Initially nonconducting water|Contamination can make a wet circuit live
-DTEC|Detector|Signals when chosen matter comes near|A stray speck can trip an alarm
-DUST|Dust|Light combustible powder|A drifting cloud may flash
-DYST|Dead yeast|Inactive grains of yeast|A batch of dough can fail to rise
-EQVE~E116|Equal velocity test|Experimental particle from a motion test|It may fail to carry a load as expected
-ELEC|Electrons|Charge carriers that spark devices|An idle device can switch on
-EMBR|Embers|Glowing debris from a blast|A stray ember can scorch paper
-EMP|Electromagnetic pulse|Disrupts active circuitry|A powered safeguard can fail
-ETRD|Electrode|Forms arcs of plasma|An arc may cross an occupied gap
-EXOT|Exotic matter|Unstable substance that responds to charge|Overload can burst its enclosure
-FIGH|Fighter|Hostile simulated agent|It can attack a nearby figure
-FILT|Filter|Selects or changes the color of light|A coded signal can change meaning
-FIRE|Fire|Hot flame that spreads to fuel|Curtains can catch before the room warms
-FIRW|Firework|A flame-sensitive burst of color|Hot debris can fall on the crowd
-FOG|Fog|Suspended droplets|A stair edge can disappear from view
-FRAY|Force ray|Pushes or pulls along a line|A reversed pull can drag tools toward you
-FRME|Frame|Moves a wide load with a piston|The edge can crush a trapped object
-FRZW|Freeze water|Liquid that spreads deep cooling|A reservoir can freeze shut
-FRZZ|Freeze powder|Grains that spread freezing through water|A pipe can split as ice spreads
-FSEP|Fuse powder|Slow-burning loose grains|Spilled grains can carry fire around a corner
-FUSE|Fuse|A delayed path for ignition|A slow burn can outlast inspection
-FWRK|Classic firework|Heat-sensitive colored projectile|It can strike a low ceiling
-GAS|Fuel gas|Fast-spreading combustible vapor|Fire may travel beyond the visible spill
-GBMB|Gravity bomb|Clings to matter before a gravitational kick|A nearby object can fly sideways
-GEL|Gel|Absorbs water and changes thickness|A swollen plug can stop a pump
-GLAS|Glass|Transparent solid that bends light|Pressure can shower a room with shards
-GLOW|Glow liquid|Lights up under pressure|A hidden pressurized line can reveal itself
-GOLD|Gold|Dense conductor that resists corrosion|Its weight can break a thin shelf
-GOO|Goo|Distorts and vanishes under pressure|A seal can disappear under load
-GPMP|Gravity pump|Maintains a local gravity field|Loose tools can fall in a new direction
-GRAV|Gravity dust|Changes color with speed|Moving dust can trace a hidden draft
-GRVT|Gravitons|Particles that generate gravity|Nearby streams can bend off course
-GUN~GUNP|Gunpowder|Combustible explosive grains|A stray spark can cause a sudden blast
-HYGN~H2|Hydrogen|Light combustible gas|An overhead pocket can ignite
-HEAC|Heat conductor|Rapidly transfers heat|A distant handle can burn skin
-HSWC|Heat switch|Passes heat on command|Stored heat can rush through at activation
-ICE~ICEI|Ice|Frozen water that chills its surroundings|A slick patch can send someone sprawling
-IGNC~IGNT|Ignition cord|Carries sparks along a slow burn|The far end can ignite unattended
-INSL|Insulator|Blocks heat and electrical transfer|Trapped heat can damage a device
-INST|Instant conductor|Carries a signal across a network at once|Several mechanisms may start together
-INVS~INVIS|Invisible barrier|Becomes permeable under pressure|A sealed compartment can leak during a surge
-INWR|Insulated wire|Connects only selected circuit elements|An incompatible connection can leave a lock idle
-IRON|Iron|Conductive metal vulnerable to rust|A damp hinge can seize
-ISOZ|Isotope Z|Fictional liquid that emits photons|An unexpected flash can reveal a hiding place
-ISZS|Solid isotope Z|Slowly sheds light particles|A darkroom can be spoiled
-LAVA|Lava|Molten rock or metal that hardens on cooling|A hot stream can ignite flooring
-LCRY|Liquid crystal|Changes appearance with charge|A stray pulse can expose a hidden message
-LDTC|Linear detector|Scans along eight directions|An object across the room can trip it
-LIFE|Cellular life|Patterns evolve by neighboring cell counts|A small pattern can spread beyond its border
-LIGH|Lightning|A branching electrical discharge|A branch can strike an unintended conductor
-LITH|Lithium|Reactive light metal|A damp surface can cause a violent reaction
-LN2~LNTG|Liquid nitrogen|Extremely cold fluid that rapidly evaporates|A splash can freeze exposed tissue
-LOXY~LO2|Liquid oxygen|Cryogenic oxygen that intensifies fire|A small flame can grow abruptly
-LOLZ|Laugh pattern|Self-arranging lettering|Letters can betray an otherwise discreet creation
-LOVE|Heart pattern|Particles form a heart motif|A conspicuous emblem can identify the scene
-LRBD|Liquid rubidium|Molten reactive metal|A droplet can react violently with moisture
-LSNS|Life sensor|Reads a particle’s internal life counter|A transient count can switch on equipment
-MERC|Mercury|Conductive liquid metal that expands with heat|Beads can roll into electrical contacts
-METL|Metal|General-purpose meltable conductor|A strip can bridge two live contacts
-MORT|Steam train|Moving particle with a smoke trail|The trail can obscure its path
-MWAX|Molten wax|Liquid wax that sets as it cools|A drip can harden inside a keyhole
-BHOL~NBHL|Black hole|Gravitational sink for matter|Nearby objects can spiral away
-NBLE|Noble gas|Gas that becomes plasma when energized|A spark can produce a hot flash
-NEUT|Neutrons|Penetrating particles that alter matter|Changes can occur behind a barrier
-NICE|Nitrogen ice|Solid nitrogen that melts readily|A brittle block can become a freezing puddle
-NITR|Nitroglycerin|Shock-sensitive explosive liquid|A jolt can wreck its surroundings
-NONE|Particle eraser|Removes selected particles|A missing support can drop a structure
-NSCN|N-type silicon|Electrical off signal for powered devices|A stray pulse can disable a pump
-NTCT|Hot thermistor|Conducts above a heat threshold|A warm room near machinery can close a circuit
-WHOL~NWHL|White hole|Gravitational repulsion field|Debris can be thrown outward
-OXYG~O2|Oxygen|Gas that supports combustion|A faint ember can flare
-OIL|Oil|Combustible liquid that can vaporize|A spreading film can catch fire
-PBCN|Breakable powered clone|Switchable copying source vulnerable to pressure|A pressure wave can interrupt supply
-PCLN|Powered clone|Copies matter while enabled|A stuck signal can flood the room
-PHOT|Photons|Light particles that bend and transfer energy|Focused light can scorch a surface
-PIPE|Pipe|Carries particles through a channel|A misplaced outlet can spill into another room
-C-4~PLEX|Plastic explosive|Pressure-sensitive solid charge|Compression can trigger a blast
-PLNT|Plant|Consumes water to grow|Roots and shoots can overrun a basin
-PLSM|Plasma|Extremely hot ionized matter|A brief contact can melt fittings
-PLUT|Plutonium|Heavy fissile simulation material|An invisible radiation hazard can linger
-POLO|Polonium|Radioactive material that heats as it decays|A sample can heat its container
-PPIP|Powered pipe|Signal-controlled particle transport|Restarting can release a trapped load
-PQRT|Powdered quartz|Loose mineral fragments|Abrasive grains can grind down moving parts
-PROT|Protons|Particles that convey heat and suppress sparks|A control signal can die mid-cycle
-PRTI|Portal inlet|Takes matter into a linked channel|A nearby possession can vanish
-PRTO|Portal outlet|Releases matter from a linked channel|An unexpected arrival can hit a bystander
-PSCN|P-type silicon|Signals powered devices to start|An idle source can begin producing
-PSNS|Pressure sensor|Signals a pressure threshold crossing|A slammed door can trigger a sensitive circuit
-PSTE|Paste|Thick fluid that stiffens under pressure|A moving joint can jam
-PSTN|Piston|Extends and retracts to move matter|A stroke can crush fingers
-PSTS|Hardened paste|Rigid phase of paste|A hardened plug can block a valve
-PTCT|Cold thermistor|Conducts below a thermal threshold|A cooling device can restart unexpectedly
-PTNM|Platinum|Metal catalyst for some reactions|Unexpected contact can change a mixture
-PUMP|Pressure pump|Maintains local air pressure|A pressure difference can pin a door
-PVOD|Powered void|Deletes incoming matter when active|An accidental signal can destroy stored goods
-QRTZ|Quartz|Crystal that scatters light and becomes brittle when cold|A chilled lens can crack
-RBDM|Rubidium|Soft highly reactive metal|Moisture can cause a sudden flash
-RFGL|Liquid refrigerant|Compressed liquid phase of refrigerant|Escaping fluid can chill a hand
-RFRG|Refrigerant|Gas that heats during compression|A hot line can scorch insulation
-RIME|Rime|Solid frost deposited from vapor|Frost can bind a latch
-ROCK|Rock|Rigid mineral mass with several melt products|A block can overload a floor
-RPEL|Repeller|Pushes or attracts nearby matter|A loose nail can reverse direction
-RSSS|Solid resist|Pressure barrier and electrical insulator|Particle exposure can liquefy the seal
-RSST|Resist|Light-sensitive fluid that solidifies|A flash can freeze a delicate pattern in place
-SALT|Salt|Soluble crystals|Brine can corrode metal fittings
-SAND|Sand|Heavy grains that melt into glass|A slope can slide and bury small objects
-SAWD|Sawdust|Floating wood particles|A surface mat can block a drain
-SEED|Tree seed|Grows into a tree in suitable ground|A shoot can lift paving
-SHLD~SHLD1|Shield I|Spark-grown barrier|A pressure surge can breach it
-SHD2~SHLD2|Shield II|Second stage of growing shield|Growth can close a narrow gap
-SHD3~SHLD3|Shield III|Reinforced shield stage|A rigid enclosure can trap occupants
-SHD4~SHLD4|Shield IV|Highest shield stage|A strong barrier can impede rescue
-SING|Singularity|Consumes matter with intense suction|The collapse can pull in the surrounding room
-SLCN|Silicon powder|Fine grains used in material reactions|Contamination can change a batch
-SLTW|Saltwater|Conductive brine that resists freezing|A spill can carry current across a floor
-SMKE|Smoke|Drifting combustion residue|A doorway can disappear in haze
-SNOW|Snow|Loose ice crystals|Meltwater can ruin a document
-SOAP|Soap|Forms bubbles and removes surface color|A marking can wash away
-SPWN~SPAWN|Spawn point I|Return location for the first simulation figure|It may reappear inside a hazard
-SPWN2~SPAWN2|Spawn point II|Return location for the second figure|A blocked return route can trap it
-SPNG|Sponge|Stationary absorbent solid|Saturation can leave a puddle beneath it
-SPRK|Spark|Pulse of electricity along conductors|It can energize an unintended branch
-STKM|Stick figure I|First controllable simulation figure|An exposed figure can be lost to heat
-STK2~STKM2|Stick figure II|Second controllable simulation figure|A second moving figure can cross a dangerous path
-STNE|Stone|Heavy loose mineral particles|Falling stones can break a vessel
-STOR|Storage|Holds one particle until release|A forgotten particle can contaminate the next flow
-SWCH|Switch|Gates an electrical signal|An open circuit can leave a warning silent
-TESC|Tesla coil|Produces lightning when energized|An arc can jump into nearby metal
-THDR|Thunder discharge|Hot electrical particle that damages matter|A metal rail can become live
-THRM|Thermite|Burns into intensely hot molten metal|Hot runoff can eat through a surface
-TRON|Trail particles|Moving trails that grow around obstacles|A path can fill with persistent tracks
-TSNS|Temperature sensor|Signals nearby heat|A hot mug can set off a sensitive alarm
-TTAN|Titanium|Metal that blocks air pressure|An airtight patch can stop ventilation
-TUNG|Tungsten|Brittle metal that withstands extreme heat|A stressed hot piece can splinter
-URAN|Uranium|Heavy particles that heat under pressure in simulation|A compressed mass can overheat
-VIBR|Vibranium|Stores energy before violent release|A quiet block can discharge without warning
-VINE|Vine|Growth that follows wood|Tendrils can bind a shutter
-VIRS|Liquid virus|Fictional contact conversion fluid|The entire vessel can become more of it
-VOID|Void|Consumes matter entering it|A dropped keepsake can be lost forever
-VRSG|Gas virus|Airborne phase of the conversion effect|A draft can carry the effect into another room
-VRSS|Solid virus|Stationary phase of the conversion effect|A touched object can start another patch
-VSNS|Velocity sensor|Signals fast nearby motion|Flying grit can trigger a false alarm
-WARP|Warp|Displaces neighboring particles|An aligned part can shift out of true
-WATR|Water|Conductive liquid that runs downhill|A cup can overflow onto live wires
-WAX|Wax|Combustible solid that softens with heat|A warm seal can lose its impression
-VENT~WHOL|Air vent|Pushes surrounding particles away with pressure|Loose papers can scatter
-WIFI|Wireless relay|Links circuits on a common channel|Another receiver can respond unintentionally
-WWLD~WIRE|Wireworld|Wire with evolving cellular signals|A loop can keep pulsing after input stops
-WOOD|Wood|Combustible structural material|A beam can catch and fail
-WTRV|Steam|Hot vapor that condenses on cool surfaces|A cloud can scald someone beyond the vessel
-YEST|Yeast|Grains that multiply in warmth|Growth can overflow a container
-AIR|Air pressure|Adds air and pressure|A sudden gust can slam a door
-AMBM|Ambient cooling|Draws heat from the air|Condensation can soak papers
-AMBP|Ambient heating|Warms the surrounding air|A closed room can become stifling
-COOL|Cooling|Chills a target|Rapid contraction can crack glass
-CYCL|Cyclone|Spins the air|Loose objects can whip around the room
-HEAT|Heating|Raises a target’s temperature|A handle can become too hot to touch
-MIX|Mixing|Stirs neighboring particles|Separated contents can react unexpectedly
-NGRV|Negative gravity|Briefly pushes matter outward|A load can lift off its supports
-PGRV|Positive gravity|Briefly attracts matter|Loose objects can collide at the center
-VAC|Vacuum|Lowers air pressure|A sealed container can strain
-WIND|Wind|Moves air in a chosen direction|A breeze can carry embers past a barrier
-WL-ERASE|Wall eraser|Removes a barrier|A retained flow can rush through
-WL-CNDTW|Conductive wall|Blocks matter while carrying current|The whole partition may become live
-WL-EWALL|Electric wall|Opens when powered|A power cut can seal the way
-WL-DTECT|Detector wall|Signals passing particles|A stray droplet can set it off
-WL-STRM|Streamline|Shows the local path of air|A changing draft can make the trace misleading
-WL-FAN|Fan|Drives a steady air current|A draft can scatter ash
-WL-LIQD|Liquid wall|Passes liquids and conducts current|A leaking fluid can reach live contacts
-WL-ABSRB|Absorber wall|Consumes particles but passes air|A valuable sample can vanish
-WL-WALL|Solid wall|Blocks all passage|An exit can become impassable
-WL-AIR|Air-only wall|Lets air through while stopping particles|Trapped debris can pile up
-WL-POWDR|Powder wall|Only loose powders pass|Heavy grains can rain through
-WL-CNDTR|Conductor wall|Carries signals without blocking particles|A crossing circuit can energize unexpectedly
-WL-EHOLE|Electric hole|Stores matter until powered|A pulse can dump the entire load
-WL-GAS|Gas wall|Passes gases alone|Vapor can escape a seemingly sealed tank
-WL-GRVTY|Gravity wall|Shields an enclosure from simulated Newtonian gravity|Contents may drift away from restraints
-WL-ENRGY|Energy wall|Only energy particles pass|Radiant energy can cross an apparently solid shield
-WL-NOAIR|Air block|Stops air but passes particles|Pressure can build on one side
-WL-ERASEA|Erase all|Clears walls, signs and matter locally|A warning may disappear along with its barrier
-WL-STASIS|Stasis wall|Suspends particle movement until powered|A released load can resume falling
-LIFE-GOL|Game Of Life|Cell pattern B3/S23 · births at 3, survives at 2, 3|A moving cluster can cross a boundary
-LIFE-HLIF|High Life|Cell pattern B36/S23 · births at 3, 6, survives at 2, 3|A repeating patch can crowd a display
-LIFE-ASIM|Assimilation|Cell pattern B345/S4567 · births at 3, 4, 5, survives at 4, 5, 6, 7|Dense patches can absorb a border
-LIFE-2X2|2X2|Cell pattern B36/S125 · births at 3, 6, survives at 1, 2, 5|A small square can persist in the way
-LIFE-DANI|Day and Night|Cell pattern B3678/S34678 · births at 3, 6, 7, 8, survives at 3, 4, 6, 7, 8|A pattern can invert a light signal
-LIFE-AMOE|Amoeba|Cell pattern B357/S1358 · births at 3, 5, 7, survives at 1, 3, 5, 8|A loose patch can spread into nearby gaps
-LIFE-MOVE|Move|Cell pattern B368/S245 · births at 3, 6, 8, survives at 2, 4, 5|A moving pattern can be mistaken for a physical push
-LIFE-PGOL|Pseudo Life|Cell pattern B357/S238 · births at 3, 5, 7, survives at 2, 3, 8|A stray cluster can generate false signals
-LIFE-DMOE|Diamoeba|Cell pattern B35678/S5678 · births at 3, 5, 6, 7, 8, survives at 5, 6, 7, 8|A growing diamond can cover a marker
-LIFE-3-4|3-4|Cell pattern B34/S34 · births at 3, 4, survives at 3, 4|A dense cluster may outlive a reset pulse
-LIFE-LLIF|Long Life|Cell pattern B345/S5 · births at 3, 4, 5, survives at 5|A thin line can die before carrying its signal
-LIFE-STAN|Stains|Cell pattern B3678/S235678 · births at 3, 6, 7, 8, survives at 2, 3, 5, 6, 7, 8|A stubborn stain can obscure writing
-LIFE-SEED|Seeds|Cell pattern B2/S · births at 2, no survivors|A burst can die before a warning is read
-LIFE-MAZE|Maze|Cell pattern B3/S12345 · births at 3, survives at 1, 2, 3, 4, 5|A growing maze can close a channel
-LIFE-COAG|Coagulations|Cell pattern B378/S235678 · births at 3, 7, 8, survives at 2, 3, 5, 6, 7, 8|Patches can merge over a gap
-LIFE-WALL|Walled cities|Cell pattern B45678/S2345 · births at 4, 5, 6, 7, 8, survives at 2, 3, 4, 5|A dense rim can isolate a pocket
-LIFE-GNAR|Gnarl|Cell pattern B1/S1 · births at 1, survives at 1|One neighbor can start a spreading front
-LIFE-REPL|Replicator|Cell pattern B1357/S1357 · births at 1, 3, 5, 7, survives at 1, 3, 5, 7|Copies can overrun blank space
-LIFE-MYST|Mystery|Cell pattern B3458/S05678 · births at 3, 4, 5, 8, survives at 0, 5, 6, 7, 8|An isolated cell may survive cleanup
-LIFE-LOTE|Living on the Edge|Cell pattern B37/S3458/4 · births at 3, 7, survives at 3, 4, 5, 8 · 4 states|Fading cells can leave a misleading trail
-LIFE-FRG2|Like Frogs rule|Cell pattern B3/S124/3 · births at 3, survives at 1, 2, 4 · 3 states|A delayed return can confuse a counter
-LIFE-STAR|Like Star Wars rule|Cell pattern B278/S3456/6 · births at 2, 7, 8, survives at 3, 4, 5, 6 · 6 states|Multiple fading states can obscure a fresh pulse
-LIFE-FROG|Frogs|Cell pattern B34/S12/3 · births at 3, 4, survives at 1, 2 · 3 states|A patch can collapse after a brief flash
-LIFE-BRAN|Brian 6|Cell pattern B246/S6/3 · births at 2, 4, 6, survives at 6 · 3 states|An even neighbor count can start an unintended wave
-SAMPLE|Sample|Identifies a selected particle|A surface layer can hide the material beneath
-PROP|Property edit|Changes a particle attribute|An unintended value can destabilize a device
-SIGN|Sign|Places a readable marker|A private warning can give away a secret
-DECO|Decoration|Changes surface color|Matching colors can hide a dangerous difference
-ADDLIFE|Custom Life|Defines a new cellular rule|Unchecked growth can cover nearby marks`.split('\n').map((line,i)=>{
- const [key,name,what,risk]=line.split('|'),[code,alias]=key.split('~');
+const powerBook = `ACEL|Accelerator|A clear patch of air adds speed to anything already moving through it. Rain comes out the far side as silver needles|A gust through a gravel yard could turn the windows inward. Even after the wind drops, the fragments keep going
+ACID|Acid|A pool of corrosive liquid beads on the surface you chose. Its strength and the material beneath it decide what survives|A spill under a cupboard can eat through the feet. By the time the cupboard lists, the liquid may have reached the room below
+AMTR|Antimatter|Antimatter is the counterpart of ordinary matter. Contact between the two releases energy in radiation and fast particles. Even the air counts as contact|Without isolation from air and the container itself, annihilation begins before a drop can fall. A visible quantity could cause catastrophic burns, radiation exposure and blast. On a vast enough scale the energy could devastate Earth
+ANAR|Anti-air|A pale dust falls upward, gathering in the seams of the ceiling. When it catches, the flame draws heat out of the room|The cold can split an overhead water pipe. The first sign downstairs might be a rain of ice and plaster
+ARAY|Ray emitter|A narrow beam draws a ruler-straight line through the air. Where two rays cross, a hard point of light hangs in place|A crossing at eye level could injure a passerby. A point fixed inside a turning wheel could wrench the axle out of line
+TNT~BANG|TNT|A dense, pale explosive solid appears with the unremarkable look of a lump of wax|If it detonates, the pressure wave reaches people who never saw the material. Windows across the street can become a second source of injury
+BASE|Caustic base|A slippery alkaline liquid spreads in a thin film. Strong forms attack living tissue and some metals|The slickness on a hand can be mistaken for soap while a deep chemical burn develops. Contaminated cloth can carry it to someone else
+BCLN|Breakable clone|A brittle nozzle makes the one material you name before placement. A hand, a tool or a passing animal can never become its pattern|Pressure can crack the casing and end the supply. A household depending on its water may discover the break only when the cistern runs dry
+BCOL|Coal dust|Black coal fragments sift into gaps between floorboards. A heap can hold a smoldering core beneath a gray crust|Someone may sweep apparently cold ash into a cellar. Carbon monoxide from the hidden fire could reach sleepers upstairs
+BGLA|Broken glass|A shower of clear splinters settles almost invisibly on wet stone. The larger pieces ring as they land|Fine slivers can cling to a broom, a hem or a bandage. A room that looks clean may keep cutting people for days
+VACU~BHOL|Vacuum sink|A dark opening consumes whatever crosses its edge and grows hot as it feeds. This is a local drain with no gravitational mass of its own|Air rushing in can drag loose clothing against the hot rim. A thin floor can lose its supporting joist before anyone sees the hole widen
+BIZR|Bizarre liquid|This jewel-colored liquid follows a reversed phase cycle. Heat sets it solid, cold turns it to vapor, and its color rubs off on contact|In a hot pipe it can set like enamel. Pressure builds behind the plug while the outside of the pipe looks freshly painted
+BIZG~BIZRG|Bizarre gas|A cold, vividly colored vapor hangs over the floor. As it warms it gathers into drops of the same impossible dye|A draft can carry it behind a switchboard. When the room warms, liquid may collect where no one thought to look for a leak
+BIZS~BIZRS|Bizarre solid|A hot translucent solid holds its shape as long as it stays hot. Its surface leaves a lasting stain|A support cast at noon may soften with the evening chill. Everything resting on it can slide off together
+BMTL|Breakable metal|A workable sheet of conducting metal flexes under load and keeps the crease after pressure lifts|A kink in a railing can hide a growing crack. The rail might give way only when a crowd leans against it
+BOMB|Contact bomb|A suspended charge reacts to the first solid surface it meets. In this world even a falling chip of plaster counts|It may burst almost where it appears. The blast can bring down the ceiling over people who had no warning
+BOYL|Boyle gas|A pocket of gas expands as it warms. Confine it and the same warming raises the pressure against the walls|A cold bottle that seems perfectly sound outdoors could burst on a warm windowsill, scattering glass across the room
+BRAY|Ray point|A pinhead of light holds a fixed position in space and offers a small patch of solid resistance|In a moving carriage the bright point can tear a straight furrow through wood, luggage and anything in its path
+BRCK|Brick|A block of fired clay arrives already hard, heavy and rough enough to grate against the next one|A brick placed above a doorway has no mortar to hold it. A door slammed two rooms away might shake it loose
+BREL~BREC|Broken electronics|A handful of scorched contacts, copper filaments and fractured insulating plates drops into place|A strand finer than a hair can bridge two terminals. A supposedly dead bell or motor may start when the case is closed
+BRMT|Broken metal|A cascade of jagged metal chips catches the light like scales. The edges are sharp and some pieces conduct current|A handful in a workshop can travel on the soles of boots and score a precision machine in a different building
+BTRY|Battery|A pair of terminals supplies electrical energy for as long as the source exists. There is no falling charge to warn of a fault|A trapped wire can stay hot behind a wall all night. Cutting the building supply may leave this circuit live
+BVBR|Broken vibranium|Grains of broken vibranium store energy individually. A carpet of them gives a faint hum under a passing foot|A broom can spread charged grains into cracks. A later discharge could lift the floorboards even after the room has been swept
+C-5~C5|Cold explosive|A waxy fictional explosive reacts to a sudden loss of heat. A white bloom of frost moves across its surface|A winter draft could set it off hours after everyone left. A rescue party entering the cold room might be the first to encounter it
+CAUS|Caustic gas|A drifting corrosive mist settles on damp surfaces and leaves dull tracks on polished metal|The first damage may be to eyes and airways. The same cloud can weaken the latch on the exit people are trying to use
+BUBW~CBNW|Carbonated water|Water arrives bright with dissolved carbon dioxide. A rough rim sets little trains of bubbles climbing the glass|A warm, tightly closed flask can eject its stopper. In a crowded carriage even a harmless drink can send glass into a face
+CFLM|Cold flame|A blue-white flame consumes heat. Breath clouds beside it, dew turns to feathers of ice, and the wick stays uncharred|Skin can freeze before pain registers. A frozen pipe can split inside a wall, and the flood may begin only after the flame is gone
+CLNE|Clone|A fixed source brings forth one material at the rate you choose before it appears. Contact never changes its output or copies the object touching it|A trickle becomes a cellar full of water while you sleep. Shutting it off stops the flow, but leaves the weight of every drop already made
+CLST|Clay dust|A soft cloud of powdered clay settles into pale fingerprints and turns sticky wherever it meets moisture|Dry dust irritates the lungs. In a drain the same powder can swell into a plug that backs dirty water into a kitchen
+CNCT|Concrete|Cement-gray grains lock into a self-supporting pile as they land. Under enough pressure the grains let go together|A wall can look finished right up to the instant it slumps. A person standing beside it could be buried before taking a step
+CO2|Carbon dioxide|An invisible gas heavier than air can collect in low, poorly ventilated spaces. It has no reliable warning smell|A cellar can become dangerous while the staircase above stays clear. Someone bending to help a fallen person could lose consciousness too
+COAL|Coal|A black seam of fuel appears, heavy enough to leave a dent in soft wood. Once lit it can glow for hours beneath ash|A brazier indoors can fill the room with odorless carbon monoxide. The people closest to it may simply grow sleepy
+CONV|Converter|A boundary rewrites existing matter into a chosen substance as it passes through. The original material is spent in the change|A conversion meant for a puddle could reach the stone beneath it. The street may look level until a wagon crosses the weakened patch
+CRAY|Particle ray|A bright line lays down a trail of chosen matter through open space, like a pen writing in three dimensions|The far end can deposit weight on a roof beyond your view. A thin ceiling may fail over the people below
+CRMC|Ceramic|A hard fired shell resists heat and compression. Its glazed surface can hide hairline fractures|A hot vessel set on a cold wet table can crack abruptly and spill its contents into the lap of the person holding it
+DCEL|Decelerator|A patch of stillness takes speed from moving matter. Dust hangs at its edge and a stream thickens as it slows|The front of a cart can stop while the driver and cargo keep going. A queue of moving carts makes the danger travel backward
+DESL|Diesel|A heavy, oily fuel spreads with a rainbow sheen and a smell that clings to wool|A spill can follow a gutter far from the original pool. A distant fire may send thick smoke back through the building
+DEST|Destroyer|A small destructive kernel keeps breaking material as it travels, leaving a ragged tunnel instead of one crater|The first wall may hide the rest of its path. A stair support several rooms away could already be gone
+DEUT|Deuterium oxide|Heavy water looks like ordinary water but contains a heavier form of hydrogen. Chronicle grants it an additional, fictional ability to store energy as it cools|A charged pool in the story could release a sudden pulse that breaks its vessel. Ordinary heavy water does not explode when chilled
+DLAY|Delay|A small relay holds an electrical command for a temperature-dependent interval before passing it along|A silent machine may still have a command waiting. The flywheel can turn just as a mechanic reaches inside
+DMG|Pressure charge|A sharp pressure pulse travels out through air and solid surfaces. A loose pane rattles even across a courtyard|The glass can break on the far side of a room. People beside the wall may be hurt by masonry falling behind them
+DMND|Diamond|A clear diamond lattice arrives with a hard, cold face. Chronicle makes the lattice almost impossible to break|A slab across a hatch can leave rescuers unable to reach the hinges. Its weight still bears on the floor beneath it
+DRAY|Duplicator ray|A narrow field repeats the arrangement of a line of matter farther along its path. It records a pattern across space in a single pass|A copied railing can appear across a working track. A copied wire might complete a connection someone deliberately cut
+DRIC|Dry ice|White blocks of frozen carbon dioxide shrink straight into gas. The rolling white fog nearby is condensed water|A closed container can burst as gas accumulates. In a low storeroom the invisible gas can remain after the pretty fog clears
+DSTW|Distilled water|Pure water carries little current at first. Dust, sweat and traces of salt quickly change that|Someone trusting the clear puddle around a damaged cable could receive a shock once the water picks up dirt
+DTEC|Detector|A watchful crystal closes a circuit when a particular material comes close. One fleck can be enough|A gold watch passing a detector meant for bullion could lock a door on the wrong person
+DUST|Dust|A soft brown haze of combustible particles drifts on the smallest air current. It outlines every shaft of daylight|A fire can race through a suspended cloud and raise more dust from the rafters. The second flash may reach much farther
+DYST|Dead yeast|A beige powder of inactive yeast settles like flour. It gives a familiar bakery smell but produces no rising gas|A baker might commit the entire morning’s flour before realizing the dough will stay flat. A village waiting for bread loses a day’s supply
+EQVE~E116|Equal velocity test|A patch of experimental matter tries to make neighboring objects share a common motion. Its grip slips unevenly|A wagon wheel and its axle might briefly move as one piece. When the grip slips, the load can lurch sideways
+ELEC|Electrons|A pulse of free electrons leaves charge on nearby surfaces. Hair lifts and a sharp snap may jump between two pieces of metal|A single discharge could ruin a delicate instrument or startle someone balancing on a ladder. An energetic beam can also deliver a radiation dose
+EMBR|Embers|Orange flecks drift away on warm air. A dark fleck may still contain a coal bright enough to burn|One can lodge in the fold of a curtain. The room may smell of smoke long before anyone sees the flame
+EMP|Electromagnetic pulse|A fleeting electromagnetic disturbance induces currents in conductors. A radio may give one loud crack and fall silent|A railway signal, telegraph office or medical instrument may fail at precisely the moment someone needs it. Some faults only appear on restart
+ETRD|Electrode|A pair of terminals can draw a white arc across an air gap. The light throws a hard second shadow behind every object|The glare can injure eyes at a distance. Hot metal may spit from the contacts onto clothes that look untouched from the front
+EXOT|Exotic matter|A pearly mass changes color as it takes on charge. Bright veins creep through it even after the current stops|The veins may converge into a sudden discharge. A container mistaken for a finished experiment could rupture in transit
+FIGH|Fighter|A small jointed construct hunts the other animated figures and can carry a material of its own. It has no human conscience|It may cross a crowded street in pursuit of a toy-sized rival, spilling what it carries and sending horses into a panic
+FILT|Filter|A pane selects which colors of light escape. Warming it shifts the color that passes through|A red warning lamp can go dark behind the pane. An engineer may see a clear stretch of track where the signal says stop
+FIRE|Fire|A tongue of flame appears at the chosen point. It heats the air above it and needs nearby fuel to keep burning once the gift ends|Flame can climb the lining of a wall and emerge in the attic. Smoke may cut off the stairs long before the fire reaches them
+FIRW|Firework|A bright firework scatters a crown of colored sparks that keep falling after the sound dies away|A beautiful burst over the square can leave hot fragments in a market awning. The crowd underneath may see the fire last
+FOG|Fog|Fine droplets hang in the air, turning lamps into halos and swallowing the edges of familiar things|On a landing the top step can disappear. At a crossing the sound of an approaching train may give little clue to its distance
+FRAY|Force ray|A straight beam exerts a push or pull whose direction changes with the emitter’s temperature|A warm emitter can cool through the point of reversal. The load it was holding back may rush toward the operator
+FRME|Frame|A rigid moving frame distributes a piston’s stroke across a broad face. Everything along the edge moves together|A small obstruction at one corner can twist the whole assembly. A hand at the opposite corner could be trapped without warning
+FRZW|Freeze water|A restless silver liquid carries a freezing front through connected water. Ice runs ahead of the visible pour|A fountain may share a pipe with the house next door. Ice could close both supplies and burst the joint hidden under the street
+FRZZ|Freeze powder|White grains draw heat from moisture and leave a spreading rind of extraordinarily cold ice|Wet gloves can freeze stiff around the fingers. A patch on a stair can keep growing long after the last visible grain is gone
+FSEP|Fuse powder|Slow-burning grains carry a glowing line through loose powder, leaving a thin track of ash|A few grains can fall through a gap in the boards. The glow may vanish upstairs and reappear in the room below
+FUSE|Fuse|A cordlike strip carries a slow internal burn. Its outer skin can look cool while the ember advances|A person picking up an apparently spent length may carry a live ember into a pocket or storeroom
+FWRK|Classic firework|An old-fashioned rising star trails sparks before it opens into a colored burst|Under a roof the star may strike a beam and fall back among the spectators while still burning
+GAS|Fuel gas|A combustible vapor spreads past the edges of the original pocket, following air through cracks and ducts|A room can fill without any visible puddle. A fire in the next room could flash through both spaces
+GBMB|Gravity bomb|A bead clings to the first surface it meets, briefly gathering objects toward it before gravity kicks outward|A ring of loose stones may close around the bead, then fly back through the windows of the surrounding houses
+GEL|Gel|A translucent mass drinks in water. It thickens, swells and changes the way heat passes through it|A little in a lock or drain can swell out of reach. A stalled cooling line may leave machinery overheating behind a quiet wall
+GLAS|Glass|A transparent sheet or lump arrives with its full weight. Light bends at the edges and a fresh edge can cut cleanly|A pane that just fits a frame may crack as the frame shifts. Heavy shards can fall several floors before anyone hears the break
+GLOW|Glow liquid|A light-bearing fluid shines more brightly under pressure. Footsteps show up as brief ripples of light|A supposedly dark passage could display the position and pace of every person crossing it to a watcher below
+GOLD|Gold|Dense, soft yellow metal appears at the chosen purity. A palm-sized piece can surprise the hand with its weight|A box filled by eye can break through a shelf. A sudden fortune with no mine, receipt or mint mark may also draw official attention
+GOO|Goo|A yielding seal molds itself around a gap. Continued pressure makes the substance thin away until it disappears|A patched hull can look dry at the quay and open to the river once the vessel takes on passengers
+GPMP|Gravity pump|An anchored field maintains a new direction and strength of gravity in the surrounding space|The crockery may slide first. Then a wardrobe can fall across the room as though the far wall were the floor
+GRAV|Gravity dust|A weightless-looking dust shifts color with speed, drawing visible streaks wherever the air moves|Each opening of a concealed door could paint its outline in color. In a crowded shop the floating powder can also cloud the eyes
+GRVT|Gravitons|A fictional stream of gravity carriers tugs nearby masses toward its path. Real gravitons remain hypothetical|A hanging load might swing across its intended route. A tiny deflection at the hook becomes a broad sweep at the end of a long beam
+GUN~GUNP|Gunpowder|Dark grains of gunpowder appear loose and dry. They burn fast enough to produce a sudden rush of hot gas|A flash can burn a face before the eyes close. If pressure builds, fragments of the surrounding container can injure people across the room
+HYGN~H2|Hydrogen|A colorless gas rises quickly and collects under a roof. A hydrogen flame can be hard to see in daylight|An unseen overhead fire could weaken a roof beam. A larger pocket mixed with air could produce a violent pressure wave
+HEAC|Heat conductor|A strip carries heat so quickly that its far end changes temperature almost with the near end|A handle across a partition can burn a hand even though the stove is out of sight. Cold can travel the same route
+HSWC|Heat switch|A thermal gate lets heat cross a boundary only when it opens. A hot side and a cool side can sit inches apart|Opening it after a long pause can send a sudden surge of heat into a cold vessel. The vessel may crack before its contents warm evenly
+ICE~ICEI|Ice|A solid mass of frozen water appears. It chills the air, gathers condensation and leaves liquid behind as it melts|A block holding a door open can shrink silently. A heavy door may swing shut just as someone tries to pass through
+IGNC~IGNT|Ignition cord|A braided ignition cord glows along its length and throws small sparks as the burning front travels|A spark can leap clear of the cord onto a cuff. The wearer may carry a second fire away without feeling it immediately
+INSL|Insulator|A pale insulating layer interrupts the passage of heat and electrical current. It also attenuates some radiation in this world|Wrapping a working motor can keep the case cool while heat builds inside. A damaged winding may fail with no warning at the surface
+INST|Instant conductor|A network of bright metal filaments transmits a command to every connected point at once|Mechanisms meant to move in sequence can start together. An elevator gate might close while passengers are still crossing the threshold
+INVS~INVIS|Invisible barrier|A pressure-sensitive partition holds like stone until a pressure change makes it permeable|A crowd pushing against the barrier could suddenly find the whole front rank falling through it, with everyone behind still pushing
+INWR|Insulated wire|A sheathed wire recognizes only certain electrical contacts. It can cross ordinary conductors without joining their circuits|A repair that looks sound can leave a warning bell disconnected. The first real alarm may be the first time anyone notices
+IRON|Iron|A heavy gray metal takes a magnetic pull and develops red rust in damp air|A thin rust line under paint can conceal a badly weakened bracket. The first hard pull on a suspended lamp could bring it down
+ISOZ|Isotope Z|A fictional liquid isotope sheds light when disturbed. Ripples of brightness can spread across the whole surface|The glow can feed on its own reflections. An abrupt flare in a dark room may leave everyone blind to the spill at their feet
+ISZS|Solid isotope Z|A cold-looking crystal slowly gives up its substance as light. Even a small chip can shine for a long time|A chip caught in a photographer’s sleeve can fog a week of plates. The damage may surface only after the witnesses have left
+LAVA|Lava|Glowing molten rock or metal lands with the weight of its parent material. A dark skin can form over a liquid center|A thin crust can give way under a boot. Water trapped beneath the flow may flash to steam and throw hot fragments outward
+LCRY|Liquid crystal|A film of liquid crystal changes the way light passes through it when charged. A pane can turn from clear to dark|A stray signal could clear a screen people trust for privacy, revealing a confidential meeting to the street
+LDTC|Linear detector|A crystal watches along eight straight sightlines and sends a pulse when the chosen substance crosses one|A distant carriage fitting can trigger the same response as the intended key. A gate might swing into traffic
+LIFE|Cellular life|A thin layer of luminous cells grows and dies in steps according to its neighbors. Some groups walk across a surface like little machines|A moving pattern can leave the original patch and spread across a sign or lens, obscuring a warning just as it changes
+LIGH|Lightning|A branching electrical discharge briefly turns the air into a brilliant conducting path. The heated air expands with a crack|Current can travel through wet ground and metalwork well beyond the visible strike. Someone under shelter may still be hurt
+LITH|Lithium|A soft silver metal dulls in air and reacts strongly with water, releasing heat and flammable gas|A wet surface may turn an innocent-looking sliver into a spattering fire. The residue can burn even after the flame dies
+LN2~LNTG|Liquid nitrogen|A clear liquid boils furiously at room temperature. The white cloud around it is moisture condensed from the air|A splash can freeze skin. In a confined room the expanding nitrogen can displace oxygen without any smell to warn the next person through the door
+LOXY~LO2|Liquid oxygen|A faintly blue, intensely cold liquid boils into oxygen. Cloth and porous surfaces can hold the extra oxygen for a time|A cuff that merely looks damp could burn fiercely near a spark. Evaporation can leave an entire room unusually prone to fire
+LOLZ|Laugh pattern|Bright grains arrange themselves into an absurd little inscription. Sweep them apart and the letters try to return|A joke written across a sealed official paper can make it look forged. A witness may remember the lettering more clearly than your face
+LOVE|Heart pattern|Crimson specks gather into a heart on the nearest surface. The pattern has no influence over anyone’s feelings|A mark on the wrong envelope might be taken as a declaration, exposing a private correspondence to a suspicious household
+LRBD|Liquid rubidium|Liquid rubidium flows like a bright metallic tear and reacts fiercely with moisture|A drop can roll under furniture and reach a damp seam. The resulting flare and caustic spray may come from behind the person watching it
+LSNS|Life sensor|A dial reads the time remaining in a temporary creation and sends a signal when its internal count crosses a threshold|A passing short-lived spark could trip it. A gate relying on the count might shut on someone halfway through
+MERC|Mercury|A heavy silver liquid breaks into mobile beads that slip through minute gaps. It gives off an invisible toxic vapor|A spill under a floor can expose occupants long after the shining beads seem gone. Heat makes the hidden contamination more serious
+METL|Metal|A dense, workable conductor arrives in the chosen shape. It readily carries heat and electricity along its length|A strip laid across two contacts can become hot enough to scorch its support. The far end may be live even through a partition
+MORT|Steam train|A tiny self-propelled locomotive darts forward, trailing real smoke in miniature curls. It needs no rails|It can vanish under a door and fill the next room with soot. Someone following the smoke might open a fire door into danger
+MWAX|Molten wax|Hot liquid wax pours quietly, coats what it touches and turns opaque as it sets|It can cling to skin and hold heat against it. A thin run into a keyhole may harden before the door can be opened
+BHOL~NBHL|Black hole|A real black hole would put mass behind an event horizon. Even a microscopic horizon can enclose enormous mass. The mass and lifetime matter more than the word “micro”|A very low-mass hole might evaporate in a burst of radiation. A sufficiently massive, persistent one could tear structures apart through tidal forces or disrupt Earth itself. A tiny hole does not automatically swallow the planet
+NBLE|Noble gas|An inert gas fills the space and can shine in a colored electrical discharge. Once the current stops the gas is easy to overlook|A beautiful glow can go out while the oxygen it displaced is still missing. People entering the enclosed space may collapse without a warning smell
+NEUT|Neutrons|A stream of uncharged particles penetrates materials that would stop many other kinds of radiation|A person behind a partition may receive a dangerous dose without feeling heat. Some exposed objects could remain radioactive afterward
+NICE|Nitrogen ice|A brittle slab of frozen nitrogen smokes in ordinary air. Its surface quickly melts and the liquid boils away|A bag that held the solid can swell violently with gas. Frost on the outside may hide a split about to open
+NITR|Nitroglycerin|A clear, oily explosive liquid appears with almost nothing in its appearance to distinguish it from ordinary oil|A sudden shock could turn a small spill into a blast. A contaminated object carried away from the scene may remain dangerous
+NONE|Particle eraser|A chosen patch of matter disappears cleanly. Air, water and anything resting on that patch immediately respond to the empty space|Erasing a jammed bolt might also take the lip holding a load. A much larger structure can come down through a very small gap
+NSCN|N-type silicon|A wafer of n-type silicon serves as an off command for Chronicle devices. A pulse travels along its dark face|An unexpected pulse can shut down the only pump keeping a shaft dry. The first warning may be water rising around the workers’ boots
+NTCT|Hot thermistor|A heat-sensitive contact begins conducting when it gets hot enough. A cold machine can appear safely disconnected|The warmth of a neighboring furnace can close the circuit during repairs. The machine may start without anyone touching its controls
+WHOL~NWHL|White hole|A hypothetical reverse of a black hole becomes an outward gravity field in Chronicle. Light objects drift away before heavier fittings begin to shift|A sustained field could drive furniture against the walls and pin people behind it. A powerful one could push a building apart from inside
+OXYG~O2|Oxygen|A pocket of oxygen appears clear and odorless. Ordinary flames burn much more fiercely in oxygen-rich air|A small spark can ignite a sleeve that normally just smolders. Flames may run the length of a crowded ward before anyone understands why
+OIL|Oil|A slick of combustible liquid creeps into seams and floats across water in bright, thin films|A spill at a landing stage can travel beneath several boats. Fire at one end may cut off the moorings at the other
+PBCN|Breakable powered clone|A fragile, switchable source emits only the material you choose before placement. Contact never changes the target, even after a pause|A cracked casing may give out when the flow resumes. Hot output already on the ground can keep spreading after the source fails
+PCLN|Powered clone|A switchable source releases one material at a preset rate. You choose it before placement. Nothing touching the source can teach it a new pattern|A forgotten restart can fill a vessel that someone moved beneath the idle outlet. It keeps making the original material even when the vessel overflows
+PHOT|Photons|A packet of light appears with a chosen color, direction and intensity. Glass bends its path and a mirror can send it back|A bright reflection can damage sight in an instant. A lens in the next room may concentrate the light onto dry paper
+PIPE|Pipe|A hollow conduit draws loose material in at one end and delivers it at the other. Its bends hide what is traveling inside|A blockage can release a whole column of material at once. The outlet may be beside someone who never saw the inlet
+C-4~PLEX|Plastic explosive|A soft, moldable explosive holds the shape of whatever surface it rests against. Its putty-like appearance is deceptive|A piece left in a seam may escape notice during repairs. A detonation could send the entire surrounding panel through an occupied room
+PLNT|Plant|A living green shoot takes up water and spreads roots into the nearest damp crevice. Its growth can outpace an ordinary garden|A fine root can enter a cracked pipe and thicken until the line fails. A flourishing wall of leaves may conceal a ruined foundation
+PLSM|Plasma|A luminous mass of intensely hot ionized gas appears. It radiates heat and light even across a gap|The flash can injure eyes before anyone feels the heat. Expanding air and molten fittings may continue to injure people after the glow goes out
+PLUT|Plutonium|An exceptionally dense radioactive metal appears, outwardly as quiet as a paperweight. Its behavior depends on the isotope and physical form|Contamination can travel on clothing and settle in other rooms. A large accumulation could also create a severe radiation emergency with little visible warning
+POLO|Polonium|A radioactive metal releases energy as it decays. A sample can grow warm without any visible flame|An almost invisible trace carried into the body can cause severe internal injury. People may leave the scene unaware they have been exposed
+PPIP|Powered pipe|A powered conduit starts and stops the transport of matter on command. A stopped line may still be full|Opening a silent pipe can spill yesterday’s contents. When the power returns, the fresh flow may push the rest out at face height
+PQRT|Powdered quartz|A pale powder of shattered quartz throws tiny glints across the floor. The finest particles stay suspended long after the sparkle settles|A workshop can look clean while people continue to breathe crystalline silica. Repeated exposure can leave lasting lung damage
+PROT|Protons|A beam of positively charged particles deposits energy along its path. In Chronicle it can also interrupt a passing electrical spark|A beam strong enough to heat matter can injure tissue beneath apparently intact skin. Its electrical effect may silence the alarm
+PRTI|Portal inlet|A thin oval of space accepts loose matter into a channel shared with a distant outlet. The rim makes no distinction between valuables and rubbish|A dropped key can emerge in someone else’s locked room. A stream diverted into the inlet might be flooding an unseen destination
+PRTO|Portal outlet|A matching opening delivers whatever entered its channel elsewhere. The first warning may be the sound of something landing|A quiet opening above a bed could receive a load of stones from miles away. A mistake in the channel can put the wrong household at risk
+PSCN|P-type silicon|A p-type silicon contact gives linked devices their start signal. One touch of current can wake a row of dormant machinery|A source left above an empty workbench may start pouring after someone has set a cradle there
+PSNS|Pressure sensor|A pressure-sensitive contact translates a passing change in air pressure into an electrical signal|A door slammed by the wind can trip a sensitive mechanism. A false alarm in a packed hall may cause more injuries than the original gust
+PSTE|Paste|A thick mineral paste fills small gaps and stiffens when squeezed. It yields again as the load changes|A patch can hold through an inspection and sag as soon as the load comes off. A leak may open behind a finished wall
+PSTN|Piston|A sliding rod turns a signal into a straight mechanical stroke. It keeps pushing against whatever occupies that line|The gap behind a door can become a crushing point. A person at the controls may have no view of the other side
+PSTS|Hardened paste|A rigid crust of set paste holds the impression of whatever pressed against it. A change of conditions can soften it again|A cast used to support a damaged arch could slump slowly. The first clear sign of movement might be bricks falling into the street
+PTCT|Cold thermistor|A temperature-sensitive switch allows current through when cool and cuts it off as it warms|A motor that stopped from overheating may restart in the night. Someone who assumed it had failed could be standing inside its reach
+PTNM|Platinum|A dense, silvery catalyst helps certain reactions proceed at its surface while remaining largely unchanged itself|A clean-looking strip can make a previously quiet mixture give off heat. The vessel may crack before anyone connects the change to the metal
+PUMP|Pressure pump|A field holds the air nearby above or below the surrounding pressure. A door at its edge feels heavy on one side|A door may become impossible to open. When a latch finally lets go, the moving air can slam it across the landing
+PVOD|Powered void|A powered opening removes matter while the signal is on. The surface can look perfectly ordinary between activations|A resting tool, a document or a supporting block can vanish at the next pulse. Switching it off cannot recover what crossed
+QRTZ|Quartz|A hard crystal splits the light into bright, shifting patches. Its clear interior can conceal a flaw|A sudden change of temperature can open the flaw. A cracked sight glass may scatter sharp pieces into the observer’s face
+RBDM|Rubidium|A very soft, silvery metal reacts violently with moisture and can melt in a warm room|A lump left on a sill may become a mobile drop. A damp window frame can suddenly be the site of a fire and chemical burns
+RFGL|Liquid refrigerant|A cold liquid refrigerant boils rapidly as pressure falls. A white cloud can form around the escaping stream|A leak can freeze skin on contact and displace breathable air in a cramped machinery space. Ice may hide the leaking joint
+RFRG|Refrigerant|A working gas warms under compression and cools as it expands, moving heat from one place to another|A hot return line can scorch neighboring timber while the room being cooled feels perfectly comfortable
+RIME|Rime|A white, rough coat of ice builds on cold surfaces as damp air passes. The windward edge grows thickest|The weight can bring down an overhead line. A frozen signal arm may still be pointing the way it did an hour ago
+ROCK|Rock|A solid mass of mineral arrives complete with grain, seams and the full weight of stone. A natural fault may run through it|A slab balanced over a passage can separate along an invisible seam. The smaller half may slide free while the larger stays put
+RPEL|Repeller|A temperature-sensitive field draws matter toward a surface or pushes it away. The change of direction can be abrupt|The filings on a bench can reverse course together. A heavier tool caught in the same field may follow them toward your face
+RSSS|Solid resist|A hardened protective film blocks electrical contact and seals against pressure. In Chronicle a neutron flux can liquefy it|A seal that looks like enamel can suddenly run down the wall, releasing pressure and uncovering live fittings at the same time
+RSST|Resist|A light-sensitive coating sets wherever light strikes it, preserving the shadow of anything placed above it|A momentary flash can harden the coating inside a moving hinge. A safety shutter may then stick halfway down
+SALT|Salt|Dry crystals dissolve readily in water. A little changes the taste, a great deal can leave a white crust across the ground|A spill near a shallow well can spoil drinking water. A field may stay barren after the visible salt has washed away
+SAND|Sand|A mass of loose mineral grains spreads until its slopes can support themselves. A calm surface can hide a hollow underneath|A moving pile can press a door shut or engulf a person’s legs. A steady source can bury the release handle along with everything else
+SAWD|Sawdust|Pale wood shavings drift across water and lodge in fabric. Fine dust hangs in the light after the larger curls settle|A suspended dust cloud can flash through a workshop. The shavings on clothes can carry smoldering embers out into the yard
+SEED|Tree seed|A seed takes root in suitable ground and grows into a real tree. In Chronicle the first years of growth can pass in moments|A sapling beside a wall may become a lever under the foundation. A new canopy can catch enough wind to topple the tree onto a roof
+SHLD~SHLD1|Shield I|A thin lattice grows around a spark, tracing a bright shell over nearby surfaces. Sudden pressure can break it|A shield around a doorway can shatter as a crowd presses forward. Everyone leaning on it loses support at the same moment
+SHD2~SHLD2|Shield II|A second layer fills gaps between the first shield’s ribs. It can continue growing along the edge of a live contact|A narrow ventilation slit may be the first gap to close. The people inside can lose their air supply without losing the light
+SHD3~SHLD3|Shield III|A thick, interlocking barrier distributes force across neighboring sections. A blow in one place can be felt several paces away|A shield braced against a weak wall may survive a collision while the masonry behind it collapses into the next room
+SHD4~SHLD4|Shield IV|The strongest shield forms a nearly continuous shell. It can hold its shape even as the surrounding building gives way|Survivors may be sealed inside with smoke or rising water. The same strength that saved them can keep rescuers out
+SING|Singularity|A fictional point of collapse eats nearby matter and pulls air inward. A deepening roar marks the rush into the growing gap|A room can lose its windows, floor and supporting walls in succession. When the field ends, loose debris still has all that inward speed
+SLCN|Silicon powder|Fine dark grains of elemental silicon settle into a brittle, glittering layer. They behave differently from ordinary sand|Dust carried into a workshop can contaminate a delicate casting. A cloud of very fine powder can also burn rapidly
+SLTW|Saltwater|Brine carries electrical current and freezes at a lower temperature than fresh water. It leaves a trail of salt as it dries|A wet rope can carry current farther than expected. Even after the puddle is gone, corrosion can keep eating the fittings
+SMKE|Smoke|A drifting mixture of fine particles and gases stains a ceiling and turns daylight brown. It can spread through cracks too small for flame|People may become disoriented or overcome by toxic gases before reaching the exit. Opening a door can spread smoke into the only clear stairwell
+SNOW|Snow|A mass of delicate ice crystals settles softly and muffles footsteps. A deep drift gets heavier as it packs and takes up rain|A roof can hold the fresh fall and give way during the thaw. A drift against an outward-opening door can trap everyone inside
+SOAP|Soap|A slippery film gathers dirt into bubbles and loosens grease. In Chronicle it can also interrupt the fictional violet transmutation|A washed floor may look dry in dim light. Removing the grease from a working bearing can also leave it grinding itself apart
+SPWN~SPAWN|Spawn point I|A fixed mark gives the first animated figure a place to re-form if its body is lost. The mark remains when the room changes|A furnace built over the mark could trap the figure in a repeating cycle of appearance and destruction
+SPWN2~SPAWN2|Spawn point II|A separate mark recalls the second construct. It remembers its place even if a new wall divides the room|The figure may keep returning behind a locked barrier. Its repeated footsteps could convince a guard that someone is imprisoned there
+SPNG|Sponge|A porous block takes up water without moving from its place. It grows heavier with every drop until its pores are full|A dry-looking upper surface can hide a saturated block. A shelf may collapse and release the whole weight of the stored water at once
+SPRK|Spark|A brief electrical pulse moves along available conductors. A narrow gap may light up with a sharp blue snap|The return path may run through a wet hand or a metal railing. A person some distance away can be hurt by the same pulse
+STKM|Stick figure I|A small articulated figure walks and carries a chosen substance at your direction. It is an animated tool with no independent human life|It can stray under a horse or into moving machinery. Dropping its burden may do more damage than the loss of the figure itself
+STK2~STKM2|Stick figure II|A second articulated figure takes separate directions and can move at the same time as the first|Two harmless errands can cross in a narrow space. A collision at the edge of a table could spill both loads onto someone below
+STNE|Stone|A fall of loose stones arrives with real weight and momentum. Round pieces roll far beyond the edge of the pile|A handful on a sloping road can trip a horse. A larger fall could block the only route out of a valley
+STOR|Storage|A small pocket holds a single captured particle in suspension until a signal releases it. Time outside continues normally|A forgotten inclusion can enter a precision process long after the original batch was cleared, ruining a sample thought to be pure
+SWCH|Switch|A latching contact remembers whether it was left open or closed. Its last setting survives a quiet interval|Power returning after a blackout can start every device left connected. A silent workshop may come alive with people still inside the machinery
+TESC|Tesla coil|A coil turns electrical pulses into branching arcs that crackle against nearby conductors|An arc can reach a railing instead of the intended terminal. A bystander leaning on it can be struck without ever approaching the coil
+THDR|Thunder discharge|A compact electrical bolt strikes with a flash, a sharp pressure wave and a burst of heat in whatever it hits|A strike on damp masonry may burst water trapped inside it into steam. Splinters of stone can cross the courtyard
+THRM|Thermite|A mass of intensely burning material leaves a pool of white-hot metal beneath a crust of slag|The surface may go dark while molten metal is still running through gaps in the floor. A fire can start on a lower story
+TRON|Trail particles|A bright moving thread turns at obstacles and leaves a growing solid trail behind it, like a pen that steers itself|A thread running around a staircase may weave a nearly invisible tripwire across each landing. The path home can close behind you
+TSNS|Temperature sensor|A tiny sensor gives a pulse when nearby matter crosses its temperature threshold. It cannot tell why the temperature changed|Sun on a window can trip a fire mechanism meant for a furnace. A misplaced signal might open a valve into an occupied room
+TTAN|Titanium|A light, strong metal panel resists corrosion. In Chronicle even a thin continuous sheet can stop a pressure wave in air|A patch over a draft may also seal a room’s last air passage. A stove can continue to consume the oxygen inside
+TUNG|Tungsten|An unusually heavy, heat-resistant metal holds its shape at temperatures that soften ordinary steel. It can still break under strain|A small-looking bar can overload a fitting. A fractured piece may fall while still hot enough to burn through a floor covering
+URAN|Uranium|A dense radioactive metal appears. Chronicle adds an anomalous heating effect under pressure to its real chemical and radiological hazards|A growing pile can overload the floor and heat its own container in the story. Dust left after cleanup can expose people long afterward
+VIBR|Vibranium|A fictional metal banks energy from heat and impact. A faint vibration builds beneath a surface that looks undamaged|A bridge support might seem to survive every passing train until it releases the accumulated energy in one violent pulse
+VINE|Vine|A climbing stem seeks out wood, branching along beams and wrapping close around posts|A green curtain can conceal a jammed shutter or bind a rope to its pulley. A fire escape may be unusable by morning
+VIRS|Liquid virus|A violet liquid imposes its own physical state on whatever it touches. This fictional transmutation has no living organism behind it|A single spreading patch may turn its container into more liquid. Once the rim goes, the floor underneath becomes part of the spill
+VOID|Void|A patch of absolute absence takes in matter crossing its boundary. It leaves no pile, ash or other trace of what went in|A wallet lost here leaves no evidence of theft. A tiny patch under a column can quietly remove the stone holding up a building
+VRSG|Gas virus|A violet vapor carries the same fictional transmutation on moving air. Its edges thin to a haze almost too faint to see|A draft through a keyhole can carry the change into a neighboring room. The first warning there may be the door changing shape
+VRSS|Solid virus|A hard violet crust passes an impossible change of substance across points of contact. It looks inert between encounters|A cart resting against the crust can carry a transformed patch away on a wheel and leave another on the next stretch of road
+VSNS|Velocity sensor|A small instrument gives an electrical pulse when something nearby exceeds a chosen speed. Size makes no difference to its reading|A passing insect can trigger a gate intended for a runaway cart. A slower, heavier hazard may pass unremarked
+WARP|Warp|A shimmer displaces pieces of nearby matter without warning. A straight line viewed through it appears to skip a stitch|A bearing might shift a fraction of an inch out of true. The fracture may come hours later, when the machine is carrying a load
+WATR|Water|Fresh water flows downhill, fills the lowest space and finds cracks that seemed sealed. Every liter adds about a kilogram of weight|A cup can overflow onto live wires. A continuous stream upstairs can soak plaster until an entire ceiling drops into the room below
+WAX|Wax|A soft combustible solid takes an impression and keeps it until it warms. A thin sheet can look firm while the middle softens|A seal on a parcel may lose its impression in the sun. Someone could be accused of opening a letter they never touched
+VENT~WHOL|Air vent|A fixed opening drives air outward in a steady stream. A curtain lifts toward the far wall and stays there|The current can push smoke past a fire door or keep a heavy door from closing. A stairwell that was clear may fill in seconds
+WIFI|Wireless relay|A tuned pair of contacts sends electrical commands across empty space. Any receiver on the same channel may hear the call|A workshop demonstration might start a machine in a locked shed across town. The operator there has no local warning
+WWLD~WIRE|Wireworld|A thin wire carries a moving pattern of charged and recovering cells. A signal can circulate around a loop after the first pulse|A bell might ring once on cue, then keep sounding at intervals. A repeating command to a press could be far more serious
+WOOD|Wood|A solid piece of timber appears with its own grain, moisture and weak points. It swells across the grain in damp weather|A door fitted perfectly on a dry day can bind in rain. A split along the grain may release a loaded hinge without warning
+WTRV|Steam|Hot water vapor spreads beyond the white cloud of condensed droplets you can see. It releases heat as it condenses|A clear gap beside a steaming outlet can cause a severe scald. Damp clothes can hold the heat against skin after someone steps away
+YEST|Yeast|Living grains wake in warm, moist food and release gas as they feed. A bowl of dough can rise well past its rim|A forgotten closed jar can build pressure and break on a pantry shelf. The people opening the cupboard may be showered with glass
+AIR|Air pressure|A pocket of extra air pushes outward against its surroundings. Loose papers flutter first, then doors and windows begin to strain|A sudden pressure rise can injure ears and drive glass into the street. A large, sustained difference can make the only exit impossible to pull open
+AMBM|Ambient cooling|The air in a chosen space loses heat. Moisture beads on cold surfaces, breath turns white and frost begins where the draft is strongest|A nursery can become dangerously cold without an open window. Condensation on a stair may freeze into a nearly invisible sheet
+AMBP|Ambient heating|The room warms from the air inward. High shelves and the space under the ceiling can get hot while the floor still feels cool|People working on a gallery may suffer heat illness before those below notice. A sealed container stored in the rafters can build pressure
+COOL|Cooling|Heat leaves a chosen object. A cold patch travels through the material while frost traces its edges in humid air|A chilled metal handle can freeze to wet skin. Cooling one side of a hot pane can send cracks racing across it and drop the glass
+CYCL|Cyclone|A rotating column of air forms around a comparatively still center. Dust sketches a spiral before heavier objects begin to move|A calm spot underfoot can hide the danger at the rim. Broken tiles and branches may be carried around and strike from behind
+HEAT|Heating|You add thermal energy directly to a chosen object or region. A brass latch can burn the palm while looking exactly as it did a moment ago|A little heat can scald. More can flash trapped water into steam, rupture a boiler or ignite the beams above it. At extreme scale, expanding hot air can drive a destructive pressure wave
+MIX|Mixing|An invisible stirring force folds adjacent materials through one another. Separate layers turn into a rolling cloud of streaks|A tank that was quiet while its contents stayed apart may suddenly heat, foam or throw liquid over the rim. Sediment can foul a clean water supply
+NGRV|Negative gravity|For a moment gravity points outward from a chosen spot. Dust leaves a clean circle and suspended objects swing away|A crowd can lose its footing in every direction at once. When ordinary gravity returns, everything lifted into the air comes down
+PGRV|Positive gravity|A temporary gravity well gives everything nearby a new downhill direction. Water climbs one side of a basin toward the same point as the spoons|Loose objects can converge on a person from several directions. A strong pull may bring a roof down before the field fades
+VAC|Vacuum|Air leaves a chosen space. Sound thins, ears feel the pressure change and loose fabric draws toward the boundary|A rapid drop can injure anyone inside or collapse a vessel under outside pressure. When air rushes back it can carry glass and debris with it
+WIND|Wind|Air moves in a direction you choose. A breeze can carry a whisper of smoke across a table or push hard enough to bow a tree|A gust through a courtyard can tear a door out of someone’s grip. A sustained wind can carry a roof fire across a street
+WL-ERASE|Wall eraser|A section of a created wall disappears from edge to edge, leaving the spaces on both sides in direct contact|A dry-looking partition can be holding back a full head of water. The first person through the gap may be swept off their feet
+WL-CNDTW|Conductive wall|A seamless barrier blocks passage and carries electrical current across its entire face|A live connection in a locked room could energize a handrail touching the outside. A whole corridor of people might be within reach of the fault
+WL-EWALL|Electric wall|A solid partition becomes passable while an electrical signal is present. Its outline stays faintly visible in the air|A power cut can close the route halfway through an evacuation. A wagon stranded across the boundary may block both sides
+WL-DTECT|Detector wall|A transparent plane sends an electrical signal whenever matter passes through it. It registers a raindrop as faithfully as a person|A shower through an open window could trip the signal all night. A genuine crossing may be buried in hundreds of false alarms
+WL-STRM|Streamline|A fine silver thread hangs in the air and bends along the local current, giving a draft a visible shape|A single thread can show clear air at head height while a dangerous gas pools below the knees. Someone trusting it may walk straight into danger
+WL-FAN|Fan|A patch of wall moves air continuously with no blades. A loose ribbon streams straight away from the surface|The current can keep a fire supplied with air or carry smoke through an entire building. The wall stays quiet enough to overlook
+WL-LIQD|Liquid wall|A conducting membrane passes liquid and holds back solids. A suspended muddy stream leaves a growing cake of silt on one side|The blocked face can build up pressure while a conductive film spreads across the other side. Clearing the silt can release a sudden surge
+WL-ABSRB|Absorber wall|A dark mesh lets the wind through and consumes loose matter that enters it. The surface stays clean no matter how much it takes|A thrown rescue line could disappear halfway across a gap. The person waiting for it may see the far end vanish without knowing why
+WL-WALL|Solid wall|A continuous, immovable plane divides a space. A knock on one side produces no opening or visible joint on the other|Across a stairwell it can strand an entire floor. Across a stream it can quietly back water into houses upstream
+WL-AIR|Air-only wall|A transparent sieve lets air circulate while catching droplets, grit and other particles against an invisible face|Rain can accumulate into a hanging sheet of water above a walkway. Removing the sieve releases the whole load at once
+WL-POWDR|Powder wall|A screen passes loose grains but arrests larger solids and flowing liquids. A sack can stop while its spilled contents continue|Someone standing below a loaded platform could be buried by grain passing through what looked like a solid floor
+WL-CNDTR|Conductor wall|An intangible conducting sheet carries a signal across open space. A person can walk through it without feeling any resistance|A metal object crossing the sheet may connect two circuits that seemed safely separated. A moving cart can become live
+WL-EHOLE|Electric hole|A pocket in a wall swallows loose matter and holds it until a signal calls it back. The mouth gives no indication of how full it is|A single pulse can empty years of accumulated debris onto an occupied floor. The load may exceed what the building can bear
+WL-GAS|Gas wall|A clear boundary passes gases but stops liquids and solid particles. Smoke stains one face while invisible vapors continue through|A clean-looking room beyond the barrier may still contain carbon monoxide. A rescuer could mistake good visibility for breathable air
+WL-GRVTY|Gravity wall|A closed boundary screens its interior from the added gravity fields of Chronicle. A plumb line inside can hang at a different angle from one outside|A suspended load crossing the boundary can swing violently as its effective weight changes. The lifting gear may tear free
+WL-ENRGY|Energy wall|A translucent screen holds back ordinary matter while letting light and energetic particles through|A person behind it may be safe from flying stones and still receive a dangerous flash or radiation dose. The screen can remain unmarked
+WL-NOAIR|Air block|A curtain of pressure stops the movement of air while letting solid objects cross. A flame on one side barely stirs in a gale|A doorway can look wide open while the room behind it loses ventilation. Smoke may build up beside an apparently clear escape route
+WL-ERASEA|Erase all|A single sweep removes created walls, matter and markings throughout the selected patch. Surviving edges look freshly cut|A room can lose both a protective barrier and the warning written on it. The next visitor may walk into danger with no clue what was there
+WL-STASIS|Stasis wall|A clear wall holds moving matter in place until power releases it. Rain can stand in the air like a curtain of glass beads|A suspended stone still has a fall to finish. Restoring power may let every object resume its path above a crowd that gathered to look
+LIFE-GOL|Game Of Life|Pinpoints grow on a surface like luminous enamel. Five well-placed points can form a little glider that walks away diagonally|A glider can cross the face of a signal lamp, briefly changing the message at the instant a train comes into view|Cell pattern B3/S23 · births at 3, survives at 2, 3
+LIFE-HLIF|High Life|A fine film supports patterns that make new copies of themselves. Each copy can start another patch farther along the surface|A tiny mark on a survey lens could multiply until every reading is distorted. A bridge crew may discover the error only after construction|Cell pattern B36/S23 · births at 3, 6, survives at 2, 3
+LIFE-ASIM|Assimilation|A dense patch of enamel-like cells tends to draw neighboring patches into its outline. The edges slowly fill the spaces between them|Two boundary marks on a map can grow into one blot. A surveyor may move a property line that used to be perfectly clear|Cell pattern B345/S4567 · births at 3, 4, 5, survives at 4, 5, 6, 7
+LIFE-2X2|2X2|Little square groups move and turn together across a tiled surface. From a distance the pattern resembles a shifting mosaic|A pattern on a station floor can make the edge of a platform look as though it moved. A traveler following the tiles could step into the gap|Cell pattern B36/S125 · births at 3, 6, survives at 1, 2, 5
+LIFE-DANI|Day and Night|Light and dark regions obey complementary rules. A bright island on black can behave like a dark island on white|A whole patch of an illuminated dial can reverse contrast. A watchman might mistake an active warning for a dark instrument|Cell pattern B3678/S34678 · births at 3, 6, 7, 8, survives at 3, 4, 6, 7, 8
+LIFE-AMOE|Amoeba|Rounded colonies of waxy cells put out lobes, pinch apart and merge again like drops of oil under glass|A colony can creep across a microscope slide and be mistaken for part of the specimen. A false observation may survive in print for years|Cell pattern B357/S1358 · births at 3, 5, 7, survives at 1, 3, 5, 8
+LIFE-MOVE|Move|A group of marks crawls across a fixed surface by fading at the rear and growing at the front. It carries no cargo|A moving dash on a route board can look exactly like a train position marker. A dispatcher might clear a section that is still occupied|Cell pattern B368/S245 · births at 3, 6, 8, survives at 2, 4, 5
+LIFE-PGOL|Pseudo Life|An etched pattern alternates between familiar gliders and surprising bursts of new points wherever several edges meet|Two quiet patches on a window can meet and suddenly cover the driver's view at a bend in the road|Cell pattern B357/S238 · births at 3, 5, 7, survives at 2, 3, 8
+LIFE-DMOE|Diamoeba|Dense islands of colored cells develop broad, diamond-shaped edges. Separate islands can collide and leave a new border|A tiny spot at the corner of a lighthouse lens may widen into a dark wedge, hiding the light from one direction at sea|Cell pattern B35678/S5678 · births at 3, 5, 6, 7, 8, survives at 5, 6, 7, 8
+LIFE-3-4|3-4|A narrow range of neighboring counts keeps this brittle-looking pattern alive. A single added point can upset a long-lived cluster|A line used to mark a safe foothold could break into scattered dots. The next climber may see a path where there is no ledge|Cell pattern B34/S34 · births at 3, 4, survives at 3, 4
+LIFE-LLIF|Long Life|Fine strokes of light can hold steady or pulse in repeating figures for a long time. A new neighbor can change the rhythm|A patient observer may mistake a repeating sequence for a deliberate distress call. A rescue crew could spend the night searching the wrong bank|Cell pattern B345/S5 · births at 3, 4, 5, survives at 5
+LIFE-STAN|Stains|Dark cells gather into persistent stains with active edges. A clean patch between two stains can fill back in|On a signed agreement the pattern can swallow a word as short as “no.” Both copies may have been identical when the ink dried|Cell pattern B3678/S235678 · births at 3, 6, 7, 8, survives at 2, 3, 5, 6, 7, 8
+LIFE-SEED|Seeds|Each bright cell lasts a single beat. Pairs leave new lights between them, producing showers of short-lived sparks that give off no heat|A flashing patch in a dark tunnel can erase a driver's night vision. The real warning lamp may be lost among the afterimages|Cell pattern B2/S · births at 2, no survivors
+LIFE-MAZE|Maze|Thin ridges of a growing film divide open space into intricate winding passages. A pinprick can become a whole labyrinth|On a filter cloth the winding ridges can choke off the flow. A tank above may overflow while the outlet still drips normally|Cell pattern B3/S12345 · births at 3, survives at 1, 2, 3, 4, 5
+LIFE-COAG|Coagulations|Grains of a soft surface film clump into wandering masses, leaving clear channels between them that gradually close|A channel carrying condensate can seal during the night. Water may creep into the instrument the channel was meant to protect|Cell pattern B378/S235678 · births at 3, 7, 8, survives at 2, 3, 5, 6, 7, 8
+LIFE-WALL|Walled cities|Compact colonies build straight borders around open courts. The result resembles a tiny city seen from a balloon|A patch across a vent can close every gap around its center. The middle still looks open even as airflow falls away|Cell pattern B45678/S2345 · births at 4, 5, 6, 7, 8, survives at 2, 3, 4, 5
+LIFE-GNAR|Gnarl|One neighboring mark is enough to set a new point alight. Thin, branching fronts race away from the original stroke|A glowing branch can trace the outline of a concealed hatch or illuminate a face in a room meant to stay dark|Cell pattern B1/S1 · births at 1, survives at 1
+LIFE-REPL|Replicator|A repeating stencil leaves copies of a small starting pattern across a widening field. Only the marks themselves are reproduced|A mark on a ballot sheet could multiply into several apparent votes. A whole count might be challenged before anyone sees the pattern move|Cell pattern B1357/S1357 · births at 1, 3, 5, 7, survives at 1, 3, 5, 7
+LIFE-MYST|Mystery|Isolated points can survive while crowded areas rearrange themselves. A nearly blank surface can retain the beginning of another pattern|A lone dot left on a drawing can be read as a decimal point. A machinist following the altered measurement may ruin an expensive part|Cell pattern B3458/S05678 · births at 3, 4, 5, 8, survives at 0, 5, 6, 7, 8
+LIFE-LOTE|Living on the Edge|Points stay visible through several fading shades after they cease to be active. A moving border leaves a soft afterimage|A stale outline on an instrument can appear to be the present reading. A boiler attendant may miss a fast change in pressure|Cell pattern B37/S3458/4 · births at 3, 7, survives at 3, 4, 5, 8 · 4 states
+LIFE-FRG2|Like Frogs rule|Bright ripples travel across a sheet and leave a brief dark interval behind them before the surface can respond again|A second signal arriving in that interval can pass unseen. A lockkeeper may miss the order to hold the gate closed|Cell pattern B3/S124/3 · births at 3, survives at 1, 2, 4 · 3 states
+LIFE-STAR|Like Star Wars rule|A glowing pattern leaves a long, many-shaded trail as its cells fade. New waves break around the remnants of earlier ones|A sighting instrument can show several ghost images of a single moving light. A pilot might turn toward the oldest one|Cell pattern B278/S3456/6 · births at 2, 7, 8, survives at 3, 4, 5, 6 · 6 states
+LIFE-FROG|Frogs|Small knots of light swell, split and fade in three stages. Close together they look like tiny creatures leaping across the surface|A patch on a night road can look like movement under a horse’s feet. A startled team might pull a carriage into the ditch|Cell pattern B34/S12/3 · births at 3, 4, survives at 1, 2 · 3 states
+LIFE-BRAN|Brian 6|A field of points flashes when an even gathering of active neighbors surrounds a quiet spot. Each flash leaves a brief refractory shadow|Several ordinary indicator lights can produce a false pulse between them. An operator may read a command that nobody sent|Cell pattern B246/S6/3 · births at 2, 4, 6, survives at 6 · 3 states
+SAMPLE|Sample|A momentary impression identifies the substance at a chosen point, like touching the world with an invisible assay needle|A reading taken on gold leaf can say gold while the bar beneath is lead. A transaction based on one speck could ruin a merchant
+PROP|Property edit|One selected property of a small patch of matter changes while the rest appears undisturbed. A spring might keep its shape but lose its stiffness|A safety catch can look intact after its strength has gone. The first person to put weight on it may have no reason to hesitate
+SIGN|Sign|A legible inscription hangs at a chosen point in the world. Anyone with a clear view can read it, even after you leave|A private direction left hanging above a doorway may identify a refuge to the very people its occupants are hiding from
+DECO|Decoration|A wash of color settles across a material without changing the substance beneath it. Old iron can take the appearance of polished brass|A painted-over crack may disappear from view while continuing to widen. A worker may trust a support that should have been taken down
+ADDLIFE|Custom Life|A new family of surface patterns follows the birth, survival and fading rules you choose. A small patch becomes a physical experiment in repetition|A rule that seems quiet on a small tile could spread across the whole connected facade, covering windows and signs before anyone finds its edge`.split('\n').map((line,i)=>{
+ const [key,name,what,risk,rule]=line.split('|'),[code,alias]=key.split('~');
  const group=i<195?'Elements':i<206?'Forces':i<225?'Walls':i<249?'Life':'Editing';
- return {code,alias,name,what,risk,group}
+ return {code,alias,name,what,risk,group,rule}
 });
-const isMaterial=p=>p.group!=='Forces'&&p.group!=='Editing'&&!['NONE','CLNE'].includes(p.code);
-const powerTrait=p=>p.what+'. Risk if careless — '+p.risk+'.';
+const cloneKinds=['CLNE','BCLN','PCLN','PBCN'];
+const sourceRule='Choose the output material and rate before placement. Every clone keeps that target. Touching it never copies an object or changes the flow to a different substance.';
+const isMaterial=p=>p.group!=='Forces'&&p.group!=='Editing'&&p.code!=='NONE'&&!cloneKinds.includes(p.code);
 const normPower=x=>' '+String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
 const powerCodes=new Set(powerBook.map(p=>p.code));
 const powerTerms=powerBook.flatMap(p=>[p.code,p.name,powerCodes.has(p.alias)?null:p.alias].filter(Boolean).map(k=>({p,text:normPower(k)})));
+const exactPower=mat=>powerTerms.find(t=>t.text===normPower(mat))?.p;
+const sourceType=code=>powerBook.find(p=>p.code===code&&cloneKinds.includes(code))||exactPower('CLNE');
+const isAir=m=>/^air$/i.test(m)&&m!=='AIR';
+const materialEntry=m=>isAir(m)?null:exactPower(m);
+const sourceWord=/\b(?:breakable powered clone|powered breakable clone|breakable clone|powered clone|clone|CLNE|PBCN|BCLN|PCLN)\b/i;
+function fixedTarget(raw){
+ const s=String(raw||'').trim(),p=materialEntry(s);
+ if(!s||s.length>70||sourceWord.test(s)||p&&!isMaterial(p)||/^(?:it|this|that|something|anything|whatever|nothing|objects?|a|the|of|for|source|target|material|producing|emitting|whatever\b.*|what(?:ever)?\s+.*|anything\b.*)$/i.test(s)||/\b(?:copy|copies|duplicates?|touch(?:es|ing)?|contact|it hits|it meets|mimics?|whatever|whichever)\b/i.test(s))return '';
+ return p?.name||Object.keys(C.materials).find(k=>k.toLowerCase()===s.toLowerCase())||s
+}
+function identifySource(a,line){
+ const term=line.match(sourceWord);
+ if(!term&&a.kind!=='clone')return false;
+ const prefix=term?line.slice(0,term.index+term[0].length):'';
+ const fragile=/\bbreakable\b/i.test(prefix),powered=/\bpowered\b/i.test(prefix);
+ const type=sourceType(fragile?(powered?'PBCN':'BCLN'):powered?'PCLN':exactPower(term?.[0]||'CLNE')?.code);
+ if(term){
+  // Let the existing prose parser handle quantities, units and positions.
+  const normalized=line.replace(sourceWord,'clone').replace(/\bclone\s+(?:(?:that|which)\s+)?(?:(?:will|set to|to)\s+)?(?:makes?|produces?|producing|creates?|creating|outputs?|emits?|emitting|of|for|set to|with (?:a )?target(?: of)?|targeting)\b\s*/i,'clone of ');
+  const parsed=C.interpret(w,normalized,'act',a.who||'');
+  if(parsed.kind==='clone'){a.mat=parsed.mat.replace(/^(?:(?:powered|breakable)\s+)+/i,'');a.rate=parsed.rate}
+  else a.mat=''
+ }
+ a.kind='clone';a.variant=type.code;a.rate=a.rate||0;a.mat=fixedTarget(a.mat);
+ if(a.mat&&a.mat!=='Water')a.cup=false;
+ return true
+}
+function matterCaution(a,includeRule=true){
+ const p=materialEntry(a.mat),source=a.kind==='clone'?sourceType(a.variant):null;
+ return [source&&includeRule&&source.name+' · '+sourceRule,source&&source.risk+'.',p?.code==='BHOL'&&'Volume alone cannot settle this. Describe the mass and lifetime in your scene before resolving the effect.',p&&isMaterial(p)&&'If careless · '+p.risk+'.'].filter(Boolean).join('\n')
+}
+function prepareSource(a){
+ if(a.kind!=='clone')return a;
+ const target=fixedTarget(a.mat);
+ if(!target)throw Error('Choose one fixed output material first. Contact cannot supply a pattern.');
+ const type=sourceType(a.variant);
+ const detail=(type.code==='CLNE'?'':type.name+' · ')+a.detail;
+ if(detail.length>360)throw Error('Shorten the placement description to include the clone type.');
+ return {...a,mat:target,detail,cup:target==='Water'&&a.cup}
+}
 function matches(input){
  const q=normPower(input),hits=[];
  for(const {p,text} of powerTerms){
@@ -269,14 +310,15 @@ function matches(input){
   if(at>=0)hits.push({at,length:text.length,p})
  }
  hits.sort((a,b)=>a.at-b.at||b.length-a.length);
- return [...new Set(hits.map(x=>x.p))]
+ return [...new Set(hits.filter(h=>!hits.some(k=>k.length>h.length&&k.at<=h.at&&k.at+k.length>=h.at+h.length)).map(x=>x.p))]
 }
 function powersFor(world,input,listener=''){
  const nearby=world.objects.filter(o=>o.at===world.at&&o.status!=='removed'&&!o.concealed).slice(-3);
- const relevant=[...new Set([...matches(input),...nearby.flatMap(o=>matches(o.changed||o.mat))])].slice(0,6);
+ const relevant=[...new Set([...matches(input),...nearby.flatMap(o=>[...matches(o.changed||o.mat),...(o.rate?[sourceType(cloneKinds.find(k=>o.detail.startsWith(sourceType(k).name+' · ')))]:[])])])].slice(0,6);
  return [
  'Private player abilities. Never give bystanders this knowledge without evidence. Ageless immortality stops aging. Injury, resurrection and healing depend on rulings. Universal translation covers speech and ordinary writing, preserving lies, idiom and uncertainty.',
  'The player can create ordinary or extraordinary matter and fixed-output sources. The Powder Toy repertoire includes all elements, energy, circuitry, portals, conversion, erasure, cloning, thermal, air, gravity and mixing effects, walls, cellular patterns and local particle edits. These are fictional effects. No invented costs. Respect binding results, rulings and reachable space. Scale risks to placement, amount and precautions. A reference lookup, question or proposal changes nothing.',
+ 'All four clone variants obey this exception to Powder Toy. '+sourceRule+' Heat or contact can alter material already emitted. New output always uses the original target. Never duplicate a touched item, person or its properties. Only confirmed changes of state count. Treat risks as conditional. Ask for missing scale, mass or duration before assuming catastrophe. Apply real physics to real substances and the described exception to impossible ones. Keep scientific explanations out of period dialogue unless the speaker could know them.',
  'Unused creation scrolls '+world.scrolls+' of 3. Each creates one independent homunculus, level 0–9999, capable of being harmed even if immortal. Only confirmed design receipts create people. Figures, clones and Life cannot bypass this. Design privately in Action with /scroll, review with /awaken. Never narrate a proposed birth as completed.',
  ...(listener?[]:['Created companions '+(Object.values(world.people).filter(p=>p.design).map(p=>p.name+' (level '+p.level+')').join(', ')||'none')+'.']),
  ...(/\b(?:powers|repertoire|abilities|list all|what can i create)\b/i.test(input)?['Available catalog by name — '+powerBook.map(p=>p.name).join(', ')]:[]),
@@ -294,7 +336,7 @@ function gifts(){
  card('<b>Universal translation</b>'+muted('Understand speech and ordinary writing across languages.'))+'</div>'+
  h('Creation scrolls · '+w.scrolls+' left')+(w.scrolls?muted('In Action, type /scroll and describe a homunculus. Continue in Scroll mode. Use /awaken to review. Only Create and spend uses a scroll.'):muted('All three scrolls have been spent.'))+
  (roster?section('Created homunculi · '+(3-w.scrolls),roster,true):muted('No homunculi created yet.'))+
- h('The Powder Toy')+muted('Browse without casting. Use Create in the scene for matter, fixed sources and glass.')+
+ h('The Powder Toy')+muted('Field guide · What appears in your world and what could go wrong. Fictional effects follow Chronicle rules. Reading an entry costs no time.')+section('The clone exception',plain(sourceRule)+muted('Use Create → Place a clone. Stopping a source leaves its previous output in the world.'))+
  '<div class="powerfilter">'+
  field('powerQuery','Find a name, code or effect','','search')+
  pick('powerGroup','Show',['All','Elements','Forces','Walls','Life','Editing'].map(x=>opt(x,x)).join(''))+
@@ -302,10 +344,10 @@ function gifts(){
  const refresh=()=>{
   const q=val('powerQuery').toLowerCase(),group=val('powerGroup');
   const found=powerBook.filter(p=>(group==='All'||p.group===group)&&
-   [p.name,p.code,p.alias,p.what,p.risk].join(' ').toLowerCase().includes(q));
+   [p.name,p.code,p.alias,p.what,p.risk,p.rule].join(' ').toLowerCase().includes(q));
   $('powerCount').textContent=found.length?found.length+(found.length===1?' entry':' entries'):'No matches. Try another name or code.';
   $('powerList').innerHTML=found.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
-   section(p.name+' · '+p.code,muted(p.group+(p.alias?' · Source ID '+p.alias:''))+plain(p.what+'.')+
+   section(p.name+' · '+p.code,muted(p.group+(p.alias?' · Source ID '+p.alias:''))+(p.rule?muted(p.rule):'')+'<strong>In your world</strong>'+plain(p.what+'.')+
     '<strong>If careless</strong>'+plain(p.risk+'.'))).join('')
  };
  inner.oninput=refresh;$('powerGroup').onchange=refresh;refresh()
@@ -419,11 +461,12 @@ function promptMatter(a){
  let ask;
  if(a.kind==='panel')ask='Give the pane width × height × thickness and the opening width × height in mm, for example “396 x 596 x 4 in 400 x 600”.';
  else if(a.vessel)ask='Do you want water alone or a glass as well? Try “water only, 200 mL” or “include the glass, 200 mL”.';
+ else if(rate&&!fixedTarget(a.mat))ask='What material should this clone produce? Name it now, for example “Water” or “Sand at 10 mL/s”.';
  else if(!a.mat||a.mat.length>70)ask='Name one substance in up to 70 characters. Restate the creation with the material, quantity and position.';
  else if(!amount)ask=rate?'How many mL per second should it produce?':'How much should appear? Give a volume, such as 200 mL.';
  else ask='You can say I confirm, give a different amount, or cancel.';
  pendingMatter={book:g.id,rev:g.log.length,a};
- transient=[a.request||a.detail,(a.kind==='panel'?'Glass pane':(a.phrase?'“'+a.phrase+'” → ':'')+a.mat+(amount?' · '+amount+' mL'+(rate?'/s':''):'')+' · '+a.detail+(a.hidden?' · concealed'+(rate&&a.output!==false?', output visible':''):'')+(a.cup?' · into the tin cup':'')),ask].join('\n');
+ transient=[a.request||a.detail,(a.kind==='panel'?'Glass pane':(a.phrase?'“'+a.phrase+'” → ':'')+a.mat+(amount?' · '+amount+' mL'+(rate?'/s':''):'')+' · '+a.detail+(a.hidden?' · concealed'+(rate&&a.output!==false?', output visible':''):'')+(a.cup?' · into the tin cup':'')),matterCaution(a),ask].filter(Boolean).join('\n');
  scrollMessage=false;$('move').value='';paint()
 }
 async function matterReply(move){
@@ -432,6 +475,15 @@ async function matterReply(move){
  const a={...pending.a},rate=a.kind==='clone';
  if(/^(?:i )?(?:cancel|never mind|discard|stop|no)[.!]?$/i.test(move)){
   transient='Nothing created.';$('move').value='';paint();return true
+ }
+ if(rate&&!a.mat&&!/^(?:i )?(?:place|create|make|conjure|summon|form|produce|confirm|accept|proceed|yes|do it)\b/i.test(move)){
+  const piece=move.replace(/^(?:(?:the )?(?:target|output|material)(?: is)?|make it|produce)\s+/i,'').replace(/[.!]+$/,'').trim();
+  const parsed=C.interpret(w,'I create a clone of '+piece,'act','');
+  if(parsed.kind==='clone'){
+   a.mat=fixedTarget(parsed.mat);a.rate=parsed.rate||a.rate;
+   if(a.mat!=='Water')a.cup=false
+  }
+  promptMatter(a);return true
  }
  if(a.kind==='panel'){
   const m=move.match(/^(\d+)\s*[x×]\s*(\d+)\s*[x×]\s*(\d+)(?:\s*mm)?\s+(?:in|for)\s+(\d+)\s*[x×]\s*(\d+)(?:\s*mm)?[.!]?$/i);
@@ -454,7 +506,7 @@ async function matterReply(move){
  if(v&&!/^(?:i )?(?:place|create|make|conjure|summon|form|produce)\b/i.test(move)){promptMatter(a);return true}
  if(/^(?:i )?(?:confirm|accept|proceed|create it|make it|yes|do it|let it appear)[.!]?$/i.test(move)){
   if(!a.mat||a.vessel||!(rate?a.rate:a.qty)||a.mat.length>70){promptMatter(a);return true}
-  delete a.prefill;await act(a,undefined,true);return true
+  delete a.prefill;await act(prepareSource(a),undefined,true);return true
  }
  return false
 }
@@ -488,12 +540,12 @@ async function powerInput(){
  }
  let a=C.interpret(w,parts.play,mode==='scroll'?'act':mode,val('address'));
  if(a.prefill&&['create','clone'].includes(a.kind)){
+  if(identifySource(a,line))return act(a);
   const k=normPower(a.mat),p=powerTerms.find(t=>t.text===k)?.p;
   const ordinaryAir=p?.code==='AIR'&&!/\bAIR\b|\bair pressure\b/.test(line);
   if(p&&!ordinaryAir){
-   if(p.code==='CLNE')a.kind='clone';
-   else if(!isMaterial(p))a={kind:'act',input:line,who:a.who||val('address'),...(a.speech?{speech:a.speech,narrative:a.narrative}:{})};
-   else{a.mat=p.name;a.trait=powerTrait(p)}
+   if(!isMaterial(p))a={kind:'act',input:line,who:a.who||val('address'),...(a.speech?{speech:a.speech,narrative:a.narrative}:{})};
+   else a.mat=p.name
   }
  }
  return act(a)
