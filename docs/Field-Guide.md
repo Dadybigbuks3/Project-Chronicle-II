@@ -31,11 +31,23 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 
 **For a quiet opening**, choose Speak, select the prisoner and write “Does your shoulder hurt?” You can speak in any language. Put a question about the game in Out of character. Try “How much water is in the cup?” or “Status”. Neither will advance the clock.
 
-**For an experiment**, choose Gifts → Place a clone. Leave Water, 10 mL per second and the tin cup selected. Review the placement and accept. Type “Wait 24 seconds” in Action. Open Gifts to see 240 mL. Wait another second to reach the rim. At one minute, 350 mL has overflowed. You can block the source, let time pass, and resume without a surge. Witnesses may hear a sound or see the result without learning the cause.
+**For an experiment**, choose Create → Place a clone. Leave Water, 10 mL per second and the tin cup selected. Review the placement and accept. Type “Wait 24 seconds” in Action. Open Create to see 240 mL. Wait another second to reach the rim. At one minute, 350 mL has overflowed. You can block the source, let time pass, and resume without a surge. Witnesses may hear a sound or see the result without learning the cause.
 
 **To leave**, call the warder, wait for the round, and travel to the corridor. Choose Places → Request an escort out. Take the records desk route to the gatehouse and go to the market. A formal report can make the officer ask for a name. Set one in Desk → Rules & identity. The gate also accepts an access change you have already established through play.
 
 **To start a different life**, take two shifts for one employer. Look in the desk for a reference. Visit the watchmaker before noon, send a report to the newspaper, or buy a room night and claim it at the Stag. Travel farther adds a connected destination with a description and travel time you supply.
+
+## Powers and creation scrolls
+
+Open **Powers** to search 254 entries by name, code, behavior or consequence. Filter by Elements, Forces, Walls, Life or Editing. Try `WATR` to read about water. Browsing costs no time and casts nothing. The narrator uses relevant entries to describe what can happen. Flow, quantities and the existing material rules still use the game engine. The catalog does not add a particle simulator.
+
+1. In **Action**, write “I unroll a scroll and begin designing Mira, a level 80 archivist.” The composer switches to **Scroll**.
+2. Continue with “She remembers every page she reads. She is immortal but can still feel pain.” Check the draft for a name, a level from 0 to 9999, traits and a way to suffer harm.
+3. Type `/awaken` to review the design, who can see the appearance and the remaining scroll count. **Discard** keeps your draft. **Create and spend** creates the companion and spends one scroll.
+
+Switch back to Action to pause. Enter `/scroll` in Action to resume, or `/scroll cancel` to clear the draft. To recover a saved draft from the former Gifts form, use `/scroll draft 1`, `2` or `3`. To specify the whole design yourself, including in the offline edition, use `/scroll exact Mira | 80 | Immortal archivist with perfect recall | Can feel pain`, then `/awaken`.
+
+Perchance processes conversational drafts. The game stores them on this device, outside the campaign journal and cloud archive. Confirmed companions travel with your save and appear in **Powers** and **People**.
 
 ## Telling the story
 
@@ -44,6 +56,7 @@ Your first moment is at 9 p.m. on 11 November 1923, in a locked cell at Landsber
 | Action | Enter an attempt or a direct command such as “Look around”, “Wait 1 hour”, “Call the warder”, “Go to the market square” or “Create a sheet of glass”. Routes need a direct connection. |
 | Speak | Address a present person. Your exact wording stays in the transcript. Nearby witnesses may hear it. |
 | Out of character | Consult the game without committing a turn. Quantities come from recorded state. Open questions may use Perchance. |
+| Scroll | Draft a companion without advancing time. Use /awaken for review. |
 | Stop | Cancels the pending response. A late answer cannot spend a turn. |
 | Guide | Examples, identity, rulings and a check for an uncertain attempt. The same attempt keeps its roll on a retry. |
 | № beside an entry | Inspect that turn, correct continuity, or branch before or after it. |
@@ -63,8 +76,9 @@ Each card offers Alternative likeness. Perchance generates a photographic interp
 
 ## Powers and time
 
-- **Gifts** controls one-off matter, fixed sources, named substances, heating, cooling, contact, handling and panel fit. The glass tool uses straight clearance and a volume estimate. Support, loads and unusual reactions need an agreed ruling. The meter tracks emitted volume and overflow, not a spatial fluid simulation.
-- **Scrolls** has three draft slots. A design can have level 0 through 9,999. Immortality is possible. The being must be capable of harm. Only the final Create and spend action consumes a scroll. Use People to give orders, keep someone nearby, or collect a returned report. A room inquiry does not authorize payment or signing.
+- **Powers** shows your standing abilities, the searchable catalog, remaining scrolls and created companions.
+- **Create** controls one-off matter, fixed sources, named substances, heating, cooling, contact, handling and panel fit. The glass tool uses straight clearance and a volume estimate. Support, loads and unusual reactions need an agreed ruling. The meter tracks emitted volume and overflow.
+- **Scrolls** begin in Action with `/scroll`. Only the final **Create and spend** consumes a scroll. Use People to give orders, keep someone nearby, or collect a returned report. A room inquiry does not authorize payment or signing.
 - **Wait** can advance seconds through years. An agreed interruption can shorten a wait. Year shortcuts advance 365 days. The calendar itself includes leap days. Long jumps preserve unfinished work and continuous effects.
 - **Desk** contains the notebook, correspondence, documents, photographs and the market ledger. A transmitted claim and a verified fact can disagree. The historian’s view holds a dated baseline. Record a change and its cause when a different personal or public decision changes dependent events.
 

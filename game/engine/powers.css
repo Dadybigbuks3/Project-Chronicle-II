@@ -1,0 +1,11 @@
+#pc .inheritance,#pc .powerfilter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pc .inheritance .card{margin:0;padding:12px 14px;border-top:2px solid var(--gold);background:linear-gradient(135deg,#243837,#142627)}
+#pc .inheritance b{font:600 18px Georgia,serif;color:#efdfbe}
+#pc .powerfilter{grid-template-columns:minmax(0,2fr) minmax(98px,1fr);align-items:end}
+#pc .powerfilter input,#pc .powerfilter select{min-width:0;width:100%;margin:4px 0 0}
+#pc #powerCount{padding:4px 0 12px;color:var(--jade)}
+#pc #powerList details{border-top:1px solid #a987553d;margin:0;padding:6px 0;overflow-wrap:anywhere}
+#pc #powerList details[open]{padding:9px 14px;background:#132427;border-left:2px solid var(--gold)}
+#pc #powerList strong{font:600 12px system-ui;color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
+#pc #powerList p{margin:.38em 0 .85em}
+@media(max-width:480px){#pc .inheritance{grid-template-columns:1fr;gap:6px}#pc .inheritance .card{padding:8px 12px}#pc .powerfilter{grid-template-columns:1fr;gap:0}#pc #powerList summary{font-size:17px}}

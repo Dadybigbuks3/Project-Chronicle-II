@@ -1,5 +1,14 @@
 # Chronicle II · Release verification
 
+## Powers and creation scrolls · rules build 5e371d753d4a5128ce23
+
+**56 tests passed.** The browser update leaves the Worker and save rules unchanged.
+
+- Tested all 254 catalog codes, category counts, aliases, separate dialogue and drafting, legacy draft recovery, partial replies, level boundaries, duplicate confirmation, replay and exhaustion.
+- A local Perchance test used a live model to draft a level 80 archivist. The first response left the harm field blank. The revised conversation prompted for the missing detail, retained the earlier traits and accepted an explicit vulnerability. Discard kept the draft. Confirmation spent one scroll. The roster survived reload with companions at levels 80, 9999 and 0. The fourth attempt failed without a new turn.
+- A fixed water source at 10 mL per second still predicted 25 seconds to fill the tin cup. Changing the substance updated the suggested properties. A 390-pixel standalone view fit the catalog and filtered 24 Life entries to a single result.
+- The published game reopened the 1923 and 1926 photographs in the retrospective and returned to First night at turn zero with three scrolls.
+
 ## Portrait history · rules build 5e371d753d4a5128ce23
 
 **51 tests passed.** The new coverage includes calendar boundaries through 1990, retirement, earlier branches, report dates, queue fallbacks, image alignment, and the original seed and appearance description.

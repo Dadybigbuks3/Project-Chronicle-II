@@ -7,9 +7,9 @@ const engine='function Chronicle(){\n"use strict";\nconst BUILD="'+version+'";\n
 new Function(engine+'return Chronicle()')()
 save('engine.mjs',engine+'export default Chronicle();\n')
 if(fs.existsSync('app.js')){
- const code=[engine,'(()=>{"use strict";const C=Chronicle();',read('local.js'),read('reviewer.js'),read('press.js'),read('album.js'),read('world-ui.js'),read('app.js').replace('/*BANK*/',()=>read('bank.js').replace('__CARDS__',()=>read('cards.json'))).replace('__ATLAS__','data:image/webp;base64,'+fs.readFileSync('portraits.webp').toString('base64')),'\n})();'].join('\n')
+ const code=[engine,'(()=>{"use strict";const C=Chronicle();',read('local.js'),read('reviewer.js'),read('press.js'),read('album.js'),read('world-ui.js'),read('app.js').replace('/*POWERS*/',()=>read('powers.js')).replace('/*BANK*/',()=>read('bank.js').replace('__CARDS__',()=>read('cards.json'))).replace('__ATLAS__','data:image/webp;base64,'+fs.readFileSync('portraits.webp').toString('base64')),'\n})();'].join('\n')
  new Function(code)
- const html='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+read('style.css')+read('era.css')+read('press.css')+read('album.css')+'</style>'+read('view.html')+'<script>'+code.replaceAll('</script','<\\/script')+'</script>'
+ const html='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+read('style.css')+read('era.css')+read('press.css')+read('album.css')+read('powers.css')+'</style>'+read('view.html')+'<script>'+code.replaceAll('</script','<\\/script')+'</script>'
  save('html.txt',html)
  save('lists.txt','ai = {import:ai-text-plugin}\ngenerateImage = {import:text-to-image-plugin}\n\n$meta\n  title = Project Chronicle II · The Last Witness\n  description = A living alternate history beginning in Landsberg, November 1923.\n\noutput\n  The Last Witness\n')
  let standalone=html

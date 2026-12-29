@@ -1,5 +1,7 @@
 # Powers and creation scrolls
 
+> **Integrated.** The current release includes the [Powers module](../game/engine/powers.js), [tests](../game/engine/powers.test.mjs) and [player guide](Field-Guide.md#powers-and-creation-scrolls). The installer below is a historical record for the earlier game layout. Skip it when building the current game.
+
 For the GPT maintaining **The Last Witness** on Perchance. Apply this to your latest working copy of [app.js](../game/engine/app.js). Keep any concurrent portrait and history changes. The patch edits only that file. The cloud service and replay rules stay unchanged.
 
 ## What the player sees
